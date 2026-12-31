@@ -3,6 +3,7 @@
 namespace App\Repositories\Invitation;
 
 use App\Models\SchoolInvitation;
+use App\Support\SchoolClock;
 use Itmm\EasyRepository\Implementations\Eloquent;
 
 class InvitationRepositoryImplement extends Eloquent implements InvitationRepository
@@ -24,7 +25,7 @@ class InvitationRepositoryImplement extends Eloquent implements InvitationReposi
                 'role' => $row->role->value,
                 'role_label' => $row->role->label(),
                 'invited_by' => $row->inviter?->name,
-                'expires_at' => $row->expires_at?->format('Y-m-d H:i'),
+                'expires_at' => SchoolClock::display($row->expires_at),
             ])->all();
     }
 

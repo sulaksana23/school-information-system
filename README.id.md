@@ -20,6 +20,16 @@
   Master data, penempatan siswa, penugasan guru, absensi, nilai, dan laporan — dengan isolasi data per sekolah.
 </p>
 
+![Dashboard sekolah](docs/screenshots/dashboard.png)
+
+| Jadwal pelajaran | Input nilai |
+|---|---|
+| ![Jadwal mingguan](docs/screenshots/timetable.png) | ![Pengisian nilai satu asesmen](docs/screenshots/grades.png) |
+| **Rapor siswa** | **Portal siswa/wali** |
+| ![Rapor dengan rata-rata, peringkat, dan kehadiran](docs/screenshots/report-card.png) | ![Portal baca-saja](docs/screenshots/portal.png) |
+
+Tangkapan layar memakai sekolah fiktif dari `school:demo`.
+
 ---
 
 ## Daftar isi
@@ -95,7 +105,7 @@ bersifat sementara dan perlu disahkan sebelum memakai data nyata — lihat
 
 **Akademik**
 
-- Penempatan siswa: satu siswa satu kelas per tahun ajaran.
+- Penempatan siswa: satu siswa satu kelas per tahun ajaran, dengan status (aktif, selesai, pindah) yang bisa diubah tanpa menghapus riwayat.
 - Penugasan guru: kombinasi guru × kelas × mapel × tahun ajaran.
 - Kalender akademik: hari libur, ujian, kegiatan, dan rapat per tahun ajaran.
 - Jadwal pelajaran: kelas × mapel × guru × hari × jam, dengan penolakan bentrokan jam kelas maupun guru.
@@ -106,7 +116,7 @@ bersifat sementara dan perlu disahkan sebelum memakai data nyata — lihat
 - Rapor siswa (`/school/students/{id}/report-card`): nilai per asesmen dan rata-rata per mapel, rekap kehadiran, peringkat kelas, siap cetak/CSV.
 - Rekap absensi bulanan per kelas (`/school/attendance/recap`): jumlah hadir/sakit/izin/alpa tiap siswa, hari tercatat, dan persentase kehadiran; bisa dicetak/CSV.
 - Audit log mencakup nilai, absensi, dan perubahan master data (siswa, guru, kelas, mapel, tahun ajaran) dengan diff sebelum → sesudah.
-- Data yang sudah dipakai absensi/nilai tidak bisa dihapus.
+- Data yang sudah dipakai absensi, nilai, atau jadwal pelajaran tidak bisa dihapus.
 
 **Portal siswa/wali**
 
@@ -117,7 +127,7 @@ bersifat sementara dan perlu disahkan sebelum memakai data nyata — lihat
 
 - Autentikasi: login, register, logout, remember me, throttling login/register.
 - Antarmuka multibahasa (Indonesia, Inggris, Arab, Prancis, Mandarin) lewat pemilih bahasa di menu akun; cakupan terjemahan masih bertahap.
-- Modul contoh (`/example/*`) sebagai referensi pola; matikan dengan `EXAMPLE_ENABLED=false`.
+- Modul contoh (`/example/*`) sebagai referensi pola untuk developer; mati secara bawaan, nyalakan dengan `EXAMPLE_ENABLED=true`.
 - Docker Compose siap pakai: app (PHP-FPM), nginx, node, MariaDB.
 
 ---
@@ -239,7 +249,7 @@ Gate yang dipakai route: `school.manage`, `school.academic`, `school.report`, `s
 ```text
 .
 ├── app/
-│   ├── Console/Commands/        # school:create-school, school:assign-member
+│   ├── Console/Commands/        # school:demo, school:create-school, school:assign-member, school:backup
 │   ├── Enums/                   # SchoolRole, AttendanceStatus, StudentStatus, ...
 │   ├── Http/
 │   │   ├── Controllers/         # Auth, Tenancy, Landing, Profile, Member, AuditLog,
@@ -281,18 +291,25 @@ Gate yang dipakai route: `school.manage`, `school.academic`, `school.report`, `s
 ### Langkah
 
 ```bash
-# 1. Siapkan environment
+git clone https://github.com/sulaksana23/school-information-system.git
+cd school-information-system
 cp .env.example .env
-
-# 2. Jalankan container (app, nginx, node, mariadb)
-./docker.sh up
-
-# 3. Siapkan basis data & dependensi
-./docker.sh composer install
-./docker.sh artisan key:generate
-./docker.sh artisan migrate
-./docker.sh npm install
 ```
+
+Isi `DB_PASSWORD` di `.env` dengan kata sandi Anda sendiri; tanpa itu container tidak mau jalan.
+Bila `id -u` bukan `1000`, sesuaikan juga `UID` dan `GID`. Lalu:
+
+```bash
+./docker.sh up                    # app, nginx, node, mariadb
+./docker.sh artisan key:generate
+./docker.sh artisan school:demo   # opsional: sekolah fiktif + akun tiap peran
+```
+
+Start pertama butuh beberapa menit karena membangun image, memasang dependensi, dan membuat tabel.
+Pantau dengan `./docker.sh logs app`.
+
+`school:demo` mengisi 36 siswa, jadwal, absensi empat minggu, dan nilai, lalu menampilkan email dan
+kata sandi untuk `admin`, `staff`, `teacher`, dan `guardian`. Perintah ini menolak jalan di production.
 
 Aplikasi tersedia di **http://localhost:8081**.
 
@@ -395,7 +412,7 @@ docker exec sistem-informasi-sekolah-app vendor/bin/pint
 docker exec sistem-informasi-sekolah-node npx tsc --noEmit
 ```
 
-152 test fitur mencakup auth & reset kata sandi, verifikasi email, undangan anggota, halaman depan
+168 test mencakup auth & reset kata sandi, verifikasi email, undangan anggota, halaman depan
 publik (`Landing`), profil akun (`Profile`, termasuk akun tanpa keanggotaan), master data,
 arsip/pulihkan siswa-guru, impor/ekspor CSV siswa, penempatan/penugasan, kalender akademik, jadwal
 pelajaran, absensi (+ rekap bulanan), nilai (+ kunci nilai), laporan & rapor, portal siswa, kelola

@@ -97,17 +97,16 @@ class ReportCardRepositoryImplement extends Eloquent implements ReportCardReposi
             ]);
 
         $mine = $averages->firstWhere('id', $enrollment->id);
-        $scored = $averages->filter(fn (array $row) => $row['average'] !== null)
-            ->sortByDesc('average')->values();
-
+        $scored = $averages->filter(fn (array $row) => $row['average'] !== null);
+        // Rata-rata yang sama mendapat peringkat yang sama (1, 2, 2, 4).
         $rank = $mine === null || $mine['average'] === null
             ? null
-            : $scored->search(fn (array $row) => $row['id'] === $enrollment->id) + 1;
+            : $scored->filter(fn (array $row) => $row['average'] > $mine['average'])->count() + 1;
 
         return [
             'name' => $enrollment->schoolClass?->name,
             'average' => $mine['average'] ?? null,
-            'rank' => $rank === false ? null : $rank,
+            'rank' => $rank,
             'class_size' => $scored->count(),
         ];
     }

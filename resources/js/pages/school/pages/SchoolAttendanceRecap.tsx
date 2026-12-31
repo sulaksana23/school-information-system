@@ -45,6 +45,14 @@ export default function SchoolAttendanceRecap(props: Props) {
         month: month || undefined,
     }, { preserveScroll: true, replace: true });
 
+    // Kelas yang tersedia bergantung pada tahun ajaran, jadi pilihannya dimuat ulang.
+    const changeYear = (value: string) => {
+        setYear(value);
+        router.get(route("school.attendance.recap"), {
+            academic_year_id: value, month: month || undefined,
+        }, { preserveScroll: true, replace: true, onSuccess: (page) => setSchoolClass(String(page.props.selected_class ?? "")) });
+    };
+
     const downloadCsv = () => {
         const rows: unknown[][] = [
             ["Rekap Absensi", `Bulan ${props.selected_month}`],
@@ -84,10 +92,9 @@ export default function SchoolAttendanceRecap(props: Props) {
                 <div className="grid gap-4 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end">
                     <div className="grid gap-1.5">
                         <Label htmlFor="recap-year">Tahun ajaran</Label>
-                        <Select value={year || EMPTY_VALUE} onValueChange={(value) => setYear(value === EMPTY_VALUE ? "" : value)}>
+                        <Select value={year || EMPTY_VALUE} onValueChange={changeYear}>
                             <SelectTrigger id="recap-year" className="w-full"><SelectValue placeholder="Pilih tahun ajaran" /></SelectTrigger>
                             <SelectContent>
-                                <SelectItem value={EMPTY_VALUE}>—</SelectItem>
                                 {props.years.map((item) => <SelectItem key={item.value} value={String(item.value)}>{item.label}</SelectItem>)}
                             </SelectContent>
                         </Select>

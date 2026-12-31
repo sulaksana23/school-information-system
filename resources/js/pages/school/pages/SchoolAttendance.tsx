@@ -38,21 +38,26 @@ export default function SchoolAttendance(props: Props) {
     const loadRoster = () => router.get(route("school.attendance.index"), {
         academic_year_id: filter.year, school_class_id: filter.schoolClass, attendance_date: filter.date,
     }, { preserveScroll: true, replace: true });
+    // Kelas yang tersedia bergantung pada tahun ajaran, jadi daftar dimuat ulang.
+    const changeYear = (year: string) => router.get(route("school.attendance.index"), {
+        academic_year_id: year, attendance_date: filter.date,
+    }, { preserveScroll: true, replace: true });
+    const filterChanged = filter.schoolClass !== String(props.selected_class ?? "") || filter.date !== props.selected_date;
     const submit = (event: FormEvent) => {
         event.preventDefault();
         form.post(route("school.attendance.store"));
     };
     const setRow = (index: number, patch: Partial<StudentRow>) =>
         form.setData("students", form.data.students.map((row, i) => (i === index ? { ...row, ...patch } : row)));
-    return <SchoolPage title="Absensi Siswa" description="Catat kehadiran harian untuk siswa pada kelas yang ditugaskan.">
+    return <SchoolPage title="Absensi Siswa" description="Catat kehadiran harian untuk siswa pada kelas yang ditugaskan."
+        pageErrors={["attendance_date", "school_class_id", "academic_year_id"]}>
         <Panel title="Pilih kelas dan tanggal" description="Daftar siswa dimuat sesuai tahun ajaran, kelas, dan tanggal yang dipilih.">
             <div className="grid gap-4 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end">
                 <div className="grid gap-1.5">
                     <Label htmlFor="attendance-year">Tahun ajaran</Label>
-                    <Select value={filter.year || EMPTY_VALUE} onValueChange={(value) => setFilter({ ...filter, year: value === EMPTY_VALUE ? "" : value })}>
+                    <Select value={filter.year || EMPTY_VALUE} onValueChange={changeYear}>
                         <SelectTrigger id="attendance-year" className="w-full"><SelectValue placeholder="Pilih tahun ajaran" /></SelectTrigger>
                         <SelectContent>
-                            <SelectItem value={EMPTY_VALUE}>—</SelectItem>
                             {props.years.map((year) => <SelectItem key={year.value} value={String(year.value)}>{year.label}</SelectItem>)}
                         </SelectContent>
                     </Select>
@@ -115,9 +120,11 @@ export default function SchoolAttendance(props: Props) {
                     </Table>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <p className="text-xs text-muted-foreground">
-                            {form.data.students.filter((row) => row.status === "present").length} dari {form.data.students.length} siswa tercatat hadir.
+                            {filterChanged
+                                ? "Kelas atau tanggal berubah. Tekan Tampilkan sebelum menyimpan."
+                                : `${form.data.students.filter((row) => row.status === "present").length} dari ${form.data.students.length} siswa ditandai hadir.`}
                         </p>
-                        <Button type="submit" disabled={form.processing}>
+                        <Button type="submit" disabled={form.processing || filterChanged}>
                             <CalendarCheck2 />
                             {form.processing ? "Menyimpan…" : "Simpan absensi"}
                         </Button>

@@ -1,4 +1,4 @@
-import { Link } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import { route } from "ziggy-js";
 import { ArrowRight, BookOpenCheck, CalendarCheck2, ClipboardList, GraduationCap, UsersRound } from "lucide-react";
 import { usePermission } from "@/hooks/use-permission";
@@ -6,9 +6,11 @@ import { StatCard } from "@/components/common/stat-card";
 import { Panel, SchoolPage } from "@/components/common/SchoolShared";
 import { Badge } from "@/components/ui/badge";
 import type { ElementType } from "react";
+import type { PageProps } from "@/types/common/page-props";
 type Props = { stats: { students: number; teachers: number; classes: number; active_enrollments: number; today_attendance: number; today_present: number; academic_year: string | null } };
 export default function SchoolDashboard({ stats }: Props) {
     const { hasPermission } = usePermission();
+    const isGuardian = usePage<PageProps>().props.tenant?.current_school?.role === "guardian";
     const cards = [
         { title: "Siswa aktif", value: stats.students, icon: GraduationCap, tone: "brand" as const, subtitle: "Status aktif" },
         { title: "Guru aktif", value: stats.teachers, icon: UsersRound, tone: "info" as const, subtitle: "Status aktif" },
@@ -56,6 +58,7 @@ export default function SchoolDashboard({ stats }: Props) {
                         <QuickLink href={route("school.teacher-assignments.index")} icon={ClipboardList} label="Penugasan guru" />
                     </>}
                     {hasPermission("school.academic") && <QuickLink href={route("school.grades.index")} icon={ClipboardList} label="Input nilai" />}
+                    {isGuardian && <QuickLink href={route("portal.index")} icon={GraduationCap} label="Portal siswa" />}
                     {hasPermission("school.report") && <QuickLink href={route("school.reports.index")} icon={BookOpenCheck} label="Laporan akademik" />}
                 </div>
             </Panel>

@@ -3,8 +3,10 @@
 namespace App\Repositories\Member;
 
 use App\Models\SchoolMembership;
+use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
+use App\Support\SchoolClock;
 use Illuminate\Support\Facades\DB;
 use Itmm\EasyRepository\Implementations\Eloquent;
 
@@ -25,7 +27,7 @@ class MemberRepositoryImplement extends Eloquent implements MemberRepository
                 'id' => $row->id, 'user_id' => $row->user_id,
                 'name' => $row->user?->name, 'email' => $row->user?->email,
                 'role' => $row->role->value, 'role_label' => $row->role->label(),
-                'joined_at' => $row->created_at?->format('Y-m-d'),
+                'joined_at' => SchoolClock::display($row->created_at, 'Y-m-d'),
             ])->all();
     }
 
@@ -59,7 +61,8 @@ class MemberRepositoryImplement extends Eloquent implements MemberRepository
     public function removeMember(SchoolMembership $membership): void
     {
         DB::transaction(function () use ($membership) {
-            // Profil guru di sekolah ini tidak lagi terhubung ke akun yang dicabut.
+            // Profil guru dan siswa di sekolah ini tidak lagi terhubung ke akun yang dicabut.
+            Student::query()->where('user_id', $membership->user_id)->update(['user_id' => null]);
             Teacher::query()->where('user_id', $membership->user_id)->update(['user_id' => null]);
             $membership->delete();
         });

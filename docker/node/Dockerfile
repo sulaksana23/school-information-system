@@ -3,9 +3,9 @@ ARG NODE_VERSION=22
 FROM node:${NODE_VERSION}-alpine
 
 ARG UID=1000
-ARG USR=www-data
+ARG USR=app
 ARG GID=1000
-ARG GRP=www-data
+ARG GRP=app
 
 USER root
 

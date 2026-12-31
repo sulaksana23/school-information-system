@@ -100,6 +100,21 @@ class GradeRepositoryImplement extends Eloquent implements GradeRepository
             })->all();
     }
 
+    /** Asesmen yang sudah punya nilai, terbaru dulu, untuk dibuka kembali tanpa mengetik ulang. */
+    public function assessments(int $classId, int $yearId, int $subjectId): array
+    {
+        return Grade::query()
+            ->whereHas('enrollment', fn ($q) => $q->where('school_class_id', $classId)->where('academic_year_id', $yearId))
+            ->where('subject_id', $subjectId)
+            ->selectRaw('assessment_name, min(assessment_date) as first_date, max(max_score) as scale, max(id) as latest_id')
+            ->groupBy('assessment_name')->orderByDesc('latest_id')->toBase()->get()
+            ->map(fn ($row) => [
+                'name' => $row->assessment_name,
+                'date' => $row->first_date === null ? null : substr((string) $row->first_date, 0, 10),
+                'max_score' => (float) $row->scale,
+            ])->all();
+    }
+
     public function classYearSubjectShareTenant(int $classId, int $yearId, int $subjectId): bool
     {
         $schoolId = TenantContext::active()->schoolId();

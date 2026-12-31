@@ -3,12 +3,13 @@ import { toAbsoluteUrl } from "@/lib/helpers";
 import { cn } from "@/lib/utils";
 import { useSettings } from "@/providers/settings-provider";
 import { Button } from "@/components/ui/button";
-import { Link } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
+import type { PageProps } from "@/types/common/page-props";
 
 export function SidebarHeader() {
     const { settings, storeOption } = useSettings();
-    const appName = import.meta.env.VITE_APP_NAME || "Laravel";
-    const appSubName = import.meta.env.VITE_APP_SUB_NAME || "Laravel Sub Name";
+    const appName = import.meta.env.VITE_APP_NAME || "Sistem Informasi Sekolah";
+    const appSubName = usePage<PageProps>().props.tenant?.current_school?.name;
 
     const handleToggleClick = () => {
         storeOption(
@@ -26,12 +27,14 @@ export function SidebarHeader() {
                     <div className="flex items-center justify-between gap-2.5 h-[70px]">
                         <img src={logoUrl} className="h-[34px]" alt="" />
                         <div className="flex flex-col items-start">
-                            <div className="text-mono font-semibold text-xl -mb-0.5">
+                            <div className="text-mono font-semibold text-sm leading-tight">
                                 {appName}
                             </div>
-                            <div className="text-secondary-foreground text-xs font-normal">
-                                {appSubName}
-                            </div>
+                            {appSubName && (
+                                <div className="max-w-44 truncate text-secondary-foreground text-xs font-normal">
+                                    {appSubName}
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

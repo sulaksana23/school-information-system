@@ -10,6 +10,7 @@ use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\Teacher;
+use App\Support\SchoolClock;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Itmm\EasyRepository\Implementations\Eloquent;
 
@@ -58,7 +59,7 @@ class AuditLogRepositoryImplement extends Eloquent implements AuditLogRepository
                 'id' => $log->id, 'event' => $log->event, 'type' => $log->auditable_type,
                 'subject' => $subject ?? "#{$log->auditable_id}", 'user_name' => $log->user?->name,
                 'old_values' => $log->old_values, 'new_values' => $log->new_values,
-                'created_at' => $log->created_at?->format('Y-m-d H:i'),
+                'created_at' => SchoolClock::display($log->created_at),
             ];
         }));
 

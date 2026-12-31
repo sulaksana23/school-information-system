@@ -90,7 +90,7 @@ export default function SchoolReports(props: Props) {
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             <StatCard title="Siswa aktif" value={props.summary.students} icon={UsersRound} tone="brand" subtitle="Pada filter ini" />
             <StatCard title="Catatan absensi" value={props.summary.attendance_records} icon={CalendarCheck2} tone="neutral" subtitle="Total tersimpan" />
-            <StatCard title="Hadir" value={props.summary.present_records} icon={GraduationCap} tone="success" subtitle="Status present" />
+            <StatCard title="Hadir" value={props.summary.present_records} icon={GraduationCap} tone="success" subtitle="Status hadir" />
             <StatCard title="Sakit / izin / alpa" value={props.summary.absent_records} icon={CalendarX2} tone="warning" subtitle="Status non-hadir" />
             <StatCard title="Rata-rata nilai" value={props.summary.average_score ?? 0} suffix={props.summary.average_score === null ? undefined : "%"} icon={Calculator} tone="info" subtitle={props.summary.average_score === null ? "Belum ada nilai" : "Ternormalisasi"} />
         </div>

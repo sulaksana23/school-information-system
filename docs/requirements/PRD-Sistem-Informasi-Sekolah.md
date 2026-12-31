@@ -22,7 +22,7 @@ Aplikasi memusatkan administrasi sekolah dan pencatatan akademik. Satu instalasi
 - Nilai per asesmen dengan nilai maksimum yang dapat diatur.
 - Dashboard dan laporan akademik dengan filter tahun ajaran/kelas, cetak, dan CSV.
 
-Jadwal pelajaran, semester terpisah, portal siswa/wali, notifikasi, pembayaran, perpustakaan, LMS, API eksternal, dan SSO belum termasuk. Reset kata sandi via email, UI kelola anggota (khusus admin), soft delete siswa/guru, dan audit log perubahan nilai/absensi sudah tersedia.
+Semester terpisah, notifikasi, pembayaran, perpustakaan, LMS, API eksternal, dan SSO belum termasuk. Kalender akademik, jadwal pelajaran, rapor, dan portal siswa/wali sudah tersedia. Reset kata sandi via email, UI kelola anggota (khusus admin), soft delete siswa/guru, dan audit log perubahan nilai/absensi sudah tersedia.
 
 ## 3. Peran dan aturan akses (asumsi awal)
 

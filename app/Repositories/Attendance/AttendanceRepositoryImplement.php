@@ -126,7 +126,10 @@ class AttendanceRepositoryImplement extends Eloquent implements AttendanceReposi
 
         $counts = Attendance::query()
             ->whereIn('student_enrollment_id', $enrollments->pluck('id'))
-            ->whereBetween('attendance_date', [$start, $end])
+            // whereDate: SQLite menyimpan kolom ini dengan jam, sehingga whereBetween
+            // akan melewatkan hari terakhir bulan.
+            ->whereDate('attendance_date', '>=', $start)
+            ->whereDate('attendance_date', '<=', $end)
             ->get(['student_enrollment_id', 'status', 'attendance_date'])
             ->groupBy('student_enrollment_id');
 

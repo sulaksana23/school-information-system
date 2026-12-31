@@ -15,6 +15,7 @@ const ROLE_LABELS: Record<string, string> = {
     admin: "Administrator",
     staff: "Tata Usaha",
     teacher: "Guru",
+    guardian: "Wali / Siswa",
 };
 
 /**

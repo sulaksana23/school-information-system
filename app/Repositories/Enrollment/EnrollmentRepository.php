@@ -10,6 +10,8 @@ interface EnrollmentRepository extends Repository
 
     public function storeEnrollment(array $data): void;
 
+    public function updateEnrollmentStatus(int $id, string $status): void;
+
     public function deleteEnrollment(int $id): bool;
 
     public function enrollmentInputsShareTenant(int $studentId, int $classId, int $yearId): bool;

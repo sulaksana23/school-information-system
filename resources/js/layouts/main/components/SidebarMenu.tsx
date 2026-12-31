@@ -74,12 +74,18 @@ export function SidebarMenu() {
         [filterByPermission, activeMenu],
     );
 
-    // Memoize matchPath to prevent unnecessary re-renders
-    const matchPath = useCallback(
-        (path: string): boolean =>
-            path === pathname || (path.length > 1 && pathname.startsWith(path)),
-        [pathname],
-    );
+    // Hanya satu menu yang aktif: yang path-nya paling panjang di antara yang
+    // cocok, supaya /school/attendance/recap tidak ikut menyalakan "Absensi".
+    const activePath = useMemo(() => {
+        const current = pathname.split(/[?#]/)[0];
+        const paths = (items: MenuConfig): string[] =>
+            items.flatMap((item) => [...(item.path ? [item.path] : []), ...paths(item.children ?? [])]);
+
+        return paths(filteredMenu)
+            .filter((path) => path === current || (path.length > 1 && current.startsWith(`${path}/`)))
+            .sort((a, b) => b.length - a.length)[0];
+    }, [filteredMenu, pathname]);
+    const matchPath = useCallback((path: string): boolean => path === activePath, [activePath]);
 
     // Global classNames for consistent styling
     const classNames: AccordionMenuClassNames = {

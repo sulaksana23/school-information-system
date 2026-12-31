@@ -20,6 +20,7 @@ docker exec sistem-informasi-sekolah-app php artisan migrate
 docker exec sistem-informasi-sekolah-app php artisan test          # test backend (PHPUnit)
 docker exec sistem-informasi-sekolah-app vendor/bin/pint           # code style PHP
 docker exec sistem-informasi-sekolah-app php artisan make:repository NamaModul --service
+docker exec sistem-informasi-sekolah-app php artisan school:demo           # sekolah fiktif + akun tiap peran
 docker exec sistem-informasi-sekolah-app php artisan school:create-school "Nama Sekolah" --member-email admin@example.test
 docker exec sistem-informasi-sekolah-app php artisan school:assign-member admin@example.test admin --school-id=
 docker exec sistem-informasi-sekolah-node npx tsc --noEmit         # type-check frontend
@@ -73,10 +74,12 @@ Aturan kerja:
 - Master data (`catalog`) memakai route generik `{section}`. Daftar sudah dipaginasi + dicari di SQL (`?search=&page=`); modul baru tetap pakai controller/route sendiri, bukan `{section}`.
 - Frontend `school` belum punya folder `resources/js/api/school/` dengan factory `schoolKeys`; data datang dari props Inertia. Fitur baru yang memakai TanStack Query membuat factory itu dulu.
 
-### Status & kekurangan (per 2026-12-07)
+### Status & kekurangan (per 2027-01-01)
 Sudah ada: halaman depan publik `/` (angka agregat, sekolah dari `LANDING_SCHOOL_ID` atau sekolah pertama), profil akun `/profile` (nama, email, kata sandi; tetap terbuka untuk akun yang belum punya sekolah), domain `school` per submodul, tenant + keanggotaan per sekolah, UI kelola anggota (tambah/ubah peran/cabut; admin tidak bisa mengubah dirinya sendiri) + **undangan via email** (tautan sekali pakai), **verifikasi email opsional** (`EMAIL_VERIFICATION_REQUIRED`, middleware `email.verified`), profil & ganti nama sekolah, master CRUD dengan paginasi/pencarian server, soft delete siswa/guru + halaman **arsip & pulihkan**, impor/ekspor CSV siswa, penempatan, penugasan guru, **kalender akademik**, **jadwal pelajaran** (tolak bentrokan kelas/guru), absensi + **rekap bulanan**, nilai (+ **kunci nilai** `schools.grade_lock_after_days`), laporan (cetak/CSV) + **rapor siswa** (nilai per mapel, kehadiran, peringkat), **portal siswa/wali** (`/portal`, `students.user_id`, peran `guardian`), audit log nilai/absensi/**master data**, reset kata sandi via email, **cadangan `school:backup` + jadwal harian**, test fitur untuk semua modul (`tests/Feature/**`), CI GitHub Actions (Pint + PHPUnit + tsc + build).
 
 Verifikasi 2026-12-07 (lanjutan): `php artisan test` **152 passed (1021 assertions)**, `tsc --noEmit` bersih, Pint 222 file bersih, `vite build` sukses, `school:backup` menghasilkan dump yang dipulihkan ke basis data uji (24 tabel, baris utuh), halaman rapor, rekap absensi, dan audit master data diuji lewat browser.
+
+Perbaikan 2027-01-01, dijaga `tests/Feature/School/RecordIntegrityTest.php` dan `tests/Feature/Console/DemoSchoolCommandTest.php`: kunci nilai memeriksa tanggal asesmen tersimpan, asesmen lama dibuka dengan tanggal dan skala aslinya, status penempatan bisa diubah, rekap mencakup hari terakhir bulan, peringkat sama untuk rata-rata sama, tautan portal dilepas saat anggota dicabut, data yang dipakai jadwal tidak bisa dihapus, impor CSV tercatat di audit log, waktu tampil memakai zona sekolah, pesan validasi berbahasa Indonesia (`lang/id`), dan `school:demo` untuk data contoh.
 
 Belum ada (urut prioritas):
 1. **API auth** (Sanctum/token) untuk integrasi luar; web masih session guard. Verifikasi email, undangan anggota, kalender/jadwal, kunci nilai, portal siswa, rapor, rekap absensi, audit master data, dan `school:backup` sudah selesai.

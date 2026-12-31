@@ -32,17 +32,22 @@ class GradeServiceImplement extends Service
         }
         $assessment = trim((string) ($filters['assessment_name'] ?? 'Penilaian 1')) ?: 'Penilaian 1';
         $roster = $classId && $yearId && $subjectId ? $this->mainRepository->gradeRoster($classId, $yearId, $subjectId, $assessment) : [];
-        $maxScore = $filters['max_score'] ?? ($roster[0]['max_score'] ?? 100);
-        $assessmentDate = $filters['assessment_date'] ?? SchoolClock::today();
+        $assessments = $classId && $yearId && $subjectId ? $this->mainRepository->assessments($classId, $yearId, $subjectId) : [];
+        // Asesmen yang sudah ada membawa tanggal dan skalanya sendiri. Tanpa ini,
+        // membuka lalu menyimpan ulang akan menimpanya dengan hari ini dan 100.
+        $stored = $this->storedAssessment($assessments, $assessment);
+        $maxScore = $filters['max_score'] ?? $stored['max_score'] ?? 100;
+        $assessmentDate = $filters['assessment_date'] ?? $stored['date'] ?? SchoolClock::today();
 
         return [
             'years' => $years, 'classes' => $classes, 'subjects' => $subjects,
             'selected_year' => $yearId ?: null, 'selected_class' => $classId ?: null, 'selected_subject' => $subjectId ?: null,
             'assessment_name' => $assessment, 'assessment_date' => $assessmentDate,
-            'max_score' => $maxScore, 'students' => $roster,
+            'max_score' => $maxScore, 'students' => $roster, 'assessments' => $assessments,
             'grade_lock' => [
                 'days' => $this->lockAfterDays(),
-                'locked' => $this->isLocked($assessmentDate) && ! $this->canOverrideLock(),
+                'locked' => ! $this->canOverrideLock()
+                    && ($this->isLocked($assessmentDate) || $this->isLocked($stored['date'] ?? null)),
             ],
         ];
     }
@@ -57,7 +62,14 @@ class GradeServiceImplement extends Service
         // Kebijakan kunci nilai sekolah: guru tidak dapat mengoreksi nilai
         // setelah batas hari terlewati. Admin/tata usaha tetap dapat
         // mengoreksi, dan setiap penyimpanan tercatat di audit log.
-        if ($this->isLocked($data['assessment_date']) && ! $this->canOverrideLock()) {
+        // Tanggal yang tersimpan ikut diperiksa; kalau tidak, kunci bisa
+        // dilewati dengan mengirim tanggal asesmen yang lebih baru.
+        $data['assessment_date'] ??= SchoolClock::today();
+        $stored = $this->storedAssessment(
+            $this->mainRepository->assessments($classId, $yearId, $subjectId), $data['assessment_name'],
+        );
+        if (! $this->canOverrideLock()
+            && ($this->isLocked($data['assessment_date']) || $this->isLocked($stored['date'] ?? null))) {
             $days = $this->lockAfterDays();
             throw ValidationException::withMessages([
                 'students' => "Nilai untuk asesmen ini sudah dikunci ({$days} hari setelah tanggal asesmen). Hubungi administrator sekolah untuk koreksi.",
@@ -97,10 +109,16 @@ class GradeServiceImplement extends Service
             : School::query()->whereKey($schoolId)->value('grade_lock_after_days');
     }
 
-    private function isLocked(string $assessmentDate): bool
+    /** @param list<array{name: string, date: ?string, max_score: float}> $assessments */
+    private function storedAssessment(array $assessments, string $name): ?array
+    {
+        return collect($assessments)->first(fn (array $row) => mb_strtolower($row['name']) === mb_strtolower($name));
+    }
+
+    private function isLocked(?string $assessmentDate): bool
     {
         $days = $this->lockAfterDays();
-        if ($days === null) {
+        if ($days === null || $assessmentDate === null) {
             return false;
         }
 

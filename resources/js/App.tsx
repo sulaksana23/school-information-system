@@ -17,7 +17,7 @@ type PageModule = {
     default: ComponentType<any> & { layout?: (page: any) => React.JSX.Element };
 };
 
-const appName = import.meta.env.VITE_APP_NAME || "Laravel";
+const appName = import.meta.env.VITE_APP_NAME || "Sistem Informasi Sekolah";
 
 // Only Inertia entry components (`pages/{feature}/pages/*.tsx`) are page candidates — loaded lazily so
 // each page becomes its own chunk instead of the whole app shipping in the initial bundle.

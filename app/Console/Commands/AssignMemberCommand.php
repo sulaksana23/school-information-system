@@ -12,7 +12,7 @@ class AssignMemberCommand extends Command
 {
     protected $signature = 'school:assign-member
         {email : Email akun yang dijadikan anggota}
-        {role : admin | staff | teacher}
+        {role : admin | staff | teacher | guardian}
         {--school-id= : ID sekolah (wajib bila sekolah lebih dari satu)}';
 
     protected $description = 'Menetapkan keanggotaan akun pada satu sekolah beserta perannya';
@@ -28,7 +28,7 @@ class AssignMemberCommand extends Command
 
         $role = SchoolRole::tryFrom((string) $this->argument('role'));
         if (! $role) {
-            $this->error('Peran harus berupa admin, staff, atau teacher.');
+            $this->error('Peran harus berupa admin, staff, teacher, atau guardian.');
 
             return self::FAILURE;
         }

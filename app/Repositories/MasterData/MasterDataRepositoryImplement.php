@@ -8,6 +8,7 @@ use App\Models\AcademicYear;
 use App\Models\Attendance;
 use App\Models\AuditLog;
 use App\Models\Grade;
+use App\Models\LessonSchedule;
 use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\SchoolMembership;
@@ -72,7 +73,7 @@ class MasterDataRepositoryImplement extends Eloquent implements MasterDataReposi
         $mapper = $this->catalogMapper($section);
         $page->setCollection($page->getCollection()->map(fn ($row) => [
             ...$mapper($row),
-            'deleted_at' => $row->deleted_at?->format('Y-m-d H:i'),
+            'deleted_at' => SchoolClock::display($row->deleted_at),
         ]));
 
         return $page;
@@ -136,7 +137,8 @@ class MasterDataRepositoryImplement extends Eloquent implements MasterDataReposi
     {
         return DB::transaction(function () use ($rows) {
             foreach ($rows as $row) {
-                Student::query()->create($row);
+                $student = Student::query()->create($row)->refresh();
+                $this->auditCatalog('students', $student, 'created', null);
             }
 
             return count($rows);
@@ -232,7 +234,7 @@ class MasterDataRepositoryImplement extends Eloquent implements MasterDataReposi
             'founded_year' => $school->founded_year === null ? null : (int) $school->founded_year,
             'description' => $school->description,
             'grade_lock_after_days' => $school->grade_lock_after_days,
-            'created_at' => $school->created_at?->format('Y-m-d'),
+            'created_at' => SchoolClock::display($school->created_at, 'Y-m-d'),
             'member_count' => $school->memberships()->count(),
             'student_count' => Student::query()->count(),
             'teacher_count' => Teacher::query()->count(),
@@ -264,12 +266,14 @@ class MasterDataRepositoryImplement extends Eloquent implements MasterDataReposi
 
         return DB::transaction(function () use ($section, $model, $id, $data) {
             if ($section === 'academic-years' && ($data['is_active'] ?? false)) {
-                AcademicYear::query()->where('is_active', true)->update(['is_active' => false]);
+                AcademicYear::query()->where('is_active', true)
+                    ->when($id, fn ($query) => $query->whereKeyNot($id))->update(['is_active' => false]);
             }
             $record = $id ? $model::query()->findOrFail($id) : new $model;
             $old = $record->exists ? $this->auditableSnapshot($record) : null;
             $record->fill($data);
             $record->save();
+            $record->refresh();
             $this->auditCatalog($section, $record, $old === null ? 'created' : 'updated', $old);
 
             return ['id' => $record->id];
@@ -282,10 +286,16 @@ class MasterDataRepositoryImplement extends Eloquent implements MasterDataReposi
         $record = $model::query()->findOrFail($id);
         $hasDependencies = match ($section) {
             'students' => $record->enrollments()->exists(),
-            'teachers' => $record->assignments()->exists() || $record->homeroomClasses()->exists(),
-            'classes' => $record->enrollments()->exists() || $record->teacherAssignments()->exists(),
-            'subjects' => $record->teacherAssignments()->exists() || Grade::query()->where('subject_id', $id)->exists(),
-            'academic-years' => $record->enrollments()->exists() || $record->teacherAssignments()->exists(),
+            // Jadwal ikut diperiksa: foreign key-nya cascade, jadi tanpa ini
+            // jadwal pelajaran terhapus diam-diam bersama datanya.
+            'teachers' => $record->assignments()->exists() || $record->homeroomClasses()->exists()
+                || LessonSchedule::query()->where('teacher_id', $id)->exists(),
+            'classes' => $record->enrollments()->exists() || $record->teacherAssignments()->exists()
+                || LessonSchedule::query()->where('school_class_id', $id)->exists(),
+            'subjects' => $record->teacherAssignments()->exists() || Grade::query()->where('subject_id', $id)->exists()
+                || LessonSchedule::query()->where('subject_id', $id)->exists(),
+            'academic-years' => $record->enrollments()->exists() || $record->teacherAssignments()->exists()
+                || LessonSchedule::query()->where('academic_year_id', $id)->exists(),
             default => false,
         };
         if ($hasDependencies) {
@@ -313,7 +323,11 @@ class MasterDataRepositoryImplement extends Eloquent implements MasterDataReposi
         $snapshot = [];
         foreach ($keys as $key) {
             $value = $record->getAttribute($key);
-            $snapshot[$key] = $value instanceof \BackedEnum ? $value->value : $value;
+            $snapshot[$key] = match (true) {
+                $value instanceof \BackedEnum => $value->value,
+                $value instanceof \DateTimeInterface => $value->format('Y-m-d'),
+                default => $value,
+            };
         }
 
         return $snapshot;

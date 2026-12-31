@@ -29,7 +29,7 @@ class EnrollmentRepositoryImplement extends Eloquent implements EnrollmentReposi
                 ->map(fn (StudentEnrollment $row) => [
                     'id' => $row->id, 'student' => "{$row->student->student_number} · {$row->student->name}",
                     'class' => $row->schoolClass->name, 'year' => $row->academicYear->name,
-                    'enrolled_at' => $row->enrolled_at->format('Y-m-d'), 'status' => $row->status->label(),
+                    'enrolled_at' => $row->enrolled_at->format('Y-m-d'), 'status' => $row->status->label(), 'status_value' => $row->status->value,
                 ])->all(),
         ];
     }
@@ -37,6 +37,11 @@ class EnrollmentRepositoryImplement extends Eloquent implements EnrollmentReposi
     public function storeEnrollment(array $data): void
     {
         StudentEnrollment::query()->create($data);
+    }
+
+    public function updateEnrollmentStatus(int $id, string $status): void
+    {
+        StudentEnrollment::query()->findOrFail($id)->update(['status' => $status]);
     }
 
     public function deleteEnrollment(int $id): bool

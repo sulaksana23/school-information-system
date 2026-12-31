@@ -25,6 +25,7 @@ type Props = {
     years: SelectOption[]; classes: SelectOption[]; subjects: SelectOption[]; selected_year: number | null;
     selected_class: number | null; selected_subject: number | null; assessment_name: string;
     assessment_date: string; max_score: number; students: StudentRow[];
+    assessments: Array<{ name: string; date: string | null; max_score: number }>;
     grade_lock?: { days: number | null; locked: boolean };
 };
 const EMPTY_VALUE = "__empty";
@@ -56,19 +57,37 @@ export default function SchoolGrades(props: Props) {
         academic_year_id: filter.year, school_class_id: filter.schoolClass, subject_id: filter.subject,
         assessment_name: filter.assessment, assessment_date: filter.date, max_score: filter.maxScore,
     }, { preserveScroll: true, replace: true });
-    const submit = (event: FormEvent) => { event.preventDefault(); form.post(route("school.grades.store")); };
+    // Kelas bergantung pada tahun ajaran, dan mapel guru bergantung pada kelas.
+    const reload = (params: Record<string, string>) =>
+        router.get(route("school.grades.index"), params, { preserveScroll: true, replace: true });
+    // Nama yang sudah ada membawa tanggal dan nilai maksimum tersimpannya.
+    const pickAssessment = (name: string) => {
+        const stored = props.assessments.find((item) => item.name === name);
+        setFilter({
+            ...filter, assessment: name,
+            date: stored?.date ?? filter.date,
+            maxScore: stored ? String(stored.max_score) : filter.maxScore,
+        });
+    };
+    const filterChanged = filter.subject !== String(props.selected_subject ?? "") || filter.assessment.trim() !== props.assessment_name;
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        form.transform((data) => ({ ...data, assessment_date: filter.date, max_score: filter.maxScore }));
+        form.post(route("school.grades.store"));
+    };
     const setRow = (index: number, patch: Partial<StudentRow>) =>
         form.setData("students", form.data.students.map((row, i) => (i === index ? { ...row, ...patch } : row)));
     const scored = form.data.students.filter((row) => row.score !== null && row.score !== "");
     const average = scored.length
         ? (scored.reduce((total, row) => total + Number(row.score), 0) / scored.length).toFixed(2)
         : null;
-    return <SchoolPage title="Input Nilai" description="Masukkan nilai asesmen berdasarkan kelas dan mata pelajaran yang ditugaskan.">
+    return <SchoolPage title="Input Nilai" description="Masukkan nilai asesmen berdasarkan kelas dan mata pelajaran yang ditugaskan."
+        pageErrors={["assessment_name", "assessment_date", "max_score", "subject_id", "school_class_id", "academic_year_id"]}>
         {props.grade_lock?.locked && (
             <Alert variant="warning">
                 <Lock />
                 <AlertDescription>
-                    Nilai untuk tanggal asesmen ini sudah dikunci: sekolah membatasi koreksi
+                    Nilai untuk asesmen ini sudah dikunci: sekolah membatasi koreksi
                     {props.grade_lock.days ? ` ${props.grade_lock.days} hari` : ""} setelah tanggal asesmen.
                     Hubungi administrator sekolah untuk koreksi nilai lama.
                 </AlertDescription>
@@ -78,20 +97,18 @@ export default function SchoolGrades(props: Props) {
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <div className="grid gap-1.5">
                     <Label htmlFor="grade-year">Tahun ajaran</Label>
-                    <Select value={filter.year || EMPTY_VALUE} onValueChange={(value) => setFilter({ ...filter, year: value === EMPTY_VALUE ? "" : value, subject: "" })}>
+                    <Select value={filter.year || EMPTY_VALUE} onValueChange={(year) => reload({ academic_year_id: year })}>
                         <SelectTrigger id="grade-year" className="w-full"><SelectValue placeholder="Pilih tahun ajaran" /></SelectTrigger>
                         <SelectContent>
-                            <SelectItem value={EMPTY_VALUE}>—</SelectItem>
                             {props.years.map((item) => <SelectItem key={item.value} value={String(item.value)}>{item.label}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
                 <div className="grid gap-1.5">
                     <Label htmlFor="grade-class">Kelas</Label>
-                    <Select value={filter.schoolClass || EMPTY_VALUE} onValueChange={(value) => setFilter({ ...filter, schoolClass: value === EMPTY_VALUE ? "" : value, subject: "" })}>
+                    <Select value={filter.schoolClass || EMPTY_VALUE} onValueChange={(schoolClass) => reload({ academic_year_id: filter.year, school_class_id: schoolClass })}>
                         <SelectTrigger id="grade-class" className="w-full"><SelectValue placeholder="Pilih kelas" /></SelectTrigger>
                         <SelectContent>
-                            <SelectItem value={EMPTY_VALUE}>—</SelectItem>
                             {props.classes.map((item) => <SelectItem key={item.value} value={String(item.value)}>{item.label}</SelectItem>)}
                         </SelectContent>
                     </Select>
@@ -109,7 +126,11 @@ export default function SchoolGrades(props: Props) {
                 <div className="grid gap-1.5">
                     <Label htmlFor="grade-assessment">Nama asesmen</Label>
                     <Input id="grade-assessment" value={filter.assessment} maxLength={120}
-                        onChange={(event) => setFilter({ ...filter, assessment: event.target.value })} />
+                        list="grade-assessments" autoComplete="off"
+                        onChange={(event) => pickAssessment(event.target.value)} />
+                    <datalist id="grade-assessments">
+                        {props.assessments.map((item) => <option key={item.name} value={item.name} />)}
+                    </datalist>
                 </div>
                 <div className="grid gap-1.5">
                     <Label htmlFor="grade-date">Tanggal asesmen</Label>
@@ -139,7 +160,7 @@ export default function SchoolGrades(props: Props) {
                             <TableRow>
                                 <TableHead>NIS</TableHead>
                                 <TableHead>Nama siswa</TableHead>
-                                <TableHead>Nilai / {form.data.max_score}</TableHead>
+                                <TableHead>Nilai / {filter.maxScore}</TableHead>
                                 <TableHead>Catatan</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -149,8 +170,8 @@ export default function SchoolGrades(props: Props) {
                                     <TableCell className="tabular-nums text-muted-foreground">{student.student_number}</TableCell>
                                     <TableCell className="font-medium">{student.name}</TableCell>
                                     <TableCell className="w-36">
-                                        <Input type="number" min="0" max={form.data.max_score} step="0.01"
-                                            value={student.score ?? ""} placeholder="Kosong bila belum dinilai"
+                                        <Input type="number" min="0" max={filter.maxScore} step="0.01"
+                                            value={student.score ?? ""} placeholder="Belum dinilai"
                                             aria-label={`Nilai ${student.name}`}
                                             onChange={(event) => setRow(index, { score: event.target.value })} />
                                     </TableCell>
@@ -165,9 +186,11 @@ export default function SchoolGrades(props: Props) {
                     </Table>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <p className="text-xs text-muted-foreground">
-                            {scored.length} dari {form.data.students.length} siswa sudah diisi nilai.
+                            {filterChanged
+                                ? "Asesmen berubah. Tekan Tampilkan daftar sebelum menyimpan."
+                                : `${scored.length} dari ${form.data.students.length} siswa sudah diisi nilai.`}
                         </p>
-                        <Button type="submit" disabled={form.processing || Boolean(props.grade_lock?.locked)}>
+                        <Button type="submit" disabled={form.processing || filterChanged || Boolean(props.grade_lock?.locked)}>
                             <ClipboardList />
                             {form.processing ? "Menyimpan…" : "Simpan nilai"}
                         </Button>

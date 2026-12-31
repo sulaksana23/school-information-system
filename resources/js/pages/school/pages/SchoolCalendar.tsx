@@ -104,7 +104,7 @@ export default function SchoolCalendar({ years, selected_year, events, types }: 
                 actions={
                     <div className="w-52">
                         <SchoolField
-                            field={{ name: "academic_year_id", label: "Tahun ajaran", type: "select", options: years }}
+                            field={{ name: "academic_year_id", label: "Tahun ajaran", type: "select", options: years, emptyLabel: "Semua tahun" }}
                             value={String(selected_year ?? "")}
                             onChange={(value) => filterYear(String(value))}
                         />

@@ -39,7 +39,7 @@ class CatalogRequest extends FormRequest
             ],
             'classes' => [
                 'name' => ['required', 'string', 'max:80'], 'grade_level' => ['required', 'integer', 'between:1,12'],
-                'section' => ['required', 'string', 'max:20'], 'homeroom_teacher_id' => ['nullable', 'integer', Rule::exists('teachers', 'id')->where('school_id', $schoolId)],
+                'section' => ['required', 'string', 'max:20'], 'homeroom_teacher_id' => ['nullable', 'integer', Rule::exists('teachers', 'id')->where('school_id', $schoolId)->whereNull('deleted_at')],
             ],
             'subjects' => [
                 'code' => ['required', 'string', 'max:30', Rule::unique('subjects')->ignore($id)->where('school_id', $schoolId)],
