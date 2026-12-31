@@ -2,6 +2,7 @@
 
 namespace App\Services\Enrollment;
 
+use App\Enums\EnrollmentStatus;
 use App\Repositories\Enrollment\EnrollmentRepository;
 use Illuminate\Validation\ValidationException;
 use Itmm\EasyRepository\Service;
@@ -21,11 +22,11 @@ class EnrollmentServiceImplement extends Service
                 $this->field('school_class_id', 'Kelas', 'select', true, $data['classes']),
                 $this->field('academic_year_id', 'Tahun ajaran', 'select', true, $data['years']),
                 $this->field('enrolled_at', 'Tanggal masuk', 'date', true),
-                $this->field('status', 'Status', 'select', true, $this->options(['active' => 'Aktif', 'completed' => 'Selesai', 'transferred' => 'Pindah'])),
+                $this->field('status', 'Status', 'select', true, $this->statusOptions()),
             ],
             'columns' => [['key' => 'student', 'label' => 'Siswa'], ['key' => 'class', 'label' => 'Kelas'],
                 ['key' => 'year', 'label' => 'Tahun ajaran'], ['key' => 'enrolled_at', 'label' => 'Tanggal masuk'], ['key' => 'status', 'label' => 'Status']],
-            'records' => $data['records'], 'year_options' => $data['years'], 'selected_year' => $yearId,
+            'records' => $data['records'], 'year_options' => $data['years'], 'selected_year' => $yearId, 'status_options' => $this->statusOptions(),
         ];
     }
 
@@ -37,6 +38,12 @@ class EnrollmentServiceImplement extends Service
         $this->mainRepository->storeEnrollment($data);
     }
 
+    /** Menandai siswa selesai/pindah tanpa menghapus riwayat absensi dan nilainya. */
+    public function updateStatus(int $id, EnrollmentStatus $status): void
+    {
+        $this->mainRepository->updateEnrollmentStatus($id, $status->value);
+    }
+
     public function deleteEnrollment(int $id): void
     {
         if (! $this->mainRepository->deleteEnrollment($id)) {
@@ -44,9 +51,9 @@ class EnrollmentServiceImplement extends Service
         }
     }
 
-    private function options(array $map): array
+    private function statusOptions(): array
     {
-        return collect($map)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values()->all();
+        return array_map(fn (EnrollmentStatus $status) => ['value' => $status->value, 'label' => $status->label()], EnrollmentStatus::cases());
     }
 
     private function field(string $name, string $label, string $type, bool $required = false, array $options = []): array

@@ -67,7 +67,7 @@ class PortalRepositoryImplement extends Eloquent implements PortalRepository
             ->whereHas('enrollment', fn ($query) => $query
                 ->where('student_id', $studentId)
                 ->when($yearId, fn ($inner) => $inner->where('academic_year_id', $yearId)))
-            ->orderBy('assessment_date')
+            ->orderBy('assessment_date')->orderBy('id')
             ->get()
             ->groupBy(fn (Grade $grade) => $grade->subject_id)
             ->map(function ($rows) {
@@ -79,7 +79,7 @@ class PortalRepositoryImplement extends Eloquent implements PortalRepository
                     'subject' => $first->subject?->name,
                     'assessments' => $rows->count(),
                     'average' => $percentages->isEmpty() ? null : round($percentages->avg(), 2),
-                    'latest' => $rows->sortByDesc('assessment_date')->first()?->assessment_name,
+                    'latest' => $rows->last()?->assessment_name,
                 ];
             })
             ->sortBy('subject')

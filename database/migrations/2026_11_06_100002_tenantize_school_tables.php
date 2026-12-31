@@ -28,11 +28,14 @@ return new class extends Migration
 
         // Tenant awal untuk seluruh data lama. Nama bisa diganti lewat env
         // TENANT_INITIAL_NAME (config/tenancy.php).
+        // Pemasangan baru tidak punya data lama, jadi tidak dibuatkan tenant:
+        // sekolah kosong itu akan tampil di halaman depan sebagai sekolah pertama.
+        $hasLegacyRows = collect(self::TABLES)->contains(fn (string $table) => DB::table($table)->exists());
         $initialId = DB::table('schools')->orderBy('id')->value('id')
-            ?? DB::table('schools')->insertGetId([
+            ?? ($hasLegacyRows ? DB::table('schools')->insertGetId([
                 'name' => config('tenancy.initial_school_name', 'Sekolah Utama'),
                 'created_at' => now(), 'updated_at' => now(),
-            ]);
+            ]) : null);
 
         // Backfill tunggal konsisten: skema lama berasumsi satu instalasi =
         // satu sekolah, jadi SEMUA baris data lama (termasuk attendances dan

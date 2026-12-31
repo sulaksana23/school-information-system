@@ -38,6 +38,8 @@ export type FieldSpec = {
     type: "text" | "email" | "date" | "number" | "select" | "textarea" | "checkbox";
     required?: boolean;
     options?: SelectOption[];
+    /** Teks pilihan kosong, mis. "Semua kelas" pada filter. */
+    emptyLabel?: string;
 };
 export type TableColumn = { key: string; label: string };
 
@@ -45,11 +47,16 @@ export type TableColumn = { key: string; label: string };
 const EMPTY_VALUE = "__empty";
 
 /** Kerangka halaman: Head + Container + Header template, plus alert error inline. */
-export function SchoolPage({ title, description, children, actions }: {
+export function SchoolPage({ title, description, children, actions, pageErrors = [] }: {
     title: string; description: string; children: ReactNode; actions?: ReactNode;
+    /** Nama field yang error-nya ditampilkan di atas halaman. */
+    pageErrors?: string[];
 }) {
     const { errors } = usePage<PageProps & { errors?: Record<string, string> }>().props;
-    const pageError = errors?.record ?? errors?.students;
+    // Error per baris siswa (mis. students.0.score) tidak punya tempat di tabel,
+    // jadi ditampilkan di sini agar kegagalan simpan tidak terlihat seperti diam.
+    const pageError = errors?.record ?? errors?.students
+        ?? Object.entries(errors ?? {}).find(([key]) => key.startsWith("students.") || pageErrors.includes(key))?.[1];
     return (
         <>
             <Head title={title} />
@@ -128,7 +135,7 @@ export function SchoolField({ field, value, onChange, error }: {
                         <SelectValue placeholder={`Pilih ${field.label.toLowerCase()}`} />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value={EMPTY_VALUE}>—</SelectItem>
+                        <SelectItem value={EMPTY_VALUE}>{field.emptyLabel ?? "—"}</SelectItem>
                         {options.map((option) => (
                             <SelectItem key={option.value} value={String(option.value)}>{option.label}</SelectItem>
                         ))}

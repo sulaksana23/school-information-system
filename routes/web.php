@@ -107,6 +107,7 @@ Route::middleware('auth')->group(function () {
 
             Route::get('/enrollments', [EnrollmentController::class, 'index'])->name('enrollments.index');
             Route::post('/enrollments', [EnrollmentController::class, 'store'])->name('enrollments.store');
+            Route::put('/enrollments/{id}', [EnrollmentController::class, 'update'])->whereNumber('id')->name('enrollments.update');
             Route::delete('/enrollments/{id}', [EnrollmentController::class, 'destroy'])->whereNumber('id')->name('enrollments.destroy');
             Route::get('/teacher-assignments', [TeacherAssignmentController::class, 'index'])->name('teacher-assignments.index');
             Route::post('/teacher-assignments', [TeacherAssignmentController::class, 'store'])->name('teacher-assignments.store');

@@ -127,14 +127,14 @@ export default function SchoolSchedules({
                     <div className="flex flex-wrap items-end gap-2">
                         <div className="w-44">
                             <SchoolField
-                                field={{ name: "academic_year_id", label: "Tahun ajaran", type: "select", options: years }}
+                                field={{ name: "academic_year_id", label: "Tahun ajaran", type: "select", options: years, emptyLabel: "Semua tahun" }}
                                 value={String(selected_year ?? "")}
                                 onChange={(value) => applyFilter({ year: String(value), schoolClass: String(selected_class ?? "") })}
                             />
                         </div>
                         <div className="w-44">
                             <SchoolField
-                                field={{ name: "school_class_id", label: "Kelas", type: "select", options: classes }}
+                                field={{ name: "school_class_id", label: "Kelas", type: "select", options: classes, emptyLabel: "Semua kelas" }}
                                 value={String(selected_class ?? "")}
                                 onChange={(value) => applyFilter({ year: String(selected_year ?? ""), schoolClass: String(value) })}
                             />

@@ -3,6 +3,7 @@
 namespace App\Services\ReportCard;
 
 use App\Repositories\ReportCard\ReportCardRepository;
+use App\Support\SchoolClock;
 use Itmm\EasyRepository\Service;
 
 /**
@@ -48,7 +49,7 @@ class ReportCardServiceImplement extends Service
             'attendance' => $enrollment === null ? null : $this->mainRepository->attendance($enrollment->id),
             'subjects' => $this->groupBySubject($assessments),
             'summary' => $enrollment === null ? null : $this->mainRepository->classStanding($enrollment),
-            'generated_at' => now()->toDateTimeString(),
+            'generated_at' => SchoolClock::display(now()),
         ];
     }
 

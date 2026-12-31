@@ -31,7 +31,7 @@ class CreateSchoolCommand extends Command
             TenantService::assignMember($user->id, $school->id, SchoolRole::ADMIN);
             $this->info("{$user->email} dijadikan admin {$school->name}.");
         } else {
-            $this->line('Tambahkan anggota setelahnya: php artisan school:assign-member {email} {school_id} {role}');
+            $this->line('Tambahkan anggota setelahnya: php artisan school:assign-member {email} {role} --school-id='.$school->id);
         }
 
         return 0;

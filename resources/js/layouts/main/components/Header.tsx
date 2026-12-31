@@ -53,7 +53,7 @@ export function Header() {
                         <img
                             src={toAbsoluteUrl("/media/app/logo.svg")}
                             className="h-[25px] w-full"
-                            alt="mini-logo"
+                            alt="Beranda"
                         />
                     </Link>
                     <div className="flex items-center">

@@ -1,8 +1,12 @@
 
+import { usePage } from "@inertiajs/react";
 import { Container } from "@/components/common/container";
+import type { PageProps } from "@/types/common/page-props";
 
 export function Footer() {
     const currentYear = new Date().getFullYear();
+    const appName = import.meta.env.VITE_APP_NAME || "Sistem Informasi Sekolah";
+    const owner = usePage<PageProps>().props.tenant?.current_school?.name ?? appName;
 
     return (
         <footer className="footer">
@@ -12,13 +16,11 @@ export function Footer() {
                         <span className="text-muted-foreground">
                             {currentYear} &copy;
                         </span>
-                        <span className="text-secondary-foreground">
-                            PT. Global Retailindo Pratama
-                        </span>
+                        <span className="text-secondary-foreground">{owner}</span>
                     </div>
-                    <nav className="flex order-1 md:order-2 gap-4 font-normal text-sm text-muted-foreground">
-                        Built by IT M Mart
-                    </nav>
+                    <span className="order-1 md:order-2 text-sm text-muted-foreground">
+                        {appName}
+                    </span>
                 </div>
             </Container>
         </footer>

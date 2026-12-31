@@ -17,6 +17,9 @@ interface GradeRepository extends Repository
 
     public function gradeRoster(int $classId, int $yearId, int $subjectId, string $assessmentName): array;
 
+    /** @return list<array{name: string, date: ?string, max_score: float}> */
+    public function assessments(int $classId, int $yearId, int $subjectId): array;
+
     public function classYearSubjectShareTenant(int $classId, int $yearId, int $subjectId): bool;
 
     public function saveGrades(array $data, int $userId): void;

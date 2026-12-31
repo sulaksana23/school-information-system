@@ -16,6 +16,7 @@ type FormValue = string | number | boolean | null;
 type Props = {
     type: "enrollments" | "teacher-assignments"; title: string; description: string;
     fields: FieldSpec[]; columns: TableColumn[]; records: Array<Record<string, unknown> & { id: number }>;
+    status_options?: Array<{ value: string; label: string }>;
     year_options: Array<{ value: number; label: string }>; selected_year: number | null;
 };
 function blank(fields: FieldSpec[]) { return Object.fromEntries(fields.map((field) => [field.name, ""])) as Record<string, FormValue>; }
@@ -37,7 +38,7 @@ export default function SchoolRelation(props: Props) {
         });
     };
     return <SchoolPage title={props.title} description={props.description}>
-        <Panel title="Tambah relasi" description="Pilih data yang sudah tersedia, lalu simpan.">
+        <Panel title={`Tambah ${props.title.toLowerCase()}`} description="Pilih data yang sudah tersedia, lalu simpan.">
             <form onSubmit={submit} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {props.fields.map((field) => <SchoolField key={field.name} field={field} value={form.data[field.name]}
@@ -50,7 +51,7 @@ export default function SchoolRelation(props: Props) {
             </form>
         </Panel>
         <Panel
-            title="Daftar relasi"
+            title={`Daftar ${props.title.toLowerCase()}`}
             description={`${props.records.length} baris tersimpan.`}
             actions={props.year_options.length > 0 && (
                 <div className="flex items-center gap-2">
@@ -83,7 +84,18 @@ export default function SchoolRelation(props: Props) {
                         </TableRow>
                     ) : props.records.map((row) => (
                         <TableRow key={row.id}>
-                            {props.columns.map((column) => <TableCell key={column.key}>{String(row[column.key] ?? "—")}</TableCell>)}
+                            {props.columns.map((column) => <TableCell key={column.key}>
+                                {column.key === "status" && props.status_options ? (
+                                    <select
+                                        aria-label={`Status ${String(row.student)}`}
+                                        className="h-8 rounded-sm border border-input bg-background px-2 text-sm"
+                                        value={String(row.status_value)}
+                                        onChange={(event) => router.put(route("school.enrollments.update", { id: row.id }), { status: event.target.value }, { preserveScroll: true })}
+                                    >
+                                        {props.status_options.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                                    </select>
+                                ) : String(row[column.key] ?? "—")}
+                            </TableCell>)}
                             <TableCell className="text-right">
                                 <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={() => setDeleting(row.id)}>
                                     <Trash2 />
@@ -98,8 +110,8 @@ export default function SchoolRelation(props: Props) {
         <ConfirmDialog
             open={deleting !== null}
             onOpenChange={(open) => !open && setDeleting(null)}
-            title="Hapus relasi ini?"
-            description="Relasi yang sudah dipakai absensi atau nilai tidak dapat dihapus."
+            title="Hapus data ini?"
+            description="Data yang sudah dipakai absensi atau nilai tidak dapat dihapus."
             onConfirm={confirmDelete}
         />
     </SchoolPage>;

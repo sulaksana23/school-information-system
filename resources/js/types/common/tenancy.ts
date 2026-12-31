@@ -1,4 +1,4 @@
-export type SchoolRole = "admin" | "staff" | "teacher";
+export type SchoolRole = "admin" | "staff" | "teacher" | "guardian";
 
 /** Sekolah tempat user tergabung (school_memberships). */
 export interface TenantSchool {

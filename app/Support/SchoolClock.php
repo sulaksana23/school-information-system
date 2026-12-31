@@ -26,6 +26,12 @@ final class SchoolClock
         return CarbonImmutable::now(self::timezone());
     }
 
+    /** Tampilkan timestamp (tersimpan UTC) menurut jam sekolah. */
+    public static function display(?CarbonInterface $moment, string $format = 'Y-m-d H:i'): ?string
+    {
+        return $moment?->copy()->setTimezone(self::timezone())->format($format);
+    }
+
     /** Tanggal operasional hari ini dalam format Y-m-d. */
     public static function today(): string
     {

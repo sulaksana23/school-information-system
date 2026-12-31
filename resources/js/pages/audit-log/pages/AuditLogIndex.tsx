@@ -66,7 +66,7 @@ export default function AuditLogIndex({ logs, pagination, selected_type, types }
                 actions={
                     <div className="w-48">
                         <SchoolField
-                            field={{ name: "type", label: "Jenis data", type: "select", options: types }}
+                            field={{ name: "type", label: "Jenis data", type: "select", options: types, emptyLabel: "Semua jenis" }}
                             value={selected_type ?? ""}
                             onChange={(value) => visit({ type: String(value) })}
                         />

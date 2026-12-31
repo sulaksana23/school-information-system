@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Invitation;
 
 use App\Http\Controllers\Controller;
 use App\Services\Invitation\InvitationService;
+use App\Support\SchoolClock;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -30,7 +31,7 @@ class InvitationAcceptanceController extends Controller
             'school_name' => $invitation->school?->name,
             'email' => $invitation->email,
             'role_label' => $invitation->role->label(),
-            'expires_at' => $invitation->expires_at?->format('Y-m-d H:i'),
+            'expires_at' => SchoolClock::display($invitation->expires_at),
             'authenticated' => $user !== null,
             'email_matches' => $user !== null && mb_strtolower($user->email) === $invitation->email,
         ]);

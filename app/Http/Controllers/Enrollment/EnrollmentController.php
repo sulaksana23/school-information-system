@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Enrollment;
 
+use App\Enums\EnrollmentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\School\StoreEnrollmentRequest;
+use App\Http\Requests\School\UpdateEnrollmentStatusRequest;
 use App\Services\Enrollment\EnrollmentService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -22,6 +24,13 @@ class EnrollmentController extends Controller
         EnrollmentService::saveEnrollment($request->validated());
 
         return to_route('school.enrollments.index')->with('success', 'Penempatan siswa berhasil disimpan.');
+    }
+
+    public function update(UpdateEnrollmentStatusRequest $request, int $id)
+    {
+        EnrollmentService::updateStatus($id, $request->enum('status', EnrollmentStatus::class));
+
+        return back()->with('success', 'Status penempatan berhasil diperbarui.');
     }
 
     public function destroy(int $id)
