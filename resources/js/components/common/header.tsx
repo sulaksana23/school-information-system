@@ -1,22 +1,14 @@
-import { Toolbar, ToolbarActions, ToolbarDescription, ToolbarHeading, ToolbarPageTitle } from "@/partials/common/toolbar";
-import { type ReactNode } from "react";
+import type { ReactNode } from "react";
 
-interface HeaderProps {
-    title: string;
-    description: string;
-    actions?: ReactNode;
-}
-
-export default function Header({ title, description, actions }: HeaderProps) {
+/** Judul halaman, keterangan singkat, dan tombol aksinya. */
+export default function Header({ title, description, actions }: { title: string; description: string; actions?: ReactNode }) {
     return (
-        <Toolbar>
-            <ToolbarHeading>
-                <ToolbarPageTitle text={title} />
-                <ToolbarDescription>
-                    {description}
-                </ToolbarDescription>
-            </ToolbarHeading>
-            {actions && <ToolbarActions>{actions}</ToolbarActions>}
-        </Toolbar>
-    )
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div className="grid gap-1.5">
+                <h1 className="text-xl font-semibold">{title}</h1>
+                <p className="text-sm text-muted-foreground">{description}</p>
+            </div>
+            {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        </div>
+    );
 }

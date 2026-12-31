@@ -92,4 +92,4 @@ These documents are in Indonesian:
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The interface components from ReUI and shadcn/ui are also MIT; see [third-party licences](THIRD_PARTY_LICENSES.md).

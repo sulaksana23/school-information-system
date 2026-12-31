@@ -1,7 +1,7 @@
 /* Tailwind Core */
 @import 'tailwindcss';
 
-/* ReUI Configs */
+/* Token warna ReUI (MIT, lihat THIRD_PARTY_LICENSES.md) */
 @import './config.reui.css';
 
 /** Global Styles **/
@@ -14,12 +14,6 @@
     @apply outline-ring rounded-xs shadow-none outline-2 outline-offset-3 transition-none!;
   }
 }
-
-/* Metronic Components  */
-@import './components/scrollable.css';
-
-/* Demos */
-@import './demos/demo1.css';
 
 /** Dark/Light Theme Variant **/
 @custom-variant dark (&:is(.dark *));

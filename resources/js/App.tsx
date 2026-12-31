@@ -5,10 +5,8 @@ import "../css/styles.css";
 import { createInertiaApp } from "@inertiajs/react";
 import { createRoot } from "react-dom/client";
 import React, { StrictMode, type ComponentType } from "react";
-import { SettingsProvider } from "./providers/settings-provider";
 import { ThemeProvider } from "./providers/theme-provider";
 import { I18nProvider } from "./providers/i18n-provider";
-import { TooltipsProvider } from "./providers/tooltips-provider";
 import { QueryProvider } from "./providers/query-provider";
 import { Toaster } from "sonner";
 import { MainLayout } from "./layouts/main/MainLayout";
@@ -40,18 +38,14 @@ createInertiaApp({
 
         root.render(
             <StrictMode>
-                <SettingsProvider>
-                    <ThemeProvider>
-                        <I18nProvider>
-                            <TooltipsProvider>
-                                <QueryProvider>
-                                    <Toaster />
-                                    <App {...props} />
-                                </QueryProvider>
-                            </TooltipsProvider>
-                        </I18nProvider>
-                    </ThemeProvider>
-                </SettingsProvider>
+                <ThemeProvider>
+                    <I18nProvider>
+                        <QueryProvider>
+                            <Toaster />
+                            <App {...props} />
+                        </QueryProvider>
+                    </I18nProvider>
+                </ThemeProvider>
             </StrictMode>,
         );
     },

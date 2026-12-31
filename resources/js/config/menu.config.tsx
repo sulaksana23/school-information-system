@@ -3,10 +3,10 @@ import { type MenuConfig } from "./types";
 import { route } from "ziggy-js";
 
 // Menu KHUSUS section /example/* (routes/example.php) — dipakai
-// layouts/main/components/SidebarMenu.tsx HANYA saat URL yang sedang dibuka
+// hooks/use-navigation.ts HANYA saat URL yang sedang dibuka
 // diawali "/example" (lihat pathname.startsWith("/example") di sana). Tidak
 // pernah tampil bareng MENU_SIDEBAR di bawah. Hapus const ini + import-nya
-// di SidebarMenu.tsx kalau routes/example.php sudah tidak dipakai lagi
+// di use-navigation.ts kalau routes/example.php sudah tidak dipakai lagi
 // (atau cukup matikan lewat .env EXAMPLE_ENABLED=false — lihat
 // config/example.php).
 // Route-nya tidak terdaftar saat EXAMPLE_ENABLED=false, dan route() melempar error
@@ -37,7 +37,7 @@ export const EXAMPLE_MENU_SIDEBAR: MenuConfig = !route().has("example.dashboard"
     },
 ];
 
-// Menu project sungguhan. Dipakai SidebarMenu.tsx saat URL yang
+// Menu project sungguhan. Dipakai use-navigation.ts saat URL yang
 // sedang dibuka TIDAK di section /example. Item yang butuh permission diberi
 // `permission: "{module}.view"` (nama yang sama dengan middleware can: di route).
 export const MENU_SIDEBAR: MenuConfig = [

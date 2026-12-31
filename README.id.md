@@ -463,4 +463,4 @@ serta `APP_DEBUG=false` + `APP_ENV=production`.
 
 ## Lisensi
 
-Dirilis di bawah [MIT License](LICENSE).
+Dirilis di bawah [MIT License](LICENSE). Komponen antarmuka dari ReUI dan shadcn/ui juga berlisensi MIT; lihat [lisensi pihak ketiga](THIRD_PARTY_LICENSES.md).
