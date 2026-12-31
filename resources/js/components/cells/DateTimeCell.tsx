@@ -1,5 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatDateTime, timeAgo } from "@/lib/helpers";
+import { formatDateTime, formatRelative } from "@/utils/formatters/datetime";
 import { CalendarDays } from "lucide-react";
 
 const SkeletonDateTimeCell = () => (
@@ -20,7 +20,7 @@ const DateTimeCell = ({ date }: { date: Date | string }) => (
                 {formatDateTime(date)}
             </span>
             <span className="text-[11px] text-muted-foreground">
-                {timeAgo(date)}
+                {formatRelative(date)}
             </span>
         </div>
     </div>

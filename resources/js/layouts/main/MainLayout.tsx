@@ -1,82 +1,30 @@
-import { useEffect } from 'react';
-import { LAYOUT_DESKTOP_BREAKPOINT, useIsMobile } from '@/hooks/use-mobile';
-import { useSettings } from '@/providers/settings-provider';
-import { Footer } from './components/Footer';
-import { Header } from './components/Header';
-import { Sidebar } from './components/Sidebar';
-import { usePage } from '@inertiajs/react';
-import { PageProps } from '@/types/common/page-props';
-import { showToast } from '@/components/common/alert';
+import { useEffect, type ReactNode } from "react";
+import { usePage } from "@inertiajs/react";
+import { showToast } from "@/components/common/alert";
+import type { PageProps } from "@/types/common/page-props";
+import { APP_NAME } from "./components/Brand";
+import { SideNav } from "./components/SideNav";
+import { TopBar } from "./components/TopBar";
 
-interface MainLayoutProps {
-    children: React.ReactNode;
-}
-
-export function MainLayout({ children }: MainLayoutProps) {
-    const isMobile = useIsMobile(LAYOUT_DESKTOP_BREAKPOINT);
-    const { settings, setOption } = useSettings();
-    const { flash } = usePage<PageProps>().props;
+export function MainLayout({ children }: { children: ReactNode }) {
+    const { flash, tenant } = usePage<PageProps>().props;
 
     useEffect(() => {
-        if (flash?.success) {
-            showToast("success", flash.success);
-        }
-
-        if (flash?.error) {
-            showToast("destructive", flash.error);
-        }
+        if (flash?.success) showToast("success", flash.success);
+        if (flash?.error) showToast("destructive", flash.error);
     }, [flash]);
 
-
-    useEffect(() => {
-        const bodyClass = document.body.classList;
-
-        if (settings.layouts.demo1.sidebarCollapse) {
-            bodyClass.add('sidebar-collapse');
-        } else {
-            bodyClass.remove('sidebar-collapse');
-        }
-    }, [settings]);
-
-    useEffect(() => {
-        setOption('layout', 'demo1');
-    }, [setOption]);
-
-    useEffect(() => {
-        const bodyClass = document.body.classList;
-
-        bodyClass.add('demo1');
-        bodyClass.add('sidebar-fixed');
-        bodyClass.add('header-fixed');
-        bodyClass.add('bg-background');
-
-        const timer = setTimeout(() => {
-            bodyClass.add('layout-initialized');
-        }, 1000);
-
-        return () => {
-            bodyClass.remove('demo1');
-            bodyClass.remove('sidebar-fixed');
-            bodyClass.remove('sidebar-collapse');
-            bodyClass.remove('header-fixed');
-            bodyClass.remove('layout-initialized');
-            clearTimeout(timer);
-        };
-    }, []);
-
     return (
-        <>
-            {!isMobile && <Sidebar />}
-
-            <div className="wrapper flex grow flex-col">
-                <Header />
-
-                <main className="grow pt-5" role="content">
-                    {children}
-                </main>
-
-                <Footer />
+        <div className="flex min-h-screen bg-background">
+            <SideNav />
+            <div className="flex min-w-0 flex-1 flex-col">
+                <TopBar />
+                <main className="flex-1 py-6">{children}</main>
+                <footer className="flex flex-wrap justify-between gap-2 px-4 py-5 text-xs text-muted-foreground lg:px-6 print:hidden">
+                    <span>© {new Date().getFullYear()} {tenant?.current_school?.name ?? APP_NAME}</span>
+                    <span>{APP_NAME}</span>
+                </footer>
             </div>
-        </>
+        </div>
     );
 }

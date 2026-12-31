@@ -1,62 +1,16 @@
-import arMessages from './messages/ar.json';
-import enMessages from './messages/en.json';
-import frMessages from './messages/fr.json';
-import idMessages from './messages/id.json';
-import zhMessages from './messages/zh.json';
-import { type Language } from './types';
+import ar from "./messages/ar.json";
+import en from "./messages/en.json";
+import fr from "./messages/fr.json";
+import id from "./messages/id.json";
+import zh from "./messages/zh.json";
 
-const I18N_MESSAGES = {
-  en: enMessages,
-  ar: arMessages,
-  fr: frMessages,
-  zh: zhMessages,
-  id: idMessages,
-};
+export const LANGUAGES = [
+    { code: "id", label: "Bahasa Indonesia", direction: "ltr", messages: id },
+    { code: "en", label: "English", direction: "ltr", messages: en },
+    { code: "ar", label: "العربية", direction: "rtl", messages: ar },
+    { code: "fr", label: "Français", direction: "ltr", messages: fr },
+    { code: "zh", label: "中文", direction: "ltr", messages: zh },
+] as const;
 
-const I18N_CONFIG_KEY = 'i18nConfig';
-
-// Catatan: field `flag` lama menunjuk /media/flags/*.svg yang tidak pernah ada
-// di repo, dan tidak dipakai komponen mana pun — dihapus supaya tidak
-// menyiratkan bahasa bisa dipilih lewat bendera. Switcher bahasa yang
-// sesungguhnya memakai `label` dan `code` di bawah.
-const I18N_LANGUAGES: Language[] = [
-  {
-    label: 'Bahasa Indonesia',
-    code: 'id',
-    direction: 'ltr',
-    messages: I18N_MESSAGES.id,
-  },
-  {
-    label: 'English',
-    code: 'en',
-    direction: 'ltr',
-    messages: I18N_MESSAGES.en,
-  },
-  {
-    label: 'Arabic (Saudi)',
-    code: 'ar',
-    direction: 'rtl',
-    messages: I18N_MESSAGES.ar,
-  },
-  {
-    label: 'French',
-    code: 'fr',
-    direction: 'ltr',
-    messages: I18N_MESSAGES.fr,
-  },
-  {
-    label: 'Chinese',
-    code: 'zh',
-    direction: 'ltr',
-    messages: I18N_MESSAGES.zh,
-  },
-];
-
-const I18N_DEFAULT_LANGUAGE: Language = I18N_LANGUAGES[0];
-
-export {
-  I18N_CONFIG_KEY,
-  I18N_DEFAULT_LANGUAGE,
-  I18N_LANGUAGES,
-  I18N_MESSAGES,
-};
+export type Language = (typeof LANGUAGES)[number];
+export type LanguageCode = Language["code"];

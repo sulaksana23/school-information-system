@@ -29,3 +29,8 @@ const labelize = (text: string) => {
 }
 
 export { toTitleCase, decodeHtml, formatTitle, labelize };
+
+/** Huruf awal dari kata-kata pertama sebuah nama, mis. "Ratna Prameswari" → "RP". */
+export function getInitials(name: string, count = 2): string {
+    return name.trim().split(/\s+/).slice(0, count).map((word) => word.charAt(0).toUpperCase()).join("");
+}

@@ -1,6 +1,6 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getInitials } from "@/lib/helpers";
+import { getInitials } from "@/utils/formatters/string";
 import { User } from "@/types/common/user";
 import { UserX2 } from "lucide-react";
 

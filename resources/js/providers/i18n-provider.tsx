@@ -1,93 +1,51 @@
-import {
-    createContext,
-    useContext,
-    useEffect,
-    useState,
-    type PropsWithChildren,
-} from "react";
-import {
-    I18N_CONFIG_KEY,
-    I18N_DEFAULT_LANGUAGE,
-    I18N_LANGUAGES,
-} from "@/i18n/config";
-import { I18nProviderProps, type Language } from "@/i18n/types";
-import { DirectionProvider as RadixDirectionProvider } from "@radix-ui/react-direction";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { DirectionProvider } from "@radix-ui/react-direction";
 import { IntlProvider } from "react-intl";
-import { getData, setData } from "@/lib/storage";
-import "@formatjs/intl-relativetimeformat/polyfill.js";
-import "@formatjs/intl-relativetimeformat/locale-data/en";
-import "@formatjs/intl-relativetimeformat/locale-data/de";
-import "@formatjs/intl-relativetimeformat/locale-data/es";
-import "@formatjs/intl-relativetimeformat/locale-data/fr";
-import "@formatjs/intl-relativetimeformat/locale-data/ja";
-import "@formatjs/intl-relativetimeformat/locale-data/zh";
+import { LANGUAGES, type Language, type LanguageCode } from "@/i18n/config";
 
-const getInitialLanguage = () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const langParam = urlParams.get("lang");
+const STORAGE_KEY = "school.language";
 
-    // Check if langParam matches a supported language in I18N_LANGUAGES
-    if (langParam) {
-        const matchedLanguage = I18N_LANGUAGES.find(
-            (lang) => lang.code === langParam,
-        );
-        if (matchedLanguage) {
-            setData(I18N_CONFIG_KEY, matchedLanguage);
-            return matchedLanguage;
-        }
+const findLanguage = (code: string | null): Language => LANGUAGES.find((item) => item.code === code) ?? LANGUAGES[0];
+
+function readLanguage(): Language {
+    try {
+        return findLanguage(localStorage.getItem(STORAGE_KEY));
+    } catch {
+        return LANGUAGES[0];
     }
+}
 
-    const currenLanguage = getData(I18N_CONFIG_KEY) as Language | undefined;
-    return currenLanguage ?? I18N_DEFAULT_LANGUAGE;
-};
+const LanguageContext = createContext<{ language: Language; setLanguage: (code: LanguageCode) => void } | null>(null);
 
-const initialProps: I18nProviderProps = {
-    currenLanguage: getInitialLanguage(),
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    changeLanguage: (_: Language) => {},
-    isRTL: () => false,
-};
+export function useLanguage() {
+    const context = useContext(LanguageContext);
+    if (!context) throw new Error("useLanguage harus dipakai di dalam I18nProvider");
 
-const TranslationsContext = createContext<I18nProviderProps>(initialProps);
-const useLanguage = () => useContext(TranslationsContext);
+    return context;
+}
 
-const I18nProvider = ({ children }: PropsWithChildren) => {
-    const [currenLanguage, setCurrenLanguage] = useState(
-        initialProps.currenLanguage,
-    );
-
-    const changeLanguage = (language: Language) => {
-        setData(I18N_CONFIG_KEY, language);
-        setCurrenLanguage(language);
-    };
-
-    const isRTL = () => {
-        return currenLanguage.direction === "rtl";
-    };
+export function I18nProvider({ children }: { children: ReactNode }) {
+    const [language, setCurrent] = useState(readLanguage);
 
     useEffect(() => {
-        document.documentElement.setAttribute("dir", currenLanguage.direction);
-    }, [currenLanguage]);
+        document.documentElement.dir = language.direction;
+        document.documentElement.lang = language.code;
+    }, [language]);
+
+    const setLanguage = (code: LanguageCode) => {
+        setCurrent(findLanguage(code));
+        try {
+            localStorage.setItem(STORAGE_KEY, code);
+        } catch {
+            // Pilihan hanya berlaku sampai halaman dimuat ulang.
+        }
+    };
 
     return (
-        <TranslationsContext.Provider
-            value={{
-                isRTL,
-                currenLanguage,
-                changeLanguage,
-            }}
-        >
-            <IntlProvider
-                messages={currenLanguage.messages}
-                locale={currenLanguage.code}
-                defaultLocale={getInitialLanguage().code}
-            >
-                <RadixDirectionProvider dir={currenLanguage.direction}>
-                    {children}
-                </RadixDirectionProvider>
+        <LanguageContext.Provider value={{ language, setLanguage }}>
+            <IntlProvider locale={language.code} messages={language.messages} defaultLocale="id">
+                <DirectionProvider dir={language.direction}>{children}</DirectionProvider>
             </IntlProvider>
-        </TranslationsContext.Provider>
+        </LanguageContext.Provider>
     );
-};
-
-export { I18nProvider, useLanguage };
+}

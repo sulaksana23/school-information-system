@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatDateTime } from "@/lib/helpers";
+import { formatDateTime } from "@/utils/formatters/datetime";
 import { formatRp } from "@/utils/formatters/price";
 import type { ExampleProduct } from "@/types/example/product";
 import { ExampleProductStatusCell } from "../cells/ExampleProductStatusCell";
