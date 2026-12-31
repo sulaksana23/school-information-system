@@ -9,7 +9,9 @@ import { route } from "ziggy-js";
 // di SidebarMenu.tsx kalau routes/example.php sudah tidak dipakai lagi
 // (atau cukup matikan lewat .env EXAMPLE_ENABLED=false — lihat
 // config/example.php).
-export const EXAMPLE_MENU_SIDEBAR: MenuConfig = [
+// Route-nya tidak terdaftar saat EXAMPLE_ENABLED=false, dan route() melempar error
+// untuk nama yang tidak ada. Tanpa cek ini seluruh aplikasi gagal tampil.
+export const EXAMPLE_MENU_SIDEBAR: MenuConfig = !route().has("example.dashboard") ? [] : [
     {
         title: "Dashboard",
         icon: LayoutGrid,

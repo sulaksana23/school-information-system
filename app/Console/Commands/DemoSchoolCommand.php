@@ -57,7 +57,7 @@ class DemoSchoolCommand extends Command
 
     private const PERIODS = [['07:30', '08:50'], ['09:10', '10:30'], ['10:45', '12:05']];
 
-    protected $signature = 'school:demo {--password= : Kata sandi semua akun demo (acak bila kosong)}';
+    protected $signature = 'school:demo {--password= : Kata sandi semua akun demo (acak bila kosong)}'; // NOSONAR: nama opsi, bukan kata sandi
 
     protected $description = 'Membuat sekolah demo berisi data fiktif dan satu akun untuk tiap peran';
 
