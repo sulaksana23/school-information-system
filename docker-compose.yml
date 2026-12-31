@@ -6,9 +6,9 @@ services:
       args:
         - PHP_VERSION=${PHP_VERSION:-8.4}
         - UID=${UID:-1000}
-        - USR=${USR:-www-data}
+        - USR=${USR:-app}
         - GID=${GID:-1000}
-        - GRP=${GRP:-www-data}
+        - GRP=${GRP:-app}
         - INSTALL_EXT_MYSQL=${INSTALL_EXT_MYSQL:-false}
         - INSTALL_EXT_PGSQL=${INSTALL_EXT_PGSQL:-false}
         - INSTALL_EXT_REDIS=${INSTALL_EXT_REDIS:-false}
@@ -83,9 +83,9 @@ services:
       args:
         - NODE_VERSION=${NODE_VERSION:-22}
         - UID=${UID:-1000}
-        - USR=${USR:-www-data}
+        - USR=${USR:-app}
         - GID=${GID:-1000}
-        - GRP=${GRP:-www-data}
+        - GRP=${GRP:-app}
     image: ${SUFFIX_APP_NAME:-it-dev-workflow-base}-node
     container_name: ${SUFFIX_APP_NAME:-it-dev-workflow-base}-node
     restart: unless-stopped

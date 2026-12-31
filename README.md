@@ -8,7 +8,15 @@ One application for many schools: students, teachers, timetables, attendance, gr
 
 It is a working MVP. Agree on school policies such as enrolment and ID number formats before using it with real data.
 
-![System architecture, labelled in Indonesian](docs/diagrams/architecture.svg)
+![School dashboard with student, teacher, class and attendance totals](docs/screenshots/dashboard.png)
+
+| Timetable | Grades |
+| --- | --- |
+| ![Weekly timetable](docs/screenshots/timetable.png) | ![Entering scores for one assessment](docs/screenshots/grades.png) |
+| **Report card** | **Student portal** |
+| ![Report card with average, rank and attendance](docs/screenshots/report-card.png) | ![Read-only portal for a student or guardian](docs/screenshots/portal.png) |
+
+The screenshots show the fictional demo school from the quick start below. The interface is mostly in Indonesian.
 
 ## Features
 
@@ -19,7 +27,7 @@ It is a working MVP. Agree on school policies such as enrolment and ID number fo
 - **Student portal:** a read-only view of attendance, average grades and timetable
 - **Members:** email invitations and a separate role in each school
 - **Audit log:** changes to grades, attendance and school records, with before and after values
-- **Languages:** Indonesian, English, Arabic, French and Chinese; translation is still in progress
+- **Languages:** the pages are in Indonesian; the account menu is also available in English, Arabic, French and Chinese
 
 ## Roles
 
@@ -38,22 +46,29 @@ You need Docker Compose v2.20 or newer, and free ports 8081, 5174 and 3308. You 
 git clone https://github.com/sulaksana23/school-information-system.git
 cd school-information-system
 cp .env.example .env
-./docker.sh up
-./docker.sh composer install
-./docker.sh artisan key:generate
-./docker.sh artisan migrate
-./docker.sh npm install
-./docker.sh npm run build
 ```
 
-Open `http://localhost:8081` and register an account. Registering doesn't give access to a school, so create one and make yourself its admin:
+Set `DB_PASSWORD` in `.env` to a password of your own; the containers won't start without one. If `id -u` doesn't print `1000`, set `UID` and `GID` too. Then:
 
 ```bash
-docker exec sistem-informasi-sekolah-app php artisan school:create-school "My School" \
-  --member-email=you@example.test
+./docker.sh up
+./docker.sh artisan key:generate
+./docker.sh artisan school:demo
+```
+
+The first start takes a few minutes: it builds the images, installs the packages and creates the tables. Follow it with `./docker.sh logs app`.
+
+`school:demo` creates a fictional school with 36 students and four weeks of records, then prints a sign-in for each role. Open `http://localhost:8081` and use one of them.
+
+To start with an empty school instead, register an account and make yourself its admin:
+
+```bash
+./docker.sh artisan school:create-school "My School" --member-email=you@example.test
 ```
 
 ## How school data stays separate
+
+![System architecture, labelled in Indonesian](docs/diagrams/architecture.svg)
 
 - Every school table has a `school_id`, and models are limited to the active school.
 - Without a valid school membership, queries return no rows and every permission check fails.
