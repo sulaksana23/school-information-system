@@ -29,7 +29,7 @@ The screenshots show the fictional demo schools from the quick start below. The 
 - **School records:** students, teachers, classes, subjects and academic years, with Excel or CSV import and export for students
 - **Timetables:** lessons that clash for a class or a teacher are rejected
 - **Attendance:** daily records and monthly summaries per class
-- **Grades:** scores per assessment and semester, with optional weights per subject (assignments, practice, midterm, final) and an optional lock after a set number of days
+- **Grades:** scores per assessment and semester, with optional weights per subject (assignments, practice, midterm, final) and an optional lock after a set number of days. To change a locked grade, a teacher sends a request with a reason, and the school approves or rejects it
 - **Report cards:** filled in by the homeroom teacher, printed on A4 per student or for a whole class, and published to the portal when ready. A published report card is locked until it's withdrawn, and the list shows when its grades have changed since
 - **School levels:** kindergarten to vocational school, with a passing score per subject
 - **Universities:** credits, letter grades, semester and cumulative GPA, study results and transcripts
@@ -37,8 +37,9 @@ The screenshots show the fictional demo schools from the quick start below. The 
 - **Moving up a class:** place a whole class in the next academic year, or mark students as graduated
 - **Fees:** one-off or monthly invoices for a class or the whole school, part payments, printed receipts and arrears
 - **Admissions:** a public form at `/ppdb` that opens and closes on set dates, status checks by registration number, and one step to turn an accepted applicant into a student
+- **Announcements:** for everyone, staff only, or students and guardians only, shown on the dashboard and portal between the dates you choose
 - **School logo:** shown on report cards, receipts and the public page
-- **Student portal:** attendance, grades, timetable, published report cards, invoices and receipts
+- **Student portal:** attendance, grades, timetable, published report cards, announcements, invoices and receipts
 - **Members:** email invitations and a separate role in each school
 - **Audit log:** changes to grades, attendance and school records, with before and after values
 - **Languages:** the pages are in Indonesian; the account menu is also available in English, Arabic, French and Chinese

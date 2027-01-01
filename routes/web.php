@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admission\AdmissionController;
 use App\Http\Controllers\Admission\PublicAdmissionController;
+use App\Http\Controllers\Announcement\AnnouncementController;
 use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\AuditLog\AuditLogController;
 use App\Http\Controllers\Auth\AuthController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\CourseSelection\CourseSelectionController;
 use App\Http\Controllers\Enrollment\EnrollmentController;
 use App\Http\Controllers\Finance\FinanceController;
 use App\Http\Controllers\Grade\GradeController;
+use App\Http\Controllers\GradeCorrection\GradeCorrectionController;
 use App\Http\Controllers\Invitation\InvitationAcceptanceController;
 use App\Http\Controllers\Invitation\InvitationController;
 use App\Http\Controllers\Landing\LandingController;
@@ -50,7 +52,7 @@ Route::post('/invitations/{token}', [InvitationAcceptanceController::class, 'acc
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])
-        ->middleware('throttle:5,1,login.store:')
+        ->middleware('throttle:login')
         ->name('login.store');
 
     Route::get('/register', [AuthController::class, 'showRegistration'])->name('register');
@@ -153,6 +155,14 @@ Route::middleware('auth')->group(function () {
             Route::get('/admissions/{id}/documents/{documentId}', [AdmissionController::class, 'document'])->whereNumber(['id', 'documentId'])->name('admissions.document');
             Route::delete('/admissions/{id}', [AdmissionController::class, 'destroy'])->whereNumber('id')->name('admissions.destroy');
 
+            // Pengumuman untuk dasbor dan portal.
+            Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+            Route::post('/announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
+            Route::put('/announcements/{id}', [AnnouncementController::class, 'update'])->whereNumber('id')->name('announcements.update');
+            Route::delete('/announcements/{id}', [AnnouncementController::class, 'destroy'])->whereNumber('id')->name('announcements.destroy');
+
+            Route::put('/grade-corrections/{id}', [GradeCorrectionController::class, 'review'])->whereNumber('id')->name('grade-corrections.review');
+
             Route::put('/course-selections/period', [CourseSelectionController::class, 'period'])->name('course-selections.period');
 
             Route::get('/teacher-assignments', [TeacherAssignmentController::class, 'index'])->name('teacher-assignments.index');
@@ -166,6 +176,10 @@ Route::middleware('auth')->group(function () {
             Route::post('/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
             Route::get('/grades', [GradeController::class, 'index'])->name('grades.index');
             Route::post('/grades', [GradeController::class, 'store'])->name('grades.store');
+
+            // Koreksi nilai terkunci: guru melihat permintaannya sendiri, pengelola melihat semua.
+            Route::get('/grade-corrections', [GradeCorrectionController::class, 'index'])->name('grade-corrections.index');
+            Route::post('/grade-corrections', [GradeCorrectionController::class, 'store'])->name('grade-corrections.store');
 
             // KRS (perguruan tinggi): dosen wali hanya untuk kelasnya
             // (diperiksa CourseSelectionService).

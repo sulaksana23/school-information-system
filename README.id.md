@@ -25,14 +25,7 @@
 | Jadwal pelajaran | Input nilai |
 |---|---|
 | ![Jadwal mingguan](docs/screenshots/timetable.png) | ![Pengisian nilai satu asesmen](docs/screenshots/grades.png) |
-| **Rapor siswa** | - KRS (perguruan tinggi): mahasiswa memilih mata kuliah dalam batas SKS, dosen wali menyetujui atau mengembalikan, lalu KRS dicetak. KRS yang disetujui menentukan daftar nilai; mahasiswa tanpa KRS mengikuti paket kelasnya.
-
-**Administrasi**
-
-- Tagihan & pembayaran (`/school/invoices`): SPP bulanan atau tagihan sekali bayar untuk satu kelas atau satu sekolah, cicilan, kuitansi bernomor, tunggakan, dan unduhan Excel. Pembayaran yang salah dibatalkan dengan alasan, tidak dihapus. Pembayaran dicatat petugas; belum ada pembayaran online.
-- PPDB (`/ppdb`): formulir publik yang terbuka sesuai tanggal gelombang, cek hasil dengan nomor pendaftaran + tanggal lahir, verifikasi oleh petugas, dan pendaftar yang diterima dijadikan siswa dalam satu langkah. Tiap gelombang bisa meminta berkas (akta, kartu keluarga, pas foto, rapor; PDF/JPG/PNG, maks. 3 MB) yang dikirim bersama formulir atau menyusul. Berkas hanya bisa dibuka pengelola sekolah. Pendaftar yang mengisi email mendapat kabar saat mendaftar dan saat statusnya berubah.
-
-**Portal siswa/wali** |
+| **Rapor siswa** | **Portal siswa/wali** |
 | ![Rapor siap cetak A4](docs/screenshots/report-card.png) | ![Portal siswa dan wali](docs/screenshots/portal.png) |
 | **Rapor satu kelas** | **KHS perguruan tinggi** |
 | ![Daftar rapor sekelas beserta status terbit](docs/screenshots/report-cards.png) | ![KHS dengan SKS, huruf mutu, dan IPK](docs/screenshots/study-result.png) |
@@ -127,7 +120,8 @@ bersifat sementara dan perlu disahkan sebelum memakai data nyata — lihat
 - Kenaikan kelas massal (`/school/promotions`): pindahkan satu kelas ke tahun berikutnya atau nyatakan lulus; pilihan awal mengikuti keputusan rapor semester 2. Selama tahun asal masih berjalan, siswa tetap ada di absensi dan nilai kelas lamanya.
 - Nilai per asesmen dan semester dengan nilai maksimum yang bisa diatur.
 - Bobot nilai per mata pelajaran (tugas, praktik, UTS, UAS). Jenis yang belum ada nilainya tidak ikut dihitung dan ditandai di rapor; tanpa bobot, nilai akhir adalah rata-rata biasa.
-- Kebijakan kunci nilai per sekolah (`grade_lock_after_days`): setelah N hari sejak tanggal asesmen guru tidak dapat mengoreksi; admin/tata usaha tetap dapat mengoreksi dan setiap perubahan tercatat di audit log. Kosong = tanpa kunci.
+- Kebijakan kunci nilai per sekolah (`grade_lock_after_days`): setelah N hari sejak tanggal asesmen guru tidak dapat mengubah nilai langsung; admin/tata usaha tetap dapat, dan setiap perubahan tercatat di audit log. Kosong = tanpa kunci.
+- Koreksi nilai terkunci (`/school/grade-corrections`): guru mengubah nilai di halaman Input Nilai dan menulis alasannya, lalu admin/tata usaha menyetujui atau menolak. Bila nilainya sudah berubah sejak diajukan, permintaan harus diajukan ulang.
 - Laporan akademik: filter tahun ajaran/kelas, cetak, dan unduh CSV.
 - Jenjang TK, SD, SMP, SMA, SMK, SLB, dan perguruan tinggi (atur di Profil Sekolah). Tingkat kelas mengikuti jenjang; mode perguruan tinggi memakai istilah mahasiswa, dosen, mata kuliah, dan KHS.
 - Rapor per semester (`/school/report-cards`): KKM, predikat, capaian kompetensi, sikap, ekstrakurikuler, prestasi, ketidakhadiran, catatan wali kelas, dan keputusan akhir tahun. Cetak A4 per siswa atau satu kelas, unduh CSV, dan terbitkan ke portal. Wali kelas mengisi kelasnya sendiri; admin/tata usaha semua kelas. Rapor yang terbit terkunci: nilai yang berubah setelahnya ditandai, dan baru tampil di portal setelah rapor ditarik lalu diterbitkan lagi.
@@ -135,15 +129,22 @@ bersifat sementara dan perlu disahkan sebelum memakai data nyata — lihat
 - Rekap absensi bulanan per kelas (`/school/attendance/recap`): jumlah hadir/sakit/izin/alpa tiap siswa, hari tercatat, dan persentase kehadiran; bisa dicetak/CSV.
 - Audit log mencakup nilai, absensi, dan perubahan master data (siswa, guru, kelas, mapel, tahun ajaran) dengan diff sebelum → sesudah.
 - Data yang sudah dipakai absensi, nilai, atau jadwal pelajaran tidak bisa dihapus.
+- KRS (perguruan tinggi): mahasiswa memilih mata kuliah dalam batas SKS, dosen wali menyetujui atau mengembalikan, lalu KRS dicetak. KRS yang disetujui menentukan daftar nilai; mahasiswa tanpa KRS mengikuti paket kelasnya.
+
+**Administrasi**
+
+- Pengumuman (`/school/announcements`): untuk semua anggota, guru dan staf saja, atau siswa dan wali saja, dengan tanggal tayang dan tanggal berakhir. Tampil di dasbor dan portal.
+- Tagihan & pembayaran (`/school/invoices`): SPP bulanan atau tagihan sekali bayar untuk satu kelas atau satu sekolah, cicilan, kuitansi bernomor, tunggakan, dan unduhan Excel. Pembayaran yang salah dibatalkan dengan alasan, tidak dihapus. Pembayaran dicatat petugas; belum ada pembayaran online.
+- PPDB (`/ppdb`): formulir publik yang terbuka sesuai tanggal gelombang, cek hasil dengan nomor pendaftaran + tanggal lahir, verifikasi oleh petugas, dan pendaftar yang diterima dijadikan siswa dalam satu langkah. Tiap gelombang bisa meminta berkas (akta, kartu keluarga, pas foto, rapor; PDF/JPG/PNG, maks. 3 MB) yang dikirim bersama formulir atau menyusul. Berkas hanya bisa dibuka pengelola sekolah. Pendaftar yang mengisi email mendapat kabar saat mendaftar dan saat statusnya berubah.
 
 **Portal siswa/wali**
 
 - Akun anggota dapat ditautkan ke satu baris siswa (kolom “Akun portal” di Data Siswa) dengan peran `guardian`.
-- Portal `/portal` menampilkan identitas siswa, ringkasan kehadiran, rata-rata nilai per mapel, jadwal kelas, rapor yang sudah diterbitkan, serta tagihan dan kuitansi — hanya untuk siswa yang tertaut ke akun tersebut. Mahasiswa juga mengisi KRS di sini.
+- Portal `/portal` menampilkan identitas siswa, ringkasan kehadiran, rata-rata nilai per mapel, jadwal kelas, rapor yang sudah diterbitkan, pengumuman, serta tagihan dan kuitansi — hanya untuk siswa yang tertaut ke akun tersebut. Mahasiswa juga mengisi KRS di sini.
 
 **Lainnya**
 
-- Autentikasi: login, register, logout, remember me, throttling login/register.
+- Autentikasi: login, register, logout, remember me, pembatasan percobaan login per akun (5 per menit) dan per jaringan (60 per menit).
 - Antarmuka multibahasa (Indonesia, Inggris, Arab, Prancis, Mandarin) lewat pemilih bahasa di menu akun; cakupan terjemahan masih bertahap.
 - Modul contoh (`/example/*`) sebagai referensi pola untuk developer; mati secara bawaan, nyalakan dengan `EXAMPLE_ENABLED=true`.
 - Docker Compose siap pakai: app (PHP-FPM), nginx, node, MariaDB.

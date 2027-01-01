@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Enums\AcademicEventType;
 use App\Enums\AdmissionStatus;
+use App\Enums\AnnouncementAudience;
 use App\Enums\AssessmentCategory;
 use App\Enums\AttendanceStatus;
 use App\Enums\CourseSelectionStatus;
@@ -16,6 +17,7 @@ use App\Models\AcademicEvent;
 use App\Models\AcademicYear;
 use App\Models\AdmissionApplication;
 use App\Models\AdmissionPeriod;
+use App\Models\Announcement;
 use App\Models\Attendance;
 use App\Models\CourseSelection;
 use App\Models\CourseSelectionItem;
@@ -189,6 +191,16 @@ class DemoSchoolCommand extends Command
         $this->seedAdmissions($nextYear, $today);
         if ($level->isCollege()) {
             $this->seedCourseSelections($school, $year);
+        }
+
+        foreach ([
+            ['Pengambilan rapor semester 1', 'Rapor dibagikan di kelas masing-masing pukul 08.00. Wali yang berhalangan bisa melihatnya di portal.', AnnouncementAudience::ALL, true],
+            ['Batas input nilai', 'Mohon lengkapi nilai semester ini sebelum rapor diterbitkan.', AnnouncementAudience::STAFF, false],
+        ] as [$title, $body, $audience, $pinned]) {
+            Announcement::query()->create([
+                'title' => $title, 'body' => $body, 'audience' => $audience, 'is_pinned' => $pinned,
+                'starts_on' => $today->toDateString(), 'ends_on' => $today->addDays(30)->toDateString(), 'created_by' => $users['admin']->id,
+            ]);
         }
 
         foreach ([

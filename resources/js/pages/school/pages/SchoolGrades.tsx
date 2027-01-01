@@ -20,7 +20,7 @@ import { useSchoolTerms } from "@/lib/school-terms";
 type StudentRow = { enrollment_id: number; student_number: string; name: string; score: string | number | null; note: string };
 type GradeForm = {
     school_class_id: string; academic_year_id: string; subject_id: string; assessment_name: string;
-    assessment_date: string; max_score: string | number; semester: number; category: string; students: StudentRow[];
+    assessment_date: string; max_score: string | number; semester: number; category: string; students: StudentRow[]; reason: string;
 };
 type Props = {
     years: SelectOption[]; classes: SelectOption[]; subjects: SelectOption[]; selected_year: number | null;
@@ -41,7 +41,7 @@ export default function SchoolGrades(props: Props) {
     const form = useForm<GradeForm>({
         school_class_id: String(props.selected_class ?? ""), academic_year_id: String(props.selected_year ?? ""),
         subject_id: String(props.selected_subject ?? ""), assessment_name: props.assessment_name,
-        assessment_date: props.assessment_date, max_score: props.max_score, semester: props.semester, category: props.category, students: props.students,
+        assessment_date: props.assessment_date, max_score: props.max_score, semester: props.semester, category: props.category, students: props.students, reason: "",
     });
     useEffect(() => {
         setFilter({
@@ -52,7 +52,7 @@ export default function SchoolGrades(props: Props) {
         form.setData({
             school_class_id: String(props.selected_class ?? ""), academic_year_id: String(props.selected_year ?? ""),
             subject_id: String(props.selected_subject ?? ""), assessment_name: props.assessment_name,
-            assessment_date: props.assessment_date, max_score: props.max_score, semester: props.semester, category: props.category, students: props.students,
+            assessment_date: props.assessment_date, max_score: props.max_score, semester: props.semester, category: props.category, students: props.students, reason: "",
         });
         form.clearErrors();
     }, [props.selected_year, props.selected_class, props.selected_subject, props.assessment_name, props.assessment_date, props.max_score, props.semester, props.category, props.students]);
@@ -73,10 +73,11 @@ export default function SchoolGrades(props: Props) {
         });
     };
     const filterChanged = filter.subject !== String(props.selected_subject ?? "") || filter.semester !== String(props.semester) || filter.assessment.trim() !== props.assessment_name;
+    const locked = Boolean(props.grade_lock?.locked);
     const submit = (event: FormEvent) => {
         event.preventDefault();
         form.transform((data) => ({ ...data, assessment_date: filter.date, max_score: filter.maxScore }));
-        form.post(route("school.grades.store"));
+        form.post(route(locked ? "school.grade-corrections.store" : "school.grades.store"), { preserveScroll: true });
     };
     const setRow = (index: number, patch: Partial<StudentRow>) =>
         form.setData("students", form.data.students.map((row, i) => (i === index ? { ...row, ...patch } : row)));
@@ -86,13 +87,13 @@ export default function SchoolGrades(props: Props) {
         : null;
     return <SchoolPage title="Input Nilai" description="Masukkan nilai asesmen berdasarkan kelas dan mata pelajaran yang ditugaskan."
         pageErrors={["assessment_name", "assessment_date", "max_score", "semester", "subject_id", "school_class_id", "academic_year_id"]}>
-        {props.grade_lock?.locked && (
+        {locked && (
             <Alert variant="warning">
                 <Lock />
                 <AlertDescription>
                     Nilai untuk asesmen ini sudah dikunci: sekolah membatasi koreksi
-                    {props.grade_lock.days ? ` ${props.grade_lock.days} hari` : ""} setelah tanggal asesmen.
-                    Hubungi administrator sekolah untuk koreksi nilai lama.
+                    {props.grade_lock?.days ? ` ${props.grade_lock.days} hari` : ""} setelah tanggal asesmen.
+                    Ubah nilai yang salah di bawah, tulis alasannya, lalu ajukan. Nilai berubah setelah disetujui administrator sekolah.
                 </AlertDescription>
             </Alert>
         )}
@@ -167,7 +168,7 @@ export default function SchoolGrades(props: Props) {
                 <p className="py-10 text-center text-sm text-muted-foreground">Belum ada siswa aktif pada kelas dan tahun ajaran ini.</p>
             ) : (
                 <form onSubmit={submit} className="space-y-4">
-                    <div className="max-w-xs">
+                    <div className={locked ? "hidden" : "max-w-xs"}>
                         <SchoolField field={{ name: "category", label: "Jenis asesmen", type: "select", options: props.categories }} value={form.data.category} error={form.errors.category}
                             onChange={(value) => value && form.setData("category", String(value))} />
                         <p className="mt-1 text-xs text-muted-foreground">{t("Dipakai bila mata pelajaran ini memiliki bobot nilai.")}</p>
@@ -201,15 +202,21 @@ export default function SchoolGrades(props: Props) {
                             ))}
                         </TableBody>
                     </Table>
+                    {locked && (
+                        <div className="max-w-xl">
+                            <SchoolField field={{ name: "reason", label: "Alasan koreksi", type: "textarea", required: true }} value={form.data.reason} error={form.errors.reason}
+                                onChange={(value) => form.setData("reason", String(value))} />
+                        </div>
+                    )}
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <p className="text-xs text-muted-foreground">
                             {filterChanged
                                 ? "Asesmen berubah. Tekan Tampilkan daftar sebelum menyimpan."
                                 : `${scored.length} dari ${form.data.students.length} siswa sudah diisi nilai.`}
                         </p>
-                        <Button type="submit" disabled={form.processing || filterChanged || Boolean(props.grade_lock?.locked)}>
+                        <Button type="submit" disabled={form.processing || filterChanged}>
                             <ClipboardList />
-                            {form.processing ? "Menyimpan…" : "Simpan nilai"}
+                            {form.processing ? "Menyimpan…" : locked ? "Ajukan koreksi" : "Simpan nilai"}
                         </Button>
                     </div>
                 </form>

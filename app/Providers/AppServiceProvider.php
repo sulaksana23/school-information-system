@@ -6,6 +6,8 @@ use App\Enums\SchoolRole;
 use App\Models\User;
 use App\Repositories\Admission\AdmissionRepository;
 use App\Repositories\Admission\AdmissionRepositoryImplement;
+use App\Repositories\Announcement\AnnouncementRepository;
+use App\Repositories\Announcement\AnnouncementRepositoryImplement;
 use App\Repositories\Attendance\AttendanceRepository;
 use App\Repositories\Attendance\AttendanceRepositoryImplement;
 use App\Repositories\AuditLog\AuditLogRepository;
@@ -20,6 +22,8 @@ use App\Repositories\Finance\FinanceRepository;
 use App\Repositories\Finance\FinanceRepositoryImplement;
 use App\Repositories\Grade\GradeRepository;
 use App\Repositories\Grade\GradeRepositoryImplement;
+use App\Repositories\GradeCorrection\GradeCorrectionRepository;
+use App\Repositories\GradeCorrection\GradeCorrectionRepositoryImplement;
 use App\Repositories\Invitation\InvitationRepository;
 use App\Repositories\Invitation\InvitationRepositoryImplement;
 use App\Repositories\Landing\LandingRepository;
@@ -45,8 +49,12 @@ use App\Repositories\TeacherAssignment\TeacherAssignmentRepositoryImplement;
 use App\Repositories\Tenant\TenantRepository;
 use App\Repositories\Tenant\TenantRepositoryImplement;
 use App\Services\Tenancy\TenantContext;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -75,6 +83,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(CourseSelectionRepository::class, CourseSelectionRepositoryImplement::class);
         $this->app->bind(FinanceRepository::class, FinanceRepositoryImplement::class);
         $this->app->bind(AdmissionRepository::class, AdmissionRepositoryImplement::class);
+        $this->app->bind(AnnouncementRepository::class, AnnouncementRepositoryImplement::class);
+        $this->app->bind(GradeCorrectionRepository::class, GradeCorrectionRepositoryImplement::class);
     }
 
     /**
@@ -82,6 +92,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Satu sekolah biasanya memakai satu alamat IP, jadi percobaan dihitung per akun.
+        // Batas per IP tetap ada untuk menahan penebakan ke banyak akun.
+        RateLimiter::for('login', fn (Request $request) => [
+            Limit::perMinute(5)->by('account:'.Str::lower((string) $request->string('email')).'|'.$request->ip()),
+            Limit::perMinute(60)->by('ip:'.$request->ip()),
+        ]);
+
         // Permission dihitung dari peran keanggotaan pada sekolah aktif
         // (TenantContext). Tanpa konteks sekolah, semua Gate gagal
         // (fail-closed) — route ber-middleware can: otomatis 403.
