@@ -1,78 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Alur Bisnis Akademik">
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1110" viewBox="0 0 1400 1110" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Alur Bisnis Akademik">
 <defs>
 <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#005f33"/></marker>
 <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker>
 </defs>
-<rect width="1400" height="900" fill="#ffffff"/>
+<rect width="1400" height="1110" fill="#ffffff"/>
 <text x="48" y="58" font-size="26" font-weight="700" fill="#0f172a" letter-spacing="-0.4">Alur Bisnis Akademik</text>
-<text x="48" y="84" font-size="13" fill="#64748b">Urutan operasional dari master data sampai laporan, dengan pembatasan peran dan aturan hapus.</text>
+<text x="48" y="84" font-size="13" fill="#64748b">Urutan kerja satu tahun ajaran dan siapa yang mengerjakannya.</text>
 <line x1="48" y1="102" x2="1352" y2="102" stroke="#cbd5e1"/>
-<rect x="100" y="130" width="460" height="78" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
-<text x="118" y="162" font-size="14" font-weight="650" fill="#0f172a">1 · Tahun ajaran</text>
-<text x="118" y="182" font-size="11.5" fill="#64748b">Hanya satu tahun ajaran aktif per sekolah</text>
-<rect x="100" y="226" width="460" height="78" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
-<text x="118" y="258" font-size="14" font-weight="650" fill="#0f172a">2 · Master data</text>
-<text x="118" y="278" font-size="11.5" fill="#64748b">Guru · kelas · mapel · siswa (unik per sekolah)</text>
-<rect x="100" y="322" width="460" height="78" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
-<text x="118" y="354" font-size="14" font-weight="650" fill="#0f172a">3 · Penempatan siswa</text>
-<text x="118" y="374" font-size="11.5" fill="#64748b">Satu siswa = satu kelas per tahun ajaran</text>
-<rect x="100" y="418" width="460" height="78" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
-<text x="118" y="450" font-size="14" font-weight="650" fill="#0f172a">4 · Penugasan guru</text>
-<text x="118" y="470" font-size="11.5" fill="#64748b">Guru × kelas × mapel × tahun (kombinasi unik)</text>
-<rect x="100" y="514" width="460" height="78" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
-<text x="118" y="546" font-size="14" font-weight="650" fill="#0f172a">5 · Absensi harian</text>
-<text x="118" y="566" font-size="11.5" fill="#64748b">Hadir · sakit · izin · alpa · simpan ulang = update</text>
-<rect x="100" y="610" width="460" height="78" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
-<text x="118" y="642" font-size="14" font-weight="650" fill="#0f172a">6 · Nilai asesmen</text>
-<text x="118" y="662" font-size="11.5" fill="#64748b">0 ≤ nilai ≤ maksimum · baris kosong dilewati</text>
-<rect x="100" y="706" width="460" height="78" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
-<text x="118" y="738" font-size="14" font-weight="650" fill="#0f172a">7 · Laporan akademik</text>
-<text x="118" y="758" font-size="11.5" fill="#64748b">Filter tahun/kelas · cetak · unduh CSV</text>
-<rect x="700" y="130" width="320" height="126" rx="10" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
-<rect x="714" y="120" width="57" height="20" rx="10" fill="#005f33"/>
-<text x="742" y="134" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">PERAN</text>
-<text x="718" y="174" font-size="14" font-weight="650" fill="#0f172a">Admin &amp; staff</text>
-<text x="718" y="194" font-size="11.5" fill="#64748b">school.manage · academic · report</text>
-<text x="718" y="211" font-size="11.5" fill="#64748b">Seluruh master data, penempatan,</text>
-<text x="718" y="228" font-size="11.5" fill="#64748b">penugasan, absensi, nilai, laporan</text>
-<rect x="700" y="296" width="320" height="126" rx="10" fill="#eef2ff" stroke="#1d4ed8" stroke-width="1.5"/>
-<rect x="714" y="286" width="57" height="20" rx="10" fill="#1d4ed8"/>
-<text x="742" y="300" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">PERAN</text>
-<text x="718" y="340" font-size="14" font-weight="650" fill="#0f172a">Guru</text>
-<text x="718" y="360" font-size="11.5" fill="#64748b">Hanya school.academic</text>
-<text x="718" y="377" font-size="11.5" fill="#64748b">Absensi kelas yang ditugaskan</text>
-<text x="718" y="394" font-size="11.5" fill="#64748b">Nilai sesuai penugasan kelas-mapel</text>
-<rect x="1060" y="130" width="300" height="126" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
-<rect x="1074" y="120" width="64" height="20" rx="10" fill="#b45309"/>
-<text x="1106" y="134" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">ATURAN</text>
-<text x="1078" y="174" font-size="14" font-weight="650" fill="#0f172a">Aturan integritas</text>
-<text x="1078" y="194" font-size="11.5" fill="#64748b">Referensi wajib satu sekolah</text>
-<text x="1078" y="211" font-size="11.5" fill="#64748b">Data terpakai tidak bisa dihapus</text>
-<text x="1078" y="228" font-size="11.5" fill="#64748b">Nilai dinormalisasi ke maksimum</text>
-<rect x="1060" y="296" width="300" height="126" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-<rect x="1074" y="286" width="50" height="20" rx="10" fill="#475569"/>
-<text x="1099" y="300" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">KODE</text>
-<text x="1078" y="340" font-size="14" font-weight="650" fill="#0f172a">Kode terkait</text>
-<text x="1078" y="360" font-size="11.5" fill="#64748b">SchoolService::saveCatalog</text>
-<text x="1078" y="377" font-size="11.5" fill="#64748b">storeAttendance · storeGrades</text>
-<text x="1078" y="394" font-size="11.5" fill="#64748b">reportPage (CSV di klien)</text>
-<path d="M 330.0 208.0 L 330.0 226.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<path d="M 330.0 304.0 L 330.0 322.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<path d="M 330.0 400.0 L 330.0 418.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<path d="M 330.0 496.0 L 330.0 514.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<path d="M 330.0 592.0 L 330.0 610.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<path d="M 330.0 688.0 L 330.0 706.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<path d="M 560.0 265.0 L 700.0 193.0" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-dasharray="6 5" marker-end="url(#arg)" stroke-linejoin="round"/>
-<rect x="608" y="217.0" width="45" height="18" rx="4" fill="#ffffff"/>
-<text x="630" y="230.0" font-size="10.5" fill="#64748b" text-anchor="middle">butuh</text>
-<path d="M 560.0 553.0 L 590.0 553.0 L 590.0 359.0 L 696.0 359.0 L 700.0 359.0" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-dasharray="6 5" marker-end="url(#arg)" stroke-linejoin="round"/>
-<rect x="571" y="444.0" width="39" height="18" rx="4" fill="#ffffff"/>
-<text x="590" y="457.0" font-size="10.5" fill="#64748b" text-anchor="middle">guru</text>
-<path d="M 560.0 649.0 L 590.0 649.0 L 590.0 116.0 L 1210.0 116.0 L 1210.0 130.0" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-dasharray="6 5" marker-end="url(#arg)" stroke-linejoin="round"/>
-<rect x="862" y="104.0" width="76" height="18" rx="4" fill="#ffffff"/>
-<text x="900" y="117.0" font-size="10.5" fill="#64748b" text-anchor="middle">divalidasi</text>
-<path d="M 560.0 745.0 L 590.0 745.0 L 1240.0 745.0 L 1240.0 430.0 L 1210.0 430.0 L 1210.0 422.0" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-dasharray="6 5" marker-end="url(#arg)" stroke-linejoin="round"/>
-<rect x="889" y="733.0" width="51" height="18" rx="4" fill="#ffffff"/>
-<text x="915" y="746.0" font-size="10.5" fill="#64748b" text-anchor="middle">dibaca</text>
-<text x="48" y="882" font-size="10.5" fill="#64748b">Sumber: docs/requirements/PRD-Sistem-Informasi-Sekolah.md §4 · app/Services/School/SchoolServiceImplement.php</text>
+<path d="M 340 206 L 340 226" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 340 302 L 340 322" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 340 398 L 340 418" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 340 494 L 340 514" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 340 590 L 340 610" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 340 686 L 340 706" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 340 782 L 340 802" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 340 878 L 340 898" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 340 974 L 340 994" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<rect x="100" y="130" width="480" height="76" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="118" y="160" font-size="14" font-weight="650" fill="#0f172a">1 · Data induk</text>
+<text x="118" y="180" font-size="11.5" fill="#64748b">Tahun ajaran, guru, kelas, mapel, siswa; nomor unik per sekolah</text>
+<rect x="100" y="226" width="480" height="76" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="118" y="256" font-size="14" font-weight="650" fill="#0f172a">2 · Penempatan siswa</text>
+<text x="118" y="276" font-size="11.5" fill="#64748b">Satu siswa satu kelas per tahun ajaran</text>
+<rect x="100" y="322" width="480" height="76" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="118" y="352" font-size="14" font-weight="650" fill="#0f172a">3 · Penugasan guru</text>
+<text x="118" y="372" font-size="11.5" fill="#64748b">Guru, kelas, mapel, dan tahun ajaran (kombinasi unik)</text>
+<rect x="100" y="418" width="480" height="76" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="118" y="448" font-size="14" font-weight="650" fill="#0f172a">4 · Jadwal dan kalender</text>
+<text x="118" y="468" font-size="11.5" fill="#64748b">Jadwal yang bentrok untuk kelas atau guru ditolak</text>
+<rect x="100" y="514" width="480" height="76" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="118" y="544" font-size="14" font-weight="650" fill="#0f172a">5 · Absensi harian</text>
+<text x="118" y="564" font-size="11.5" fill="#64748b">Hadir, sakit, izin, alpa; rekap bulanan per kelas</text>
+<rect x="100" y="610" width="480" height="76" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="118" y="640" font-size="14" font-weight="650" fill="#0f172a">6 · Nilai asesmen</text>
+<text x="118" y="660" font-size="11.5" fill="#64748b">Per semester, dengan bobot tugas, praktik, UTS, dan UAS</text>
+<rect x="100" y="706" width="480" height="76" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="118" y="736" font-size="14" font-weight="650" fill="#0f172a">7 · Koreksi nilai terkunci</text>
+<text x="118" y="756" font-size="11.5" fill="#64748b">Guru mengajukan, admin atau staf memutuskan</text>
+<rect x="100" y="802" width="480" height="76" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="118" y="832" font-size="14" font-weight="650" fill="#0f172a">8 · Rapor atau KHS</text>
+<text x="118" y="852" font-size="11.5" fill="#64748b">Isian wali kelas, cetak A4, terbit ke portal</text>
+<rect x="100" y="898" width="480" height="76" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="118" y="928" font-size="14" font-weight="650" fill="#0f172a">9 · Laporan akademik</text>
+<text x="118" y="948" font-size="11.5" fill="#64748b">Filter tahun dan kelas, cetak, unduh CSV</text>
+<rect x="100" y="994" width="480" height="76" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="118" y="1024" font-size="14" font-weight="650" fill="#0f172a">10 · Kenaikan kelas</text>
+<text x="118" y="1044" font-size="11.5" fill="#64748b">Naik, tinggal kelas, atau lulus untuk satu kelas</text>
+<rect x="700" y="130" width="300" height="110" rx="10" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
+<text x="718" y="160" font-size="14" font-weight="650" fill="#0f172a">Admin dan staf</text>
+<text x="718" y="180" font-size="11.5" fill="#64748b">Semua langkah di sebelah kiri,</text>
+<text x="718" y="197" font-size="11.5" fill="#64748b">PPDB, tagihan, pengumuman.</text>
+<text x="718" y="214" font-size="11.5" fill="#64748b">Hanya admin: anggota sekolah.</text>
+<rect x="1040" y="130" width="320" height="110" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="1058" y="160" font-size="14" font-weight="650" fill="#0f172a">Guru</text>
+<text x="1058" y="180" font-size="11.5" fill="#64748b">Absensi kelas yang ditugaskan,</text>
+<text x="1058" y="197" font-size="11.5" fill="#64748b">nilai kelas dan mapel yang ditugaskan,</text>
+<text x="1058" y="214" font-size="11.5" fill="#64748b">rapor kelas yang diwalikan.</text>
+<rect x="700" y="280" width="300" height="110" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="718" y="310" font-size="14" font-weight="650" fill="#0f172a">Siswa dan wali</text>
+<text x="718" y="330" font-size="11.5" fill="#64748b">Portal siswa yang tertaut:</text>
+<text x="718" y="347" font-size="11.5" fill="#64748b">kehadiran, nilai, jadwal, rapor,</text>
+<text x="718" y="364" font-size="11.5" fill="#64748b">pengumuman, tagihan, KRS.</text>
+<rect x="1040" y="280" width="320" height="110" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+<text x="1058" y="310" font-size="14" font-weight="650" fill="#0f172a">Perguruan tinggi</text>
+<text x="1058" y="330" font-size="11.5" fill="#64748b">KRS menggantikan paket kelas,</text>
+<text x="1058" y="347" font-size="11.5" fill="#64748b">KHS dan transkrip menggantikan rapor,</text>
+<text x="1058" y="364" font-size="11.5" fill="#64748b">dosen wali menyetujui KRS.</text>
+<rect x="700" y="430" width="660" height="144" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="718" y="460" font-size="14" font-weight="650" fill="#0f172a">Aturan data</text>
+<text x="718" y="480" font-size="11.5" fill="#64748b">Semua data yang terhubung harus dari sekolah yang sama.</text>
+<text x="718" y="497" font-size="11.5" fill="#64748b">Data yang sudah dipakai absensi, nilai, atau jadwal tidak bisa dihapus.</text>
+<text x="718" y="514" font-size="11.5" fill="#64748b">Nilai akhir dihitung dari persentase terhadap nilai maksimum.</text>
+<text x="718" y="531" font-size="11.5" fill="#64748b">Kunci nilai memakai tanggal asesmen yang tersimpan.</text>
+<text x="718" y="548" font-size="11.5" fill="#64748b">Perubahan nilai, absensi, dan data induk tercatat di audit log.</text>
+<rect x="700" y="614" width="660" height="110" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="718" y="644" font-size="14" font-weight="650" fill="#0f172a">Diagram terkait</text>
+<text x="718" y="664" font-size="11.5" fill="#64748b">Alur nilai, koreksi, dan rapor</text>
+<text x="718" y="681" font-size="11.5" fill="#64748b">Alur KRS perguruan tinggi</text>
+<text x="718" y="698" font-size="11.5" fill="#64748b">Flowchart proses end-to-end</text>
 </svg>

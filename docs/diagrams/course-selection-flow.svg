@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="776" viewBox="0 0 1400 776" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Alur KRS Perguruan Tinggi">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#005f33"/></marker>
+<marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker>
+</defs>
+<rect width="1400" height="776" fill="#ffffff"/>
+<text x="48" y="58" font-size="26" font-weight="700" fill="#0f172a" letter-spacing="-0.4">Alur KRS Perguruan Tinggi</text>
+<text x="48" y="84" font-size="13" fill="#64748b">Hanya untuk jenjang perguruan tinggi. KRS yang disetujui menentukan daftar mahasiswa pada setiap mata kuliah.</text>
+<line x1="48" y1="102" x2="1352" y2="102" stroke="#cbd5e1"/>
+<rect x="40" y="120" width="1320" height="290" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="144" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">PEMBUKAAN DAN PENGISIAN</text>
+<rect x="40" y="446" width="1320" height="290" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="470" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">DOSEN WALI, ADMIN, ATAU STAF</text>
+<path d="M 340 212 L 400 212" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 670 212 L 730 212" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1000 212 L 1060 212" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 865 264 L 865 305" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+<path d="M 730 352 L 535 352 L 535 259" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+<path d="M 1195 259 L 1195 486" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1060 538 L 1000 538" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 730 538 L 670 538" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 400 538 L 340 538" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1195 590 L 1195 631" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+<rect x="70" y="165" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="88" y="195" font-size="14" font-weight="650" fill="#0f172a">Buka masa KRS</text>
+<text x="88" y="215" font-size="11.5" fill="#64748b">Admin atau staf memilih</text>
+<text x="88" y="232" font-size="11.5" fill="#64748b">semester yang dibuka</text>
+<rect x="400" y="165" width="270" height="94" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="418" y="195" font-size="14" font-weight="650" fill="#0f172a">Pilih mata kuliah</text>
+<text x="418" y="215" font-size="11.5" fill="#64748b">Saran awal: paket kelasnya;</text>
+<text x="418" y="232" font-size="11.5" fill="#64748b">bisa disimpan sebagai draf</text>
+<polygon points="865,160 1000,212 865,264 730,212" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="865" y="208" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Pilihan sah?</text>
+<text x="865" y="227" font-size="11.5" fill="#64748b" text-anchor="middle">batas SKS dan jadwal</text>
+<rect x="1060" y="165" width="270" height="94" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="1078" y="195" font-size="14" font-weight="650" fill="#0f172a">Ajukan KRS</text>
+<text x="1078" y="215" font-size="11.5" fill="#64748b">Status: diajukan;</text>
+<text x="1078" y="232" font-size="11.5" fill="#64748b">tidak bisa diubah sendiri</text>
+<rect x="730" y="305" width="270" height="94" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+<text x="748" y="335" font-size="14" font-weight="650" fill="#0f172a">Perbaiki pilihan</text>
+<text x="748" y="355" font-size="11.5" fill="#64748b">SKS berlebih, jadwal bentrok,</text>
+<text x="748" y="372" font-size="11.5" fill="#64748b">atau mata kuliah ganda</text>
+<polygon points="1195,486 1330,538 1195,590 1060,538" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="1195" y="534" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Disetujui?</text>
+<text x="1195" y="553" font-size="11.5" fill="#64748b" text-anchor="middle">dosen wali</text>
+<rect x="730" y="491" width="270" height="94" rx="10" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
+<text x="748" y="521" font-size="14" font-weight="650" fill="#0f172a">KRS disetujui</text>
+<text x="748" y="541" font-size="11.5" fill="#64748b">Bisa dicetak; menentukan</text>
+<text x="748" y="558" font-size="11.5" fill="#64748b">daftar nilai</text>
+<rect x="400" y="491" width="270" height="94" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="418" y="521" font-size="14" font-weight="650" fill="#0f172a">Dosen mengisi nilai</text>
+<text x="418" y="541" font-size="11.5" fill="#64748b">Setelah ada nilai, KRS</text>
+<text x="418" y="558" font-size="11.5" fill="#64748b">tidak bisa diubah</text>
+<rect x="70" y="491" width="270" height="94" rx="10" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
+<text x="88" y="521" font-size="14" font-weight="650" fill="#0f172a">KHS dan transkrip</text>
+<text x="88" y="541" font-size="11.5" fill="#64748b">SKS, huruf mutu,</text>
+<text x="88" y="558" font-size="11.5" fill="#64748b">IPS, dan IPK</text>
+<rect x="1060" y="631" width="270" height="94" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+<text x="1078" y="661" font-size="14" font-weight="650" fill="#0f172a">KRS dikembalikan</text>
+<text x="1078" y="681" font-size="11.5" fill="#64748b">Dengan catatan;</text>
+<text x="1078" y="698" font-size="11.5" fill="#64748b">mahasiswa memperbaiki</text>
+<rect x="1020" y="203" width="20" height="17" rx="4" fill="#ffffff"/>
+<text x="1030" y="216" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">ya</text>
+<rect x="846" y="275.5" width="38" height="17" rx="4" fill="#ffffff"/>
+<text x="865" y="288.5" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">tidak</text>
+<rect x="1020" y="529" width="20" height="17" rx="4" fill="#ffffff"/>
+<text x="1030" y="542" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">ya</text>
+<rect x="1176" y="601.5" width="38" height="17" rx="4" fill="#ffffff"/>
+<text x="1195" y="614.5" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">tidak</text>
+</svg>

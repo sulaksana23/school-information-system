@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="916" viewBox="0 0 1400 916" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Alur PPDB">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#005f33"/></marker>
+<marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker>
+</defs>
+<rect width="1400" height="916" fill="#ffffff"/>
+<text x="48" y="58" font-size="26" font-weight="700" fill="#0f172a" letter-spacing="-0.4">Alur PPDB</text>
+<text x="48" y="84" font-size="13" fill="#64748b">Formulir publik di /ppdb. Pendaftar tidak perlu akun; hasil dicek dengan nomor pendaftaran dan tanggal lahir.</text>
+<line x1="48" y1="102" x2="1352" y2="102" stroke="#cbd5e1"/>
+<rect x="40" y="120" width="1320" height="290" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="144" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">PENDAFTAR</text>
+<rect x="40" y="446" width="1320" height="430" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="470" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">PETUGAS</text>
+<path d="M 340 212 L 400 212" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 670 212 L 730 212" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 535 264 L 535 305" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+<path d="M 1000 212 L 1060 212" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1195 259 L 1195 305" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1195 399 L 1195 428 L 535 428 L 535 491" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 205 491 L 205 259" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+<path d="M 670 538 L 730 538" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1000 538 L 1060 538" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+<path d="M 865 590 L 865 626" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1000 678 L 1060 678" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+<path d="M 865 730 L 865 766" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 730 804 L 670 804" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 400 804 L 340 804" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<rect x="70" y="165" width="270" height="94" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="88" y="195" font-size="14" font-weight="650" fill="#0f172a">Buka /ppdb</text>
+<text x="88" y="215" font-size="11.5" fill="#64748b">Halaman publik sekolah</text>
+<polygon points="535,160 670,212 535,264 400,212" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="535" y="208" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Gelombang buka?</text>
+<text x="535" y="227" font-size="11.5" fill="#64748b" text-anchor="middle">tanggal buka dan tutup</text>
+<rect x="730" y="165" width="270" height="94" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="748" y="195" font-size="14" font-weight="650" fill="#0f172a">Isi formulir</text>
+<text x="748" y="215" font-size="11.5" fill="#64748b">Data diri dan berkas</text>
+<text x="748" y="232" font-size="11.5" fill="#64748b">yang diminta gelombang</text>
+<rect x="1060" y="165" width="270" height="94" rx="10" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
+<text x="1078" y="195" font-size="14" font-weight="650" fill="#0f172a">Nomor pendaftaran</text>
+<text x="1078" y="215" font-size="11.5" fill="#64748b">Status: terkirim; email dikirim</text>
+<text x="1078" y="232" font-size="11.5" fill="#64748b">bila alamatnya diisi</text>
+<rect x="400" y="305" width="270" height="76" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+<text x="418" y="335" font-size="14" font-weight="650" fill="#0f172a">Formulir ditutup</text>
+<text x="418" y="355" font-size="11.5" fill="#64748b">Hasil tetap bisa dicek</text>
+<rect x="1060" y="305" width="270" height="94" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="1078" y="335" font-size="14" font-weight="650" fill="#0f172a">Cek hasil dan susulkan berkas</text>
+<text x="1078" y="355" font-size="11.5" fill="#64748b">Berkas bisa diganti</text>
+<text x="1078" y="372" font-size="11.5" fill="#64748b">sampai ada keputusan</text>
+<rect x="70" y="491" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="88" y="521" font-size="14" font-weight="650" fill="#0f172a">Buat gelombang</text>
+<text x="88" y="541" font-size="11.5" fill="#64748b">Tanggal, kuota, dan</text>
+<text x="88" y="558" font-size="11.5" fill="#64748b">berkas yang diminta</text>
+<rect x="400" y="491" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="418" y="521" font-size="14" font-weight="650" fill="#0f172a">Periksa pendaftar</text>
+<text x="418" y="541" font-size="11.5" fill="#64748b">Status: terverifikasi</text>
+<text x="418" y="558" font-size="11.5" fill="#64748b">bila data lengkap</text>
+<polygon points="865,486 1000,538 865,590 730,538" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="865" y="534" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Diterima?</text>
+<text x="865" y="553" font-size="11.5" fill="#64748b" text-anchor="middle">hasil seleksi</text>
+<rect x="1060" y="491" width="270" height="94" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+<text x="1078" y="521" font-size="14" font-weight="650" fill="#0f172a">Ditolak</text>
+<text x="1078" y="541" font-size="11.5" fill="#64748b">Pendaftar yang mengisi email</text>
+<text x="1078" y="558" font-size="11.5" fill="#64748b">mendapat kabar</text>
+<polygon points="865,626 1000,678 865,730 730,678" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="865" y="674" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Kuota tersisa?</text>
+<text x="865" y="693" font-size="11.5" fill="#64748b" text-anchor="middle">bila kuota diatur</text>
+<rect x="1060" y="631" width="270" height="94" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+<text x="1078" y="661" font-size="14" font-weight="650" fill="#0f172a">Belum bisa diterima</text>
+<text x="1078" y="681" font-size="11.5" fill="#64748b">Sistem menolak penerimaan</text>
+<text x="1078" y="698" font-size="11.5" fill="#64748b">di atas kuota</text>
+<rect x="730" y="766" width="270" height="76" rx="10" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
+<text x="748" y="796" font-size="14" font-weight="650" fill="#0f172a">Status: diterima</text>
+<text x="748" y="816" font-size="11.5" fill="#64748b">Kabar dikirim lewat email</text>
+<rect x="400" y="766" width="270" height="76" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="418" y="796" font-size="14" font-weight="650" fill="#0f172a">Jadikan siswa</text>
+<text x="418" y="816" font-size="11.5" fill="#64748b">Isi NIS, kelas boleh menyusul</text>
+<rect x="70" y="777" width="270" height="54" rx="27" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
+<text x="205" y="809" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Siswa aktif</text>
+<rect x="690" y="203" width="20" height="17" rx="4" fill="#ffffff"/>
+<text x="700" y="216" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">ya</text>
+<rect x="516" y="275.5" width="38" height="17" rx="4" fill="#ffffff"/>
+<text x="535" y="288.5" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">tidak</text>
+<rect x="180" y="366" width="50" height="17" rx="4" fill="#ffffff"/>
+<text x="205" y="379" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">membuka</text>
+<rect x="1011" y="529" width="38" height="17" rx="4" fill="#ffffff"/>
+<text x="1030" y="542" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">tidak</text>
+<rect x="855" y="599" width="20" height="17" rx="4" fill="#ffffff"/>
+<text x="865" y="612" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">ya</text>
+<rect x="1011" y="669" width="38" height="17" rx="4" fill="#ffffff"/>
+<text x="1030" y="682" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">tidak</text>
+<rect x="855" y="739" width="20" height="17" rx="4" fill="#ffffff"/>
+<text x="865" y="752" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">ya</text>
+</svg>

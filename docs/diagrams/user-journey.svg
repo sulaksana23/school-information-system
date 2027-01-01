@@ -23,7 +23,7 @@
 <text x="88" y="320" font-size="11.5" fill="#64748b">email + password · remember me</text>
 <rect x="70" y="381" width="340" height="85" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
 <text x="88" y="413" font-size="14" font-weight="650" fill="#0f172a">Halaman /no-school</text>
-<text x="88" y="433" font-size="11.5" fill="#64748b">belum tergabung · bisa keluar</text>
+<text x="88" y="433" font-size="11.5" fill="#64748b">menunggu undangan admin sekolah</text>
 <rect x="70" y="512" width="340" height="97" rx="10" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
 <rect x="84" y="502" width="50" height="20" rx="10" fill="#005f33"/>
 <text x="109" y="516" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">AREA</text>
@@ -32,7 +32,7 @@
 <rect x="70" y="640" width="340" height="102" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
 <text x="88" y="672" font-size="14" font-weight="650" fill="#0f172a">Modul sekolah</text>
 <text x="88" y="692" font-size="11.5" fill="#64748b">master data · penempatan · penugasan</text>
-<text x="88" y="709" font-size="11.5" fill="#64748b">absensi · nilai</text>
+<text x="88" y="709" font-size="11.5" fill="#64748b">absensi · nilai · rapor · tagihan</text>
 <rect x="70" y="780" width="340" height="85" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
 <text x="88" y="812" font-size="14" font-weight="650" fill="#0f172a">Laporan akademik</text>
 <text x="88" y="832" font-size="11.5" fill="#64748b">filter tahun/kelas · cetak · CSV</text>
@@ -65,7 +65,7 @@
 <rect x="944" y="258" width="85" height="20" rx="10" fill="#005f33"/>
 <text x="986" y="272" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">LANGKAH 2</text>
 <text x="948" y="312" font-size="14" font-weight="650" fill="#0f172a">school:assign-member {email} {role}</text>
-<text x="948" y="332" font-size="11.5" fill="#64748b">role: admin | staff | teacher</text>
+<text x="948" y="332" font-size="11.5" fill="#64748b">role: admin | staff | teacher | guardian</text>
 <rect x="930" y="381" width="400" height="97" rx="10" fill="#d4ede1" stroke="#005f33" stroke-width="1.5"/>
 <rect x="944" y="371" width="50" height="20" rx="10" fill="#005f33"/>
 <text x="969" y="385" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">DATA</text>
@@ -74,7 +74,7 @@
 <rect x="930" y="512" width="400" height="102" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
 <text x="948" y="544" font-size="14" font-weight="650" fill="#0f172a">Peran berlaku per sekolah</text>
 <text x="948" y="564" font-size="11.5" fill="#64748b">admin/staff: manage + academic + report</text>
-<text x="948" y="581" font-size="11.5" fill="#64748b">teacher: academic sesuai penugasan</text>
+<text x="948" y="581" font-size="11.5" fill="#64748b">teacher: academic · guardian: portal</text>
 <rect x="930" y="660" width="400" height="85" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
 <text x="948" y="692" font-size="14" font-weight="650" fill="#0f172a">Data master &amp; akademik</text>
 <text x="948" y="712" font-size="11.5" fill="#64748b">diisi admin/staff · guru mengisi absensi/nilai</text>
