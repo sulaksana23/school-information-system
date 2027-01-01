@@ -62,8 +62,8 @@ function SchoolReport({ report }: { report: ReportDocument }) {
             {(record.spiritual_attitude_label || record.social_attitude_label) && (
                 <Section title="Sikap">
                     <table className={TABLE}><tbody>
-                        <tr><td className="w-1/3">Spiritual</td><td>{record.spiritual_attitude_label ?? "—"}</td></tr>
-                        <tr><td>Sosial</td><td>{record.social_attitude_label ?? "—"}</td></tr>
+                        <tr><th scope="row" className="text-left font-normal w-1/3">Spiritual</th><td>{record.spiritual_attitude_label ?? "—"}</td></tr>
+                        <tr><th scope="row" className="text-left font-normal">Sosial</th><td>{record.social_attitude_label ?? "—"}</td></tr>
                     </tbody></table>
                 </Section>
             )}
@@ -89,9 +89,9 @@ function SchoolReport({ report }: { report: ReportDocument }) {
             <div className="grid grid-cols-[1fr_2fr] gap-4">
                 <Section title="Ketidakhadiran">
                     <table className={TABLE}><tbody>
-                        <tr><td>Sakit</td><td className="w-20 text-center">{attendance.sick} hari</td></tr>
-                        <tr><td>Izin</td><td className="text-center">{attendance.excused} hari</td></tr>
-                        <tr><td>Tanpa keterangan</td><td className="text-center">{attendance.absent} hari</td></tr>
+                        <tr><th scope="row" className="text-left font-normal">Sakit</th><td className="w-20 text-center">{attendance.sick} hari</td></tr>
+                        <tr><th scope="row" className="text-left font-normal">Izin</th><td className="text-center">{attendance.excused} hari</td></tr>
+                        <tr><th scope="row" className="text-left font-normal">Tanpa keterangan</th><td className="text-center">{attendance.absent} hari</td></tr>
                     </tbody></table>
                 </Section>
                 <Section title="Catatan wali kelas">
@@ -144,9 +144,9 @@ function StudyResult({ report }: { report: ReportDocument }) {
             {points && (
                 <Section title="Ringkasan studi">
                     <table className={TABLE}><tbody>
-                        <tr><td>SKS semester ini</td><td className="w-24 text-center">{points.credits}</td><td>Indeks Prestasi Semester (IPS)</td><td className="w-24 text-center font-semibold">{decimal(points.gpa)}</td></tr>
-                        <tr><td>Total SKS ditempuh</td><td className="text-center">{points.total_credits}</td><td>Indeks Prestasi Kumulatif (IPK)</td><td className="text-center font-semibold">{decimal(points.cumulative_gpa)}</td></tr>
-                        <tr><td>Kehadiran</td><td colSpan={3}>Hadir {attendance.present} · Sakit {attendance.sick} · Izin {attendance.excused} · Alpa {attendance.absent}</td></tr>
+                        <tr><th scope="row" className="text-left font-normal">SKS semester ini</th><td className="w-24 text-center">{points.credits}</td><th scope="row" className="text-left font-normal">Indeks Prestasi Semester (IPS)</th><td className="w-24 text-center font-semibold">{decimal(points.gpa)}</td></tr>
+                        <tr><th scope="row" className="text-left font-normal">Total SKS ditempuh</th><td className="text-center">{points.total_credits}</td><th scope="row" className="text-left font-normal">Indeks Prestasi Kumulatif (IPK)</th><td className="text-center font-semibold">{decimal(points.cumulative_gpa)}</td></tr>
+                        <tr><th scope="row" className="text-left font-normal">Kehadiran</th><td colSpan={3}>Hadir {attendance.present} · Sakit {attendance.sick} · Izin {attendance.excused} · Alpa {attendance.absent}</td></tr>
                     </tbody></table>
                 </Section>
             )}

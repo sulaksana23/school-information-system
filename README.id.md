@@ -16,8 +16,8 @@
 </p>
 
 <p align="center">
-  Aplikasi administrasi dan akademik <strong>multi-sekolah</strong> dalam satu instalasi.<br>
-  Master data, penempatan siswa, penugasan guru, absensi, nilai, dan laporan — dengan isolasi data per sekolah.
+  Aplikasi administrasi dan akademik <strong>multi-sekolah</strong>, dari SD sampai perguruan tinggi, dalam satu instalasi.<br>
+  Master data, penempatan siswa, penugasan guru, absensi, nilai, dan cetak rapor — dengan isolasi data per sekolah.
 </p>
 
 ![Dashboard sekolah](docs/screenshots/dashboard.png)
@@ -26,7 +26,9 @@
 |---|---|
 | ![Jadwal mingguan](docs/screenshots/timetable.png) | ![Pengisian nilai satu asesmen](docs/screenshots/grades.png) |
 | **Rapor siswa** | **Portal siswa/wali** |
-| ![Rapor dengan rata-rata, peringkat, dan kehadiran](docs/screenshots/report-card.png) | ![Portal baca-saja](docs/screenshots/portal.png) |
+| ![Rapor siap cetak A4](docs/screenshots/report-card.png) | ![Portal siswa dan wali](docs/screenshots/portal.png) |
+| **Rapor satu kelas** | **KHS perguruan tinggi** |
+| ![Daftar rapor sekelas beserta status terbit](docs/screenshots/report-cards.png) | ![KHS dengan SKS, huruf mutu, dan IPK](docs/screenshots/study-result.png) |
 
 Tangkapan layar memakai sekolah fiktif dari `school:demo`.
 
@@ -98,7 +100,7 @@ bersifat sementara dan perlu disahkan sebelum memakai data nyata — lihat
 - Siswa: NIS, NISN, identitas, status — unik per sekolah.
 - Guru: nomor pegawai, kontak, status, tautan ke akun login.
 - Kelas: tingkat, rombel, wali kelas — unik per sekolah.
-- Mata pelajaran: kode dan nama — unik per sekolah.
+- Mata pelajaran: kode (unik per sekolah), nama, kelompok, serta KKM atau SKS.
 - Tahun ajaran: periode dan satu tahun ajaran aktif per sekolah.
 - Arsip siswa/guru: data yang dihapus dapat dilihat dan dipulihkan; nomor uniknya diambil kembali saat restore dan ditolak dengan pesan jelas bila nomor itu sudah dipakai data aktif.
 - Impor/ekspor CSV siswa: unduh template, impor massal (maks. 1.000 baris) dengan validasi per baris dan normalisasi L/P, status, serta tanggal; ekspor seluruh siswa (tanpa arsip) aman dari formula injection.
@@ -110,7 +112,7 @@ bersifat sementara dan perlu disahkan sebelum memakai data nyata — lihat
 - Kalender akademik: hari libur, ujian, kegiatan, dan rapat per tahun ajaran.
 - Jadwal pelajaran: kelas × mapel × guru × hari × jam, dengan penolakan bentrokan jam kelas maupun guru.
 - Absensi harian: hadir, sakit, izin, alpa; menyimpan ulang memperbarui catatan.
-- Nilai per asesmen dengan nilai maksimum yang bisa diatur.
+- Nilai per asesmen dan semester dengan nilai maksimum yang bisa diatur.
 - Kebijakan kunci nilai per sekolah (`grade_lock_after_days`): setelah N hari sejak tanggal asesmen guru tidak dapat mengoreksi; admin/tata usaha tetap dapat mengoreksi dan setiap perubahan tercatat di audit log. Kosong = tanpa kunci.
 - Laporan akademik: filter tahun ajaran/kelas, cetak, dan unduh CSV.
 - Jenjang TK, SD, SMP, SMA, SMK, SLB, dan perguruan tinggi (atur di Profil Sekolah). Tingkat kelas mengikuti jenjang; mode perguruan tinggi memakai istilah mahasiswa, dosen, mata kuliah, dan KHS.
@@ -123,7 +125,7 @@ bersifat sementara dan perlu disahkan sebelum memakai data nyata — lihat
 **Portal siswa/wali**
 
 - Akun anggota dapat ditautkan ke satu baris siswa (kolom “Akun portal” di Data Siswa) dengan peran `guardian`.
-- Portal `/portal` menampilkan identitas siswa, ringkasan kehadiran, rata-rata nilai per mapel, dan jadwal kelas — hanya untuk siswa yang tertaut ke akun tersebut, read-only.
+- Portal `/portal` menampilkan identitas siswa, ringkasan kehadiran, rata-rata nilai per mapel, jadwal kelas, dan rapor yang sudah diterbitkan — hanya untuk siswa yang tertaut ke akun tersebut, read-only.
 
 **Lainnya**
 
@@ -206,7 +208,7 @@ shell tepercaya.
 </p>
 
 Seluruh tabel data sekolah (`academic_years`, `teachers`, `students`, `school_classes`, `subjects`,
-`student_enrollments`, `teacher_assignments`, `attendances`, `grades`) membawa `school_id`
+`student_enrollments`, `teacher_assignments`, `attendances`, `grades`, `report_cards`) membawa `school_id`
 dengan foreign key ke `schools` dan dijaga global scope model.
 
 ---
@@ -224,6 +226,8 @@ Peran melekat pada **keanggotaan per sekolah**, bukan pada akun.
 | Kalender akademik & jadwal pelajaran | ✅ | ✅ | — | — |
 | Absensi | ✅ | ✅ | ✅ (kelas yang ditugaskan) | — |
 | Nilai | ✅ | ✅ | ✅ (pasangan kelas–mapel yang ditugaskan) | — |
+| Rapor / KHS: isi, cetak, terbitkan | ✅ | ✅ | ✅ (kelas yang diwalikan) | Lihat dan cetak yang sudah terbit |
+| Transkrip perguruan tinggi | ✅ | ✅ | — | — |
 | Laporan akademik | ✅ | ✅ | — | — |
 | Portal siswa (data siswa yang tertaut) | ✅ | ✅ | ✅ | ✅ |
 | Undangan & kelola anggota | ✅ | — | — | — |
@@ -314,6 +318,17 @@ Pantau dengan `./docker.sh logs app`.
 kata sandi untuk `admin`, `staff`, `teacher`, dan `guardian`. Perintah ini menolak jalan di production.
 
 Aplikasi tersedia di **http://localhost:8081**.
+
+### Mencetak rapor
+
+1. Di **Profil Sekolah**, isi jenjang, kota, dan nama kepala sekolah.
+2. Isi nilai di **Input Nilai** dan pilih semesternya.
+3. Di **Rapor**, buka siswa untuk mengisi catatan, lalu cetak satu siswa atau satu kelas. Untuk PDF,
+   pilih "Simpan sebagai PDF" pada dialog cetak.
+4. Tekan **Terbitkan** agar rapor tampil di portal siswa.
+
+Nilai akhir adalah rata-rata biasa dari asesmen semester itu; bobot asesmen belum didukung.
+Mahasiswa mengikuti paket mata kuliah kelasnya; KRS per mahasiswa belum tersedia.
 
 Untuk membangun ulang aset saat pengembangan:
 
@@ -414,10 +429,10 @@ docker exec sistem-informasi-sekolah-app vendor/bin/pint
 docker exec sistem-informasi-sekolah-node npx tsc --noEmit
 ```
 
-168 test mencakup auth & reset kata sandi, verifikasi email, undangan anggota, halaman depan
+182 test mencakup auth & reset kata sandi, verifikasi email, undangan anggota, halaman depan
 publik (`Landing`), profil akun (`Profile`, termasuk akun tanpa keanggotaan), master data,
 arsip/pulihkan siswa-guru, impor/ekspor CSV siswa, penempatan/penugasan, kalender akademik, jadwal
-pelajaran, absensi (+ rekap bulanan), nilai (+ kunci nilai), laporan & rapor, portal siswa, kelola
+pelajaran, absensi (+ rekap bulanan), nilai (+ kunci nilai), laporan, rapor per semester, KHS & transkrip, portal siswa, kelola
 anggota, audit log (nilai, absensi, master data), dan perintah cadangan — termasuk tanggal
 operasional (`BusinessDateTest`), pemakaian ulang nomor unik
 (`UniqueNumberReuseTest`), dan skala nilai per asesmen (`GradeAssessmentScaleTest`). Fokus khusus ada pada isolasi tenant dan otorisasi route

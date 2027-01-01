@@ -32,7 +32,7 @@ export default function SchoolTranscriptPrint({ school, student, study_program, 
                 </table>
                 <Section title="Ringkasan">
                     <table className={TABLE}><tbody>
-                        <tr><td>Total SKS</td><td className="w-24 text-center">{totals.credits}</td><td>Indeks Prestasi Kumulatif (IPK)</td><td className="w-24 text-center font-semibold">{decimal(totals.gpa)}</td></tr>
+                        <tr><th scope="row" className="text-left font-normal">Total SKS</th><td className="w-24 text-center">{totals.credits}</td><th scope="row" className="text-left font-normal">Indeks Prestasi Kumulatif (IPK)</th><td className="w-24 text-center font-semibold">{decimal(totals.gpa)}</td></tr>
                     </tbody></table>
                     <p className="mt-1">Mata kuliah yang diulang memakai nilai terbaik.</p>
                 </Section>

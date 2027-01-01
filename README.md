@@ -4,7 +4,7 @@ English | [Bahasa Indonesia](README.id.md)
 
 ![Laravel 13](https://img.shields.io/badge/Laravel-13-ff2d20?logo=laravel&logoColor=white) ![React 19](https://img.shields.io/badge/React-19-087ea4?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white) ![MariaDB](https://img.shields.io/badge/MariaDB-003545?logo=mariadb&logoColor=white) ![License: MIT](https://img.shields.io/badge/License-MIT-16a34a)
 
-One application for many schools: students, teachers, timetables, attendance, grades and report cards. Each school's data stays separate.
+One application for many schools, from primary school to university: students, teachers, timetables, attendance, grades and printable report cards. Each school's data stays separate.
 
 It is a working MVP. Agree on school policies such as enrolment and ID number formats before using it with real data.
 
@@ -14,18 +14,22 @@ It is a working MVP. Agree on school policies such as enrolment and ID number fo
 | --- | --- |
 | ![Weekly timetable](docs/screenshots/timetable.png) | ![Entering scores for one assessment](docs/screenshots/grades.png) |
 | **Report card** | **Student portal** |
-| ![Report card with average, rank and attendance](docs/screenshots/report-card.png) | ![Read-only portal for a student or guardian](docs/screenshots/portal.png) |
+| ![Report card ready to print on A4](docs/screenshots/report-card.png) | ![Portal for a student or guardian](docs/screenshots/portal.png) |
+| **Report cards for a class** | **University study result** |
+| ![Class list with averages, ranks and publishing status](docs/screenshots/report-cards.png) | ![Study result with credits, letter grades and GPA](docs/screenshots/study-result.png) |
 
-The screenshots show the fictional demo school from the quick start below. The interface is mostly in Indonesian.
+The screenshots show the fictional demo schools from the quick start below. The interface is mostly in Indonesian.
 
 ## Features
 
 - **School records:** students, teachers, classes, subjects and academic years, with CSV import and export for students
 - **Timetables:** lessons that clash for a class or a teacher are rejected
 - **Attendance:** daily records and monthly summaries per class
-- **Grades:** scores per assessment, an optional lock after a set number of days, and printable A4 report cards per semester
-- **School levels:** kindergarten to vocational school, plus universities with credits, GPA, study results and transcripts
-- **Student portal:** a read-only view of attendance, average grades and timetable
+- **Grades:** scores per assessment and semester, with an optional lock after a set number of days
+- **Report cards:** filled in by the homeroom teacher, printed on A4 per student or for a whole class, and published to the portal when ready
+- **School levels:** kindergarten to vocational school, with a passing score per subject
+- **Universities:** credits, letter grades, semester and cumulative GPA, study results and transcripts
+- **Student portal:** a read-only view of attendance, average grades, timetable and published report cards
 - **Members:** email invitations and a separate role in each school
 - **Audit log:** changes to grades, attendance and school records, with before and after values
 - **Languages:** the pages are in Indonesian; the account menu is also available in English, Arabic, French and Chinese
@@ -36,7 +40,7 @@ The screenshots show the fictional demo school from the quick start below. The i
 | --- | --- |
 | `admin` | Everything in the school, including members |
 | `staff` | School records, timetables, attendance, grades and reports |
-| `teacher` | Attendance and grades for assigned classes and subjects |
+| `teacher` | Attendance and grades for assigned classes and subjects, and report cards for their homeroom class |
 | `guardian` | Read-only portal for the linked student |
 
 ## Quick start
@@ -59,9 +63,16 @@ Set `DB_PASSWORD` in `.env` to a password of your own; the containers won't star
 
 The first start takes a few minutes: it builds the images, installs the packages and creates the tables. Follow it with `./docker.sh logs app`.
 
-Add `--level=sd`, `sma` or `pt` for a primary school, high school or university.
+`school:demo` creates a fictional school with 36 students and four weeks of records, then prints a sign-in for each role. Open `http://localhost:8081` and use one of them. The default is a junior high school; add `--level=sd`, `--level=sma` or `--level=pt` for a primary school, high school or university.
 
-`school:demo` creates a fictional school with 36 students and four weeks of records, then prints a sign-in for each role. Open `http://localhost:8081` and use one of them.
+## Printing report cards
+
+1. In **Profil Sekolah**, set the school level, city and head teacher.
+2. Enter scores in **Input Nilai** and choose the semester.
+3. In **Rapor**, open a student to add notes, then print one student or the whole class. To get a PDF, choose "Save as PDF" in the print dialog.
+4. Choose **Terbitkan** to show the report cards in the portal.
+
+The default passing score and the university letter grades are in `config/school.php`. Final grades are a plain average of the semester's assessments; weights aren't supported yet. University students take the courses set for their class.
 
 To start with an empty school instead, register an account and make yourself its admin:
 
