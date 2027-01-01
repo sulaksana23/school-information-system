@@ -31,6 +31,8 @@
 | ![Daftar rapor sekelas beserta status terbit](docs/screenshots/report-cards.png) | ![KHS dengan SKS, huruf mutu, dan IPK](docs/screenshots/study-result.png) |
 | **Tagihan & pembayaran** | **PPDB** |
 | ![Daftar tagihan dengan sisa dan status bayar](docs/screenshots/invoices.png) | ![Gelombang pendaftaran dan daftar pendaftar](docs/screenshots/admissions.png) |
+| **Pengumuman** | **Koreksi nilai terkunci** |
+| ![Daftar pengumuman dengan penerima dan tanggal tayang](docs/screenshots/announcements.png) | ![Permintaan koreksi dengan nilai lama dan baru](docs/screenshots/grade-corrections.png) |
 | **Kenaikan kelas** | **KRS mahasiswa** |
 | ![Memindahkan satu kelas ke tahun berikutnya](docs/screenshots/promotions.png) | ![KRS yang menunggu persetujuan dosen wali](docs/screenshots/course-selection.png) |
 
@@ -159,8 +161,8 @@ bersifat sementara dan perlu disahkan sebelum memakai data nyata — lihat
 
 <p align="center">
   <a href="docs/diagrams/sistem-informasi-sekolah.drawio"><strong>Buka diagram di draw.io</strong></a>
-  · 7 halaman: arsitektur, siklus request, autentikasi, alur akademik, perjalanan pengguna,
-  flowchart end-to-end, dan ERD.
+  · 12 halaman: arsitektur, siklus request, autentikasi, alur akademik, perjalanan pengguna,
+  flowchart end-to-end, nilai dan rapor, PPDB, tagihan, KRS, serta ERD akademik dan administrasi.
 </p>
 
 Lapisan utama:
@@ -195,8 +197,8 @@ semua Gate bernilai `false`.
 </p>
 
 Pendaftaran mandiri **tidak** menerima pilihan peran dan tidak mengaitkan akun ke sekolah mana pun.
-Keanggotaan hanya dibuat operator melalui `school:create-school` dan `school:assign-member` dari
-shell tepercaya.
+Operator membuat sekolah dan admin pertama dengan `school:create-school`; setelah itu admin
+mengundang anggota dari halaman Anggota Sekolah.
 
 ### Perjalanan pengguna
 
@@ -216,14 +218,41 @@ shell tepercaya.
   <img src="docs/diagrams/flowchart.svg" alt="Flowchart proses end-to-end" width="100%">
 </p>
 
+### Nilai, koreksi, dan rapor
+
+<p align="center">
+  <img src="docs/diagrams/grade-correction-flow.svg" alt="Alur nilai, koreksi nilai terkunci, dan rapor" width="100%">
+</p>
+
+### PPDB
+
+<p align="center">
+  <img src="docs/diagrams/admission-flow.svg" alt="Alur pendaftaran siswa baru" width="100%">
+</p>
+
+### Tagihan dan pembayaran
+
+<p align="center">
+  <img src="docs/diagrams/finance-flow.svg" alt="Alur tagihan, pembayaran, dan kuitansi" width="100%">
+</p>
+
+### KRS perguruan tinggi
+
+<p align="center">
+  <img src="docs/diagrams/course-selection-flow.svg" alt="Alur pengisian dan persetujuan KRS" width="100%">
+</p>
+
 ### Model data (ERD)
 
 <p align="center">
-  <img src="docs/diagrams/erd.svg" alt="Entity relationship diagram" width="100%">
+  <img src="docs/diagrams/erd.svg" alt="ERD data akademik" width="100%">
 </p>
 
-Seluruh tabel data sekolah (`academic_years`, `teachers`, `students`, `school_classes`, `subjects`,
-`student_enrollments`, `teacher_assignments`, `attendances`, `grades`, `report_cards`) membawa `school_id`
+<p align="center">
+  <img src="docs/diagrams/erd-administration.svg" alt="ERD PPDB, tagihan, pengumuman, dan riwayat" width="100%">
+</p>
+
+Seluruh tabel data sekolah membawa `school_id`
 dengan foreign key ke `schools` dan dijaga global scope model.
 
 ---
@@ -243,6 +272,8 @@ Peran melekat pada **keanggotaan per sekolah**, bukan pada akun.
 | Nilai | ✅ | ✅ | ✅ (pasangan kelas–mapel yang ditugaskan) | — |
 | Rapor / KHS: isi, cetak, terbitkan | ✅ | ✅ | ✅ (kelas yang diwalikan) | Lihat dan cetak yang sudah terbit |
 | Transkrip perguruan tinggi | ✅ | ✅ | — | — |
+| Koreksi nilai terkunci | Memutuskan | Memutuskan | Mengajukan | — |
+| Tagihan, PPDB, pengumuman, kenaikan kelas | ✅ | ✅ | — | — |
 | Laporan akademik | ✅ | ✅ | — | — |
 | Portal siswa (data siswa yang tertaut) | ✅ | ✅ | ✅ | ✅ |
 | Undangan & kelola anggota | ✅ | — | — | — |
@@ -505,7 +536,7 @@ serta `APP_DEBUG=false` + `APP_ENV=production`.
 | [BACKEND-STANDARD](docs/standard/BACKEND-STANDARD.md) | Standar kode backend (route, service, repository, test) |
 | [FRONTEND-STANDARD](docs/standard/FRONTEND-STANDARD.md) | Standar kode frontend (struktur, query key, tipe) |
 | [DESIGN-STANDARD](docs/standard/DESIGN-STANDARD.md) | Standar tampilan, token warna, komponen |
-| [Diagram draw.io](docs/diagrams/sistem-informasi-sekolah.drawio) | 7 halaman diagram yang dapat diedit |
+| [Diagram draw.io](docs/diagrams/sistem-informasi-sekolah.drawio) | 12 halaman diagram yang dapat diedit |
 
 ---
 

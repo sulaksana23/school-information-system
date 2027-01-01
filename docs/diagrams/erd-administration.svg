@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="980" viewBox="0 0 1480 980" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Model Data Administrasi (ERD)">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#005f33"/></marker>
+<marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker>
+</defs>
+<rect width="1480" height="980" fill="#ffffff"/>
+<text x="48" y="58" font-size="26" font-weight="700" fill="#0f172a" letter-spacing="-0.4">Model Data Administrasi (ERD)</text>
+<text x="48" y="84" font-size="13" fill="#64748b">PPDB, tagihan, pengumuman, dan riwayat. Semua tabel membawa school_id.</text>
+<line x1="48" y1="102" x2="1432" y2="102" stroke="#cbd5e1"/>
+<rect x="40" y="120" width="1400" height="360" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="144" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">PPDB</text>
+<rect x="40" y="510" width="1400" height="200" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="534" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">TAGIHAN</text>
+<rect x="40" y="740" width="1400" height="200" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="764" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">SEKOLAH DAN RIWAYAT</text>
+<path d="M 360 198 L 387.5 198 L 387.5 215 L 415 215" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 705 215 L 732.5 215 L 732.5 224 L 760 224" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1050 224 L 1077.5 224 L 1077.5 215 L 1105 215" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 905 288 L 905 330" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 905 424 L 905 560" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1050 615 L 1105 615" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<rect x="70" y="160" width="290" height="76" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="88" y="190" font-size="14" font-weight="650" fill="#0f172a">academic_years </text>
+<text x="88" y="210" font-size="11.5" fill="#64748b">Tahun ajaran (lihat ERD akademik)</text>
+<rect x="415" y="160" width="290" height="110" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="433" y="190" font-size="14" font-weight="650" fill="#0f172a">admission_periods</text>
+<text x="433" y="210" font-size="11.5" fill="#64748b">FK academic_year_id</text>
+<text x="433" y="227" font-size="11.5" fill="#64748b">name · opens_on · closes_on</text>
+<text x="433" y="244" font-size="11.5" fill="#64748b">quota · documents</text>
+<rect x="760" y="160" width="290" height="128" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="778" y="190" font-size="14" font-weight="650" fill="#0f172a">admission_applications</text>
+<text x="778" y="210" font-size="11.5" fill="#64748b">FK admission_period_id · student_id</text>
+<text x="778" y="227" font-size="11.5" fill="#64748b">registration_number (unik)</text>
+<text x="778" y="244" font-size="11.5" fill="#64748b">data diri · guardian_name · email</text>
+<text x="778" y="261" font-size="11.5" fill="#64748b">status · note</text>
+<rect x="1105" y="160" width="290" height="110" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="1123" y="190" font-size="14" font-weight="650" fill="#0f172a">admission_documents</text>
+<text x="1123" y="210" font-size="11.5" fill="#64748b">FK admission_application_id</text>
+<text x="1123" y="227" font-size="11.5" fill="#64748b">type · path · mime · size</text>
+<text x="1123" y="244" font-size="11.5" fill="#64748b">berkas di disk privat</text>
+<rect x="760" y="330" width="290" height="94" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="778" y="360" font-size="14" font-weight="650" fill="#0f172a">students </text>
+<text x="778" y="380" font-size="11.5" fill="#64748b">Siswa (lihat ERD akademik)</text>
+<text x="778" y="397" font-size="11.5" fill="#64748b">diisi setelah pendaftar dijadikan siswa</text>
+<rect x="760" y="560" width="290" height="110" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="778" y="590" font-size="14" font-weight="650" fill="#0f172a">invoices</text>
+<text x="778" y="610" font-size="11.5" fill="#64748b">FK student_id · academic_year_id</text>
+<text x="778" y="627" font-size="11.5" fill="#64748b">title · period · amount · due_on</text>
+<text x="778" y="644" font-size="11.5" fill="#64748b">unik per siswa, judul, dan bulan</text>
+<rect x="1105" y="560" width="290" height="110" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="1123" y="590" font-size="14" font-weight="650" fill="#0f172a">payments</text>
+<text x="1123" y="610" font-size="11.5" fill="#64748b">FK invoice_id · received_by</text>
+<text x="1123" y="627" font-size="11.5" fill="#64748b">receipt_sequence · amount · method</text>
+<text x="1123" y="644" font-size="11.5" fill="#64748b">paid_on · voided_at · void_reason</text>
+<rect x="70" y="790" width="290" height="110" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="88" y="820" font-size="14" font-weight="650" fill="#0f172a">announcements</text>
+<text x="88" y="840" font-size="11.5" fill="#64748b">title · body · audience</text>
+<text x="88" y="857" font-size="11.5" fill="#64748b">starts_on · ends_on · is_pinned</text>
+<text x="88" y="874" font-size="11.5" fill="#64748b">FK created_by</text>
+<rect x="415" y="790" width="290" height="94" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="433" y="820" font-size="14" font-weight="650" fill="#0f172a">school_logos</text>
+<text x="433" y="840" font-size="11.5" fill="#64748b">PK school_id</text>
+<text x="433" y="857" font-size="11.5" fill="#64748b">mime · data</text>
+<rect x="760" y="790" width="290" height="110" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="778" y="820" font-size="14" font-weight="650" fill="#0f172a">audit_logs</text>
+<text x="778" y="840" font-size="11.5" fill="#64748b">FK user_id · event</text>
+<text x="778" y="857" font-size="11.5" fill="#64748b">auditable_type · auditable_id</text>
+<text x="778" y="874" font-size="11.5" fill="#64748b">old_values · new_values</text>
+<rect x="716.5" y="210.5" width="32" height="17" rx="4" fill="#ffffff"/>
+<text x="732.5" y="223.5" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">1..N</text>
+<rect x="1061.5" y="210.5" width="32" height="17" rx="4" fill="#ffffff"/>
+<text x="1077.5" y="223.5" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">1..N</text>
+<rect x="889" y="300" width="32" height="17" rx="4" fill="#ffffff"/>
+<text x="905" y="313" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">0..1</text>
+<rect x="889" y="483" width="32" height="17" rx="4" fill="#ffffff"/>
+<text x="905" y="496" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">1..N</text>
+<rect x="1061.5" y="606" width="32" height="17" rx="4" fill="#ffffff"/>
+<text x="1077.5" y="619" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">1..N</text>
+</svg>

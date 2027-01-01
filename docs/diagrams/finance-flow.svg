@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="776" viewBox="0 0 1400 776" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Alur Tagihan dan Pembayaran">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#005f33"/></marker>
+<marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker>
+</defs>
+<rect width="1400" height="776" fill="#ffffff"/>
+<text x="48" y="58" font-size="26" font-weight="700" fill="#0f172a" letter-spacing="-0.4">Alur Tagihan dan Pembayaran</text>
+<text x="48" y="84" font-size="13" fill="#64748b">Pembayaran dicatat petugas. Yang salah dibatalkan dengan alasan, tidak dihapus.</text>
+<line x1="48" y1="102" x2="1352" y2="102" stroke="#cbd5e1"/>
+<rect x="40" y="120" width="1320" height="290" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="144" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">PETUGAS (admin atau staf)</text>
+<rect x="40" y="446" width="1320" height="290" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="470" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">STATUS TAGIHAN (dihitung otomatis)</text>
+<path d="M 340 212 L 400 212" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 670 212 L 730 212" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1000 212 L 1060 212" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1195 264 L 1195 352 L 1000 352" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+<path d="M 730 352 L 535 352 L 535 259" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+<path d="M 1330 212 L 1350 212 L 1350 538 L 1330 538" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1195 590 L 1195 647" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1060 538 L 1000 538" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 730 538 L 670 538" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 865 590 L 865 631" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<rect x="70" y="165" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="88" y="195" font-size="14" font-weight="650" fill="#0f172a">Buat tagihan</text>
+<text x="88" y="215" font-size="11.5" fill="#64748b">Satu kelas atau satu sekolah;</text>
+<text x="88" y="232" font-size="11.5" fill="#64748b">sekali bayar atau bulanan</text>
+<rect x="400" y="165" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="418" y="195" font-size="14" font-weight="650" fill="#0f172a">Catat pembayaran</text>
+<text x="418" y="215" font-size="11.5" fill="#64748b">Boleh dicicil; tidak boleh</text>
+<text x="418" y="232" font-size="11.5" fill="#64748b">melebihi sisa tagihan</text>
+<rect x="730" y="165" width="270" height="94" rx="10" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
+<text x="748" y="195" font-size="14" font-weight="650" fill="#0f172a">Kuitansi bernomor</text>
+<text x="748" y="215" font-size="11.5" fill="#64748b">Bisa dicetak petugas</text>
+<text x="748" y="232" font-size="11.5" fill="#64748b">dan dilihat di portal</text>
+<polygon points="1195,160 1330,212 1195,264 1060,212" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="1195" y="217" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Salah catat?</text>
+<rect x="730" y="305" width="270" height="94" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+<text x="748" y="335" font-size="14" font-weight="650" fill="#0f172a">Batalkan pembayaran</text>
+<text x="748" y="355" font-size="11.5" fill="#64748b">Alasan wajib; catatannya</text>
+<text x="748" y="372" font-size="11.5" fill="#64748b">tetap tersimpan</text>
+<polygon points="1195,486 1330,538 1195,590 1060,538" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="1195" y="534" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Sudah lunas?</text>
+<text x="1195" y="553" font-size="11.5" fill="#64748b" text-anchor="middle">dibayar = jumlah</text>
+<rect x="1060" y="647" width="270" height="54" rx="27" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
+<text x="1195" y="679" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Lunas</text>
+<polygon points="865,486 1000,538 865,590 730,538" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="865" y="543" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Jatuh tempo lewat?</text>
+<rect x="400" y="491" width="270" height="94" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+<text x="418" y="521" font-size="14" font-weight="650" fill="#0f172a">Menunggak</text>
+<text x="418" y="541" font-size="11.5" fill="#64748b">Masuk daftar tunggakan;</text>
+<text x="418" y="558" font-size="11.5" fill="#64748b">bisa diunduh ke Excel</text>
+<rect x="730" y="631" width="270" height="94" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="748" y="661" font-size="14" font-weight="650" fill="#0f172a">Belum lunas</text>
+<text x="748" y="681" font-size="11.5" fill="#64748b">Belum dibayar</text>
+<text x="748" y="698" font-size="11.5" fill="#64748b">atau baru sebagian</text>
+<rect x="70" y="491" width="270" height="94" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="88" y="521" font-size="14" font-weight="650" fill="#0f172a">Portal siswa dan wali</text>
+<text x="88" y="541" font-size="11.5" fill="#64748b">Tagihan, sisa, dan kuitansi</text>
+<text x="88" y="558" font-size="11.5" fill="#64748b">milik siswa yang tertaut</text>
+<rect x="1131.5" y="343" width="20" height="17" rx="4" fill="#ffffff"/>
+<text x="1141.5" y="356" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">ya</text>
+<rect x="549" y="343" width="74" height="17" rx="4" fill="#ffffff"/>
+<text x="586" y="356" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">catat ulang</text>
+<rect x="1331" y="366" width="38" height="17" rx="4" fill="#ffffff"/>
+<text x="1350" y="379" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">tidak</text>
+<rect x="1185" y="609.5" width="20" height="17" rx="4" fill="#ffffff"/>
+<text x="1195" y="622.5" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">ya</text>
+<rect x="1011" y="529" width="38" height="17" rx="4" fill="#ffffff"/>
+<text x="1030" y="542" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">tidak</text>
+<rect x="690" y="529" width="20" height="17" rx="4" fill="#ffffff"/>
+<text x="700" y="542" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">ya</text>
+<rect x="846" y="601.5" width="38" height="17" rx="4" fill="#ffffff"/>
+<text x="865" y="614.5" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">tidak</text>
+</svg>

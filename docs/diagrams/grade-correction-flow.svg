@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1102" viewBox="0 0 1400 1102" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Alur Nilai, Koreksi, dan Rapor">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#005f33"/></marker>
+<marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker>
+</defs>
+<rect width="1400" height="1102" fill="#ffffff"/>
+<text x="48" y="58" font-size="26" font-weight="700" fill="#0f172a" letter-spacing="-0.4">Alur Nilai, Koreksi, dan Rapor</text>
+<text x="48" y="84" font-size="13" fill="#64748b">Nilai yang terkunci hanya berubah lewat koreksi yang disetujui. Rapor yang sudah terbit tidak ikut berubah sendiri.</text>
+<line x1="48" y1="102" x2="1352" y2="102" stroke="#cbd5e1"/>
+<rect x="40" y="120" width="1320" height="290" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="144" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">GURU</text>
+<rect x="40" y="446" width="1320" height="290" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="470" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">ADMIN ATAU STAF</text>
+<rect x="40" y="772" width="1320" height="290" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="796" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">RAPOR DAN PORTAL</text>
+<path d="M 340 212 L 400 212" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 670 212 L 730 212" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1000 212 L 1060 212" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 865 264 L 865 305" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 865 399 L 865 486" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 730 538 L 670 538" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1000 538 L 1060 538" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+<path d="M 400 538 L 340 538" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 535 590 L 535 631" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+<path d="M 205 585 L 205 817" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1330 212 L 1348 212 L 1348 754 L 54 754 L 54 864 L 70 864" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 340 864 L 400 864" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 670 864 L 730 864" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1000 864 L 1060 864" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 865 916 L 865 957" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 730 1004 L 535 1004 L 535 911" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<rect x="70" y="165" width="270" height="94" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="88" y="195" font-size="14" font-weight="650" fill="#0f172a">Pilih asesmen</text>
+<text x="88" y="215" font-size="11.5" fill="#64748b">Kelas, mapel, semester,</text>
+<text x="88" y="232" font-size="11.5" fill="#64748b">nama, tanggal, nilai maksimum</text>
+<rect x="400" y="165" width="270" height="94" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="418" y="195" font-size="14" font-weight="650" fill="#0f172a">Isi nilai</text>
+<text x="418" y="215" font-size="11.5" fill="#64748b">0 sampai nilai maksimum;</text>
+<text x="418" y="232" font-size="11.5" fill="#64748b">baris kosong dilewati</text>
+<polygon points="865,160 1000,212 865,264 730,212" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="865" y="208" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Terkunci?</text>
+<text x="865" y="227" font-size="11.5" fill="#64748b" text-anchor="middle">grade_lock_after_days</text>
+<rect x="1060" y="165" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="1078" y="195" font-size="14" font-weight="650" fill="#0f172a">Simpan</text>
+<text x="1078" y="215" font-size="11.5" fill="#64748b">Semua perubahan masuk</text>
+<text x="1078" y="232" font-size="11.5" fill="#64748b">audit log</text>
+<rect x="730" y="305" width="270" height="94" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="748" y="335" font-size="14" font-weight="650" fill="#0f172a">Ajukan koreksi</text>
+<text x="748" y="355" font-size="11.5" fill="#64748b">Alasan wajib; satu permintaan</text>
+<text x="748" y="372" font-size="11.5" fill="#64748b">menunggu per asesmen</text>
+<polygon points="865,486 1000,538 865,590 730,538" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="865" y="534" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Keputusan</text>
+<text x="865" y="553" font-size="11.5" fill="#64748b" text-anchor="middle">admin atau staf</text>
+<polygon points="535,486 670,538 535,590 400,538" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="535" y="534" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Nilai masih sama?</text>
+<text x="535" y="553" font-size="11.5" fill="#64748b" text-anchor="middle">dengan saat diajukan</text>
+<rect x="70" y="491" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="88" y="521" font-size="14" font-weight="650" fill="#0f172a">Terapkan koreksi</text>
+<text x="88" y="541" font-size="11.5" fill="#64748b">Hanya nilai yang diajukan</text>
+<text x="88" y="558" font-size="11.5" fill="#64748b">yang berubah</text>
+<rect x="1060" y="491" width="270" height="94" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+<text x="1078" y="521" font-size="14" font-weight="650" fill="#0f172a">Ditolak</text>
+<text x="1078" y="541" font-size="11.5" fill="#64748b">Alasan wajib;</text>
+<text x="1078" y="558" font-size="11.5" fill="#64748b">guru bisa mengajukan lagi</text>
+<rect x="400" y="631" width="270" height="94" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+<text x="418" y="661" font-size="14" font-weight="650" fill="#0f172a">Persetujuan dibatalkan</text>
+<text x="418" y="681" font-size="11.5" fill="#64748b">Nilai terbaru tidak tertimpa;</text>
+<text x="418" y="698" font-size="11.5" fill="#64748b">minta guru mengajukan ulang</text>
+<rect x="70" y="817" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="88" y="847" font-size="14" font-weight="650" fill="#0f172a">Rapor disusun</text>
+<text x="88" y="867" font-size="11.5" fill="#64748b">Nilai akhir, KKM, kehadiran,</text>
+<text x="88" y="884" font-size="11.5" fill="#64748b">isian wali kelas</text>
+<rect x="400" y="817" width="270" height="94" rx="10" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
+<text x="418" y="847" font-size="14" font-weight="650" fill="#0f172a">Terbitkan</text>
+<text x="418" y="867" font-size="11.5" fill="#64748b">Salinan rapor disimpan</text>
+<text x="418" y="884" font-size="11.5" fill="#64748b">dan tampil di portal</text>
+<polygon points="865,812 1000,864 865,916 730,864" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="865" y="860" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Nilai berubah?</text>
+<text x="865" y="879" font-size="11.5" fill="#64748b" text-anchor="middle">sesudah terbit</text>
+<rect x="1060" y="817" width="270" height="94" rx="10" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
+<text x="1078" y="847" font-size="14" font-weight="650" fill="#0f172a">Rapor tetap berlaku</text>
+<text x="1078" y="867" font-size="11.5" fill="#64748b">Bisa dilihat dan dicetak</text>
+<text x="1078" y="884" font-size="11.5" fill="#64748b">siswa dan wali</text>
+<rect x="730" y="957" width="270" height="94" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+<text x="748" y="987" font-size="14" font-weight="650" fill="#0f172a">Tarik lalu terbitkan lagi</text>
+<text x="748" y="1007" font-size="11.5" fill="#64748b">Rapor ditandai perlu</text>
+<text x="748" y="1024" font-size="11.5" fill="#64748b">diterbitkan ulang</text>
+<rect x="1011" y="203" width="38" height="17" rx="4" fill="#ffffff"/>
+<text x="1030" y="216" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">tidak</text>
+<rect x="855" y="275.5" width="20" height="17" rx="4" fill="#ffffff"/>
+<text x="865" y="288.5" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">ya</text>
+<rect x="678" y="529" width="44" height="17" rx="4" fill="#ffffff"/>
+<text x="700" y="542" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">setuju</text>
+<rect x="1011" y="529" width="38" height="17" rx="4" fill="#ffffff"/>
+<text x="1030" y="542" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">tolak</text>
+<rect x="360" y="529" width="20" height="17" rx="4" fill="#ffffff"/>
+<text x="370" y="542" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">ya</text>
+<rect x="516" y="601.5" width="38" height="17" rx="4" fill="#ffffff"/>
+<text x="535" y="614.5" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">tidak</text>
+<rect x="1011" y="855" width="38" height="17" rx="4" fill="#ffffff"/>
+<text x="1030" y="868" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">tidak</text>
+<rect x="855" y="927.5" width="20" height="17" rx="4" fill="#ffffff"/>
+<text x="865" y="940.5" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">ya</text>
+</svg>

@@ -1,133 +1,134 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1120" viewBox="0 0 1440 1120" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Model Data (ERD)">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1018" viewBox="0 0 1480 1018" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Model Data Akademik (ERD)">
 <defs>
 <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#005f33"/></marker>
 <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker>
 </defs>
-<rect width="1440" height="1120" fill="#ffffff"/>
-<text x="48" y="58" font-size="26" font-weight="700" fill="#0f172a" letter-spacing="-0.4">Model Data (ERD)</text>
-<text x="48" y="84" font-size="13" fill="#64748b">Tenant = schools. Setiap tabel data sekolah membawa school_id yang dijaga global scope model.</text>
-<line x1="48" y1="102" x2="1392" y2="102" stroke="#cbd5e1"/>
-<rect x="40" y="130" width="260" height="148" rx="10" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
-<rect x="54" y="120" width="64" height="20" rx="10" fill="#005f33"/>
-<text x="86" y="134" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">TENANT</text>
-<text x="58" y="174" font-size="14" font-weight="650" fill="#0f172a">schools</text>
-<text x="58" y="194" font-size="11.5" fill="#64748b">PK id</text>
-<text x="58" y="211" font-size="11.5" fill="#64748b">name · npsn (unik)</text>
-<text x="58" y="228" font-size="11.5" fill="#64748b">level · akreditasi</text>
-<text x="58" y="245" font-size="11.5" fill="#64748b">kontak · kepala sekolah</text>
-<rect x="40" y="310" width="260" height="148" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
-<rect x="54" y="300" width="50" height="20" rx="10" fill="#1d4ed8"/>
-<text x="79" y="314" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">AKUN</text>
-<text x="58" y="354" font-size="14" font-weight="650" fill="#0f172a">users</text>
-<text x="58" y="374" font-size="11.5" fill="#64748b">PK id</text>
-<text x="58" y="391" font-size="11.5" fill="#64748b">name · email (unik global)</text>
-<text x="58" y="408" font-size="11.5" fill="#64748b">password (hash)</text>
-<text x="58" y="425" font-size="11.5" fill="#64748b">tanpa peran global</text>
-<rect x="40" y="490" width="260" height="165" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
-<rect x="54" y="480" width="57" height="20" rx="10" fill="#b45309"/>
-<text x="82" y="494" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">AKSES</text>
-<text x="58" y="534" font-size="14" font-weight="650" fill="#0f172a">school_memberships</text>
-<text x="58" y="554" font-size="11.5" fill="#64748b">PK id</text>
-<text x="58" y="571" font-size="11.5" fill="#64748b">FK school_id → schools</text>
-<text x="58" y="588" font-size="11.5" fill="#64748b">FK user_id → users</text>
-<text x="58" y="605" font-size="11.5" fill="#64748b">role: admin | staff | teacher</text>
-<text x="58" y="622" font-size="11.5" fill="#64748b">unik (school_id, user_id)</text>
-<rect x="380" y="130" width="260" height="136" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-<text x="398" y="162" font-size="14" font-weight="650" fill="#0f172a">academic_years</text>
-<text x="398" y="182" font-size="11.5" fill="#64748b">PK id</text>
-<text x="398" y="199" font-size="11.5" fill="#64748b">FK school_id</text>
-<text x="398" y="216" font-size="11.5" fill="#64748b">name · starts_at · ends_at</text>
-<text x="398" y="233" font-size="11.5" fill="#64748b">unik (school_id, name)</text>
-<rect x="380" y="310" width="260" height="136" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-<text x="398" y="342" font-size="14" font-weight="650" fill="#0f172a">school_classes</text>
-<text x="398" y="362" font-size="11.5" fill="#64748b">PK id</text>
-<text x="398" y="379" font-size="11.5" fill="#64748b">FK school_id</text>
-<text x="398" y="396" font-size="11.5" fill="#64748b">FK homeroom_teacher_id</text>
-<text x="398" y="413" font-size="11.5" fill="#64748b">unik (school_id, grade, section)</text>
-<rect x="380" y="490" width="260" height="136" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-<text x="398" y="522" font-size="14" font-weight="650" fill="#0f172a">students</text>
-<text x="398" y="542" font-size="11.5" fill="#64748b">PK id</text>
-<text x="398" y="559" font-size="11.5" fill="#64748b">FK school_id</text>
-<text x="398" y="576" font-size="11.5" fill="#64748b">student_number · nisn</text>
-<text x="398" y="593" font-size="11.5" fill="#64748b">unik per sekolah</text>
-<rect x="380" y="670" width="260" height="136" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-<text x="398" y="702" font-size="14" font-weight="650" fill="#0f172a">teachers</text>
-<text x="398" y="722" font-size="11.5" fill="#64748b">PK id</text>
-<text x="398" y="739" font-size="11.5" fill="#64748b">FK school_id · FK user_id</text>
-<text x="398" y="756" font-size="11.5" fill="#64748b">employee_number · nama</text>
-<text x="398" y="773" font-size="11.5" fill="#64748b">unik (school_id, user_id)</text>
-<rect x="380" y="850" width="260" height="136" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-<text x="398" y="882" font-size="14" font-weight="650" fill="#0f172a">subjects</text>
-<text x="398" y="902" font-size="11.5" fill="#64748b">PK id</text>
-<text x="398" y="919" font-size="11.5" fill="#64748b">FK school_id</text>
-<text x="398" y="936" font-size="11.5" fill="#64748b">code · name</text>
-<text x="398" y="953" font-size="11.5" fill="#64748b">unik (school_id, code)</text>
-<rect x="720" y="310" width="280" height="136" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-<text x="738" y="342" font-size="14" font-weight="650" fill="#0f172a">student_enrollments</text>
-<text x="738" y="362" font-size="11.5" fill="#64748b">PK id</text>
-<text x="738" y="379" font-size="11.5" fill="#64748b">FK school_id</text>
-<text x="738" y="396" font-size="11.5" fill="#64748b">FK student · class · tahun</text>
-<text x="738" y="413" font-size="11.5" fill="#64748b">unik (student, tahun ajaran)</text>
-<rect x="720" y="670" width="280" height="136" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-<text x="738" y="702" font-size="14" font-weight="650" fill="#0f172a">teacher_assignments</text>
-<text x="738" y="722" font-size="11.5" fill="#64748b">PK id</text>
-<text x="738" y="739" font-size="11.5" fill="#64748b">FK school_id</text>
-<text x="738" y="756" font-size="11.5" fill="#64748b">FK teacher · class · subject</text>
-<text x="738" y="773" font-size="11.5" fill="#64748b">FK academic_year_id</text>
-<rect x="1080" y="310" width="300" height="153" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-<text x="1098" y="342" font-size="14" font-weight="650" fill="#0f172a">attendances</text>
-<text x="1098" y="362" font-size="11.5" fill="#64748b">PK id</text>
-<text x="1098" y="379" font-size="11.5" fill="#64748b">FK school_id</text>
-<text x="1098" y="396" font-size="11.5" fill="#64748b">FK student_enrollment_id</text>
-<text x="1098" y="413" font-size="11.5" fill="#64748b">tanggal · status · note</text>
-<text x="1098" y="430" font-size="11.5" fill="#64748b">unik (enrollment, tanggal)</text>
-<rect x="1080" y="490" width="300" height="153" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-<text x="1098" y="522" font-size="14" font-weight="650" fill="#0f172a">grades</text>
-<text x="1098" y="542" font-size="11.5" fill="#64748b">PK id</text>
-<text x="1098" y="559" font-size="11.5" fill="#64748b">FK school_id</text>
-<text x="1098" y="576" font-size="11.5" fill="#64748b">FK enrollment · subject</text>
-<text x="1098" y="593" font-size="11.5" fill="#64748b">assessment · score / max_score</text>
-<text x="1098" y="610" font-size="11.5" fill="#64748b">unik (enrollment, mapel, asesmen)</text>
-<rect x="1080" y="670" width="300" height="131" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 5"/>
-<rect x="1094" y="660" width="71" height="20" rx="10" fill="#475569"/>
-<text x="1130" y="674" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">CATATAN</text>
-<text x="1098" y="714" font-size="14" font-weight="650" fill="#0f172a">Legenda</text>
-<text x="1098" y="734" font-size="11.5" fill="#64748b">Garis = relasi foreign key</text>
-<text x="1098" y="751" font-size="11.5" fill="#64748b">school_id: kolom tenant</text>
-<text x="1098" y="768" font-size="11.5" fill="#64748b">BelongsToTenant: global scope</text>
-<path d="M 40.0 204.0 L 20.0 198.0 L 20.0 566.0 L 40.0 572.5" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<path d="M 170.0 458.0 L 170.0 490.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<rect x="181" y="458" width="39" height="18" rx="4" fill="#ffffff"/>
-<text x="200" y="471" font-size="10.5" fill="#64748b" text-anchor="middle">1..1</text>
-<path d="M 300.0 204.0 L 380.0 198.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<rect x="321" y="176" width="39" height="18" rx="4" fill="#ffffff"/>
-<text x="340" y="189" font-size="10.5" fill="#64748b" text-anchor="middle">1..N</text>
-<path d="M 640.0 198.0 L 690.0 198.0 L 690.0 378.0 L 720.0 378.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<rect x="681" y="288" width="39" height="18" rx="4" fill="#ffffff"/>
-<text x="700" y="301" font-size="10.5" fill="#64748b" text-anchor="middle">1..N</text>
-<path d="M 640.0 378.0 L 720.0 378.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<rect x="661" y="356" width="39" height="18" rx="4" fill="#ffffff"/>
-<text x="680" y="369" font-size="10.5" fill="#64748b" text-anchor="middle">1..N</text>
-<path d="M 640.0 558.0 L 660.0 558.0 L 660.0 340.0 L 720.0 378.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<rect x="649" y="438" width="39" height="18" rx="4" fill="#ffffff"/>
-<text x="668" y="451" font-size="10.5" fill="#64748b" text-anchor="middle">1..N</text>
-<path d="M 640.0 378.0 L 660.0 368.0 L 660.0 640.0 L 880.0 640.0 L 860.0 670.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<rect x="681" y="628" width="39" height="18" rx="4" fill="#ffffff"/>
-<text x="700" y="641" font-size="10.5" fill="#64748b" text-anchor="middle">1..N</text>
-<path d="M 640.0 738.0 L 720.0 738.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<rect x="661" y="716" width="39" height="18" rx="4" fill="#ffffff"/>
-<text x="680" y="729" font-size="10.5" fill="#64748b" text-anchor="middle">1..N</text>
-<path d="M 640.0 918.0 L 700.0 918.0 L 700.0 835.0 L 860.0 835.0 L 860.0 806.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<rect x="681" y="948" width="39" height="18" rx="4" fill="#ffffff"/>
-<text x="700" y="961" font-size="10.5" fill="#64748b" text-anchor="middle">1..N</text>
-<path d="M 1000.0 378.0 L 1080.0 386.5" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<rect x="1021" y="356" width="39" height="18" rx="4" fill="#ffffff"/>
-<text x="1040" y="369" font-size="10.5" fill="#64748b" text-anchor="middle">1..N</text>
-<path d="M 1000.0 378.0 L 1040.0 420.0 L 1040.0 558.0 L 1080.0 566.5" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<rect x="1031" y="458" width="39" height="18" rx="4" fill="#ffffff"/>
-<text x="1050" y="471" font-size="10.5" fill="#64748b" text-anchor="middle">1..N</text>
-<path d="M 510.0 986.0 L 510.0 1030.0 L 1020.0 1030.0 L 1020.0 600.0 L 1080.0 566.5" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<rect x="741" y="1030" width="39" height="18" rx="4" fill="#ffffff"/>
-<text x="760" y="1043" font-size="10.5" fill="#64748b" text-anchor="middle">1..N</text>
-<text x="48" y="1102" font-size="10.5" fill="#64748b">Sumber: database/migrations/2026_11_05_160001_create_school_tables.php · 2026_11_06_100002_tenantize_school_tables.php · 2026_11_11_000000_add_profile_fields_to_schools_table.php</text>
+<rect width="1480" height="1018" fill="#ffffff"/>
+<text x="48" y="58" font-size="26" font-weight="700" fill="#0f172a" letter-spacing="-0.4">Model Data Akademik (ERD)</text>
+<text x="48" y="84" font-size="13" fill="#64748b">Setiap tabel data sekolah membawa school_id dan dijaga global scope. Garis = relasi utama; relasi lain ditulis sebagai FK di kotaknya.</text>
+<line x1="48" y1="102" x2="1432" y2="102" stroke="#cbd5e1"/>
+<path d="M 185 400 L 185 434" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 40 194 L 22 194 L 22 498 L 40 498" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 690 185 L 718 185 L 718 338 L 770 338" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 690 338 L 770 338" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 690 489 L 718 489 L 718 338 L 770 338" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 690 633 L 770 633" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 690 786 L 742 786 L 742 633 L 770 633" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 690 489 L 742 489 L 742 633 L 770 633" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1060 338 L 1100 338 L 1100 185 L 1140 185" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1060 338 L 1140 338" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1060 338 L 1100 338 L 1100 489 L 1140 489" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1060 338 L 1100 338 L 1100 633 L 1140 633" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1285 688 L 1285 722" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<rect x="40" y="130" width="290" height="128" rx="10" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
+<text x="58" y="160" font-size="14" font-weight="650" fill="#0f172a">schools</text>
+<text x="58" y="180" font-size="11.5" fill="#64748b">name · npsn · level · status</text>
+<text x="58" y="197" font-size="11.5" fill="#64748b">headmaster_name · city · kontak</text>
+<text x="58" y="214" font-size="11.5" fill="#64748b">grade_lock_after_days</text>
+<text x="58" y="231" font-size="11.5" fill="#64748b">course_selection_semester</text>
+<rect x="40" y="290" width="290" height="110" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="58" y="320" font-size="14" font-weight="650" fill="#0f172a">users</text>
+<text x="58" y="340" font-size="11.5" fill="#64748b">name · email (unik)</text>
+<text x="58" y="357" font-size="11.5" fill="#64748b">password (hash)</text>
+<text x="58" y="374" font-size="11.5" fill="#64748b">tanpa peran global</text>
+<rect x="40" y="434" width="290" height="128" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+<text x="58" y="464" font-size="14" font-weight="650" fill="#0f172a">school_memberships</text>
+<text x="58" y="484" font-size="11.5" fill="#64748b">FK school_id · user_id</text>
+<text x="58" y="501" font-size="11.5" fill="#64748b">role: admin | staff | teacher |</text>
+<text x="58" y="518" font-size="11.5" fill="#64748b">guardian</text>
+<text x="58" y="535" font-size="11.5" fill="#64748b">unik (school_id, user_id)</text>
+<rect x="40" y="600" width="290" height="110" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+<text x="58" y="630" font-size="14" font-weight="650" fill="#0f172a">school_invitations</text>
+<text x="58" y="650" font-size="11.5" fill="#64748b">FK school_id · invited_by</text>
+<text x="58" y="667" font-size="11.5" fill="#64748b">email · role · token</text>
+<text x="58" y="684" font-size="11.5" fill="#64748b">expires_at · accepted_at</text>
+<rect x="40" y="744" width="290" height="110" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="58" y="774" font-size="14" font-weight="650" fill="#0f172a">academic_events</text>
+<text x="58" y="794" font-size="11.5" fill="#64748b">FK academic_year_id</text>
+<text x="58" y="811" font-size="11.5" fill="#64748b">title · type</text>
+<text x="58" y="828" font-size="11.5" fill="#64748b">starts_on · ends_on</text>
+<rect x="400" y="130" width="290" height="110" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="418" y="160" font-size="14" font-weight="650" fill="#0f172a">academic_years</text>
+<text x="418" y="180" font-size="11.5" fill="#64748b">name · starts_at · ends_at</text>
+<text x="418" y="197" font-size="11.5" fill="#64748b">is_active</text>
+<text x="418" y="214" font-size="11.5" fill="#64748b">second_semester_starts_at</text>
+<rect x="400" y="274" width="290" height="128" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="418" y="304" font-size="14" font-weight="650" fill="#0f172a">students</text>
+<text x="418" y="324" font-size="11.5" fill="#64748b">FK user_id (akun portal)</text>
+<text x="418" y="341" font-size="11.5" fill="#64748b">student_number · nisn</text>
+<text x="418" y="358" font-size="11.5" fill="#64748b">identitas · status</text>
+<text x="418" y="375" font-size="11.5" fill="#64748b">unik per sekolah</text>
+<rect x="400" y="434" width="290" height="110" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="418" y="464" font-size="14" font-weight="650" fill="#0f172a">school_classes</text>
+<text x="418" y="484" font-size="11.5" fill="#64748b">FK homeroom_teacher_id</text>
+<text x="418" y="501" font-size="11.5" fill="#64748b">name · grade_level · section</text>
+<text x="418" y="518" font-size="11.5" fill="#64748b">study_program</text>
+<rect x="400" y="578" width="290" height="110" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="418" y="608" font-size="14" font-weight="650" fill="#0f172a">teachers</text>
+<text x="418" y="628" font-size="11.5" fill="#64748b">FK user_id (akun login)</text>
+<text x="418" y="645" font-size="11.5" fill="#64748b">employee_number · name</text>
+<text x="418" y="662" font-size="11.5" fill="#64748b">unik per sekolah</text>
+<rect x="400" y="722" width="290" height="128" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="418" y="752" font-size="14" font-weight="650" fill="#0f172a">subjects</text>
+<text x="418" y="772" font-size="11.5" fill="#64748b">code · name · subject_group</text>
+<text x="418" y="789" font-size="11.5" fill="#64748b">passing_score · credits</text>
+<text x="418" y="806" font-size="11.5" fill="#64748b">weight_task · weight_practice</text>
+<text x="418" y="823" font-size="11.5" fill="#64748b">weight_midterm · weight_final</text>
+<rect x="770" y="274" width="290" height="128" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="788" y="304" font-size="14" font-weight="650" fill="#0f172a">student_enrollments</text>
+<text x="788" y="324" font-size="11.5" fill="#64748b">FK student_id · school_class_id</text>
+<text x="788" y="341" font-size="11.5" fill="#64748b">FK academic_year_id</text>
+<text x="788" y="358" font-size="11.5" fill="#64748b">enrolled_at · status</text>
+<text x="788" y="375" font-size="11.5" fill="#64748b">unik (siswa, tahun ajaran)</text>
+<rect x="770" y="578" width="290" height="110" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="788" y="608" font-size="14" font-weight="650" fill="#0f172a">teacher_assignments</text>
+<text x="788" y="628" font-size="11.5" fill="#64748b">FK teacher_id · school_class_id</text>
+<text x="788" y="645" font-size="11.5" fill="#64748b">FK subject_id · academic_year_id</text>
+<text x="788" y="662" font-size="11.5" fill="#64748b">kombinasi unik</text>
+<rect x="770" y="722" width="290" height="110" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="788" y="752" font-size="14" font-weight="650" fill="#0f172a">lesson_schedules</text>
+<text x="788" y="772" font-size="11.5" fill="#64748b">FK kelas · mapel · guru · tahun</text>
+<text x="788" y="789" font-size="11.5" fill="#64748b">day_of_week · room</text>
+<text x="788" y="806" font-size="11.5" fill="#64748b">starts_at · ends_at</text>
+<rect x="1140" y="130" width="290" height="110" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="1158" y="160" font-size="14" font-weight="650" fill="#0f172a">attendances</text>
+<text x="1158" y="180" font-size="11.5" fill="#64748b">FK student_enrollment_id</text>
+<text x="1158" y="197" font-size="11.5" fill="#64748b">attendance_date · status · note</text>
+<text x="1158" y="214" font-size="11.5" fill="#64748b">unik (penempatan, tanggal)</text>
+<rect x="1140" y="274" width="290" height="128" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="1158" y="304" font-size="14" font-weight="650" fill="#0f172a">grades</text>
+<text x="1158" y="324" font-size="11.5" fill="#64748b">FK student_enrollment_id · subject_id</text>
+<text x="1158" y="341" font-size="11.5" fill="#64748b">semester · assessment_name</text>
+<text x="1158" y="358" font-size="11.5" fill="#64748b">category · score · max_score</text>
+<text x="1158" y="375" font-size="11.5" fill="#64748b">unik per semester dan asesmen</text>
+<rect x="1140" y="434" width="290" height="110" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="1158" y="464" font-size="14" font-weight="650" fill="#0f172a">report_cards</text>
+<text x="1158" y="484" font-size="11.5" fill="#64748b">FK student_enrollment_id · semester</text>
+<text x="1158" y="501" font-size="11.5" fill="#64748b">sikap · catatan · decision</text>
+<text x="1158" y="518" font-size="11.5" fill="#64748b">published_at · published_document</text>
+<rect x="1140" y="578" width="290" height="110" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="1158" y="608" font-size="14" font-weight="650" fill="#0f172a">course_selections</text>
+<text x="1158" y="628" font-size="11.5" fill="#64748b">FK student_enrollment_id · semester</text>
+<text x="1158" y="645" font-size="11.5" fill="#64748b">status · note</text>
+<text x="1158" y="662" font-size="11.5" fill="#64748b">submitted_at · reviewed_by</text>
+<rect x="1140" y="722" width="290" height="94" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="1158" y="752" font-size="14" font-weight="650" fill="#0f172a">course_selection_items</text>
+<text x="1158" y="772" font-size="11.5" fill="#64748b">FK course_selection_id</text>
+<text x="1158" y="789" font-size="11.5" fill="#64748b">FK school_class_id · subject_id</text>
+<rect x="1140" y="850" width="290" height="128" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="1158" y="880" font-size="14" font-weight="650" fill="#0f172a">grade_corrections</text>
+<text x="1158" y="900" font-size="11.5" fill="#64748b">FK kelas · tahun · mapel</text>
+<text x="1158" y="917" font-size="11.5" fill="#64748b">assessment_name · changes (JSON)</text>
+<text x="1158" y="934" font-size="11.5" fill="#64748b">reason · status · review_note</text>
+<text x="1158" y="951" font-size="11.5" fill="#64748b">requested_by · reviewed_by</text>
+<rect x="169" y="408" width="32" height="17" rx="4" fill="#ffffff"/>
+<text x="185" y="421" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">1..N</text>
+<rect x="6" y="337" width="32" height="17" rx="4" fill="#ffffff"/>
+<text x="22" y="350" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">1..N</text>
+<rect x="714" y="329" width="32" height="17" rx="4" fill="#ffffff"/>
+<text x="730" y="342" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">1..N</text>
+<rect x="714" y="624" width="32" height="17" rx="4" fill="#ffffff"/>
+<text x="730" y="637" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">1..N</text>
+<rect x="1084" y="329" width="32" height="17" rx="4" fill="#ffffff"/>
+<text x="1100" y="342" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">1..N</text>
 </svg>

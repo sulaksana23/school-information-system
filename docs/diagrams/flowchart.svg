@@ -1,83 +1,182 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1460" viewBox="0 0 1400 1460" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Flowchart Proses End-to-End">
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1690" viewBox="0 0 1400 1690" font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Flowchart Proses End-to-End">
 <defs>
 <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#005f33"/></marker>
 <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker>
 </defs>
-<rect width="1400" height="1460" fill="#ffffff"/>
+<rect width="1400" height="1690" fill="#ffffff"/>
 <text x="48" y="58" font-size="26" font-weight="700" fill="#0f172a" letter-spacing="-0.4">Flowchart Proses End-to-End</text>
-<text x="48" y="84" font-size="13" fill="#64748b">Alur lengkap dari pembuatan sekolah oleh operator sampai laporan akademik, termasuk jalur penolakan akses.</text>
+<text x="48" y="84" font-size="13" fill="#64748b">Dari pembuatan sekolah sampai kenaikan kelas, termasuk jalur penolakan akses dan koreksi nilai.</text>
 <line x1="48" y1="102" x2="1352" y2="102" stroke="#cbd5e1"/>
-<rect x="40" y="112" width="1320" height="274" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
-<text x="58" y="136" font-size="10" font-weight="700" fill="#94a3b8" letter-spacing="1.1">FASE 1 — ONBOARDING OPERATOR</text>
-<rect x="40" y="400" width="1320" height="430" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
-<text x="58" y="424" font-size="10" font-weight="700" fill="#94a3b8" letter-spacing="1.1">FASE 2 — AUTENTIKASI &amp; KONTROL AKSES</text>
-<rect x="40" y="844" width="1320" height="566" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
-<text x="58" y="868" font-size="10" font-weight="700" fill="#94a3b8" letter-spacing="1.1">FASE 3 — OPERASIONAL AKADEMIK</text>
-<rect x="520" y="130" width="360" height="54" rx="27.0" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
-<text x="700.0" y="162.0" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Mulai</text>
-<rect x="520" y="206" width="360" height="76" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
-<text x="538" y="238" font-size="14" font-weight="650" fill="#0f172a">school:create-school &quot;Nama&quot;</text>
-<text x="538" y="258" font-size="11.5" fill="#64748b">Operator membuat tenant sekolah</text>
-<rect x="520" y="304" width="360" height="76" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
-<text x="538" y="336" font-size="14" font-weight="650" fill="#0f172a">school:assign-member {email} {role}</text>
-<text x="538" y="356" font-size="11.5" fill="#64748b">Peran: admin | staff | teacher</text>
-<rect x="520" y="420" width="360" height="76" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
-<text x="538" y="452" font-size="14" font-weight="650" fill="#0f172a">Pengguna mendaftar akun</text>
-<text x="538" y="472" font-size="11.5" fill="#64748b">Tidak menerima pilihan peran</text>
-<rect x="520" y="508" width="360" height="76" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
-<text x="538" y="540" font-size="14" font-weight="650" fill="#0f172a">Login</text>
-<text x="538" y="560" font-size="11.5" fill="#64748b">Email + password · remember me</text>
-<polygon points="700.0,598 880,644.0 700.0,690 520,644.0" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
-<text x="700.0" y="638" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Keanggotaan sah?</text>
-<text x="700.0" y="658" font-size="11.5" fill="#64748b" text-anchor="middle">school_memberships</text>
-<polygon points="700.0,708 880,754.0 700.0,800 520,754.0" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
-<text x="700.0" y="748" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Gate peran lolos?</text>
-<text x="700.0" y="768" font-size="11.5" fill="#64748b" text-anchor="middle">school.manage | academic | report</text>
-<rect x="960" y="598" width="340" height="76" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
-<text x="978" y="630" font-size="14" font-weight="650" fill="#0f172a">Halaman /no-school</text>
-<text x="978" y="650" font-size="11.5" fill="#64748b">Akun belum tergabung di sekolah</text>
-<rect x="960" y="708" width="340" height="76" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
-<text x="978" y="740" font-size="14" font-weight="650" fill="#0f172a">403 Forbidden</text>
-<text x="978" y="760" font-size="11.5" fill="#64748b">Deny-by-default, tidak ada data</text>
-<rect x="520" y="858" width="360" height="76" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
-<text x="538" y="890" font-size="14" font-weight="650" fill="#0f172a">Master data sekolah</text>
-<text x="538" y="910" font-size="11.5" fill="#64748b">Tahun ajaran · guru · kelas · mapel · siswa</text>
-<rect x="520" y="946" width="360" height="76" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
-<text x="538" y="978" font-size="14" font-weight="650" fill="#0f172a">Penempatan siswa</text>
-<text x="538" y="998" font-size="11.5" fill="#64748b">Satu siswa = satu kelas per tahun ajaran</text>
-<rect x="520" y="1034" width="360" height="76" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
-<text x="538" y="1066" font-size="14" font-weight="650" fill="#0f172a">Penugasan guru</text>
-<text x="538" y="1086" font-size="11.5" fill="#64748b">Guru × kelas × mapel × tahun ajaran</text>
-<rect x="520" y="1122" width="360" height="76" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
-<text x="538" y="1154" font-size="14" font-weight="650" fill="#0f172a">Absensi harian &amp; nilai asesmen</text>
-<text x="538" y="1174" font-size="11.5" fill="#64748b">Guru dibatasi penugasan · nilai ≤ maksimum</text>
-<rect x="520" y="1210" width="360" height="76" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
-<text x="538" y="1242" font-size="14" font-weight="650" fill="#0f172a">Laporan akademik</text>
-<text x="538" y="1262" font-size="11.5" fill="#64748b">Filter tahun/kelas · cetak · unduh CSV</text>
-<rect x="520" y="1310" width="360" height="54" rx="27.0" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
-<text x="700.0" y="1342.0" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Selesai</text>
-<path d="M 700.0 184.0 L 700.0 206.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<path d="M 700.0 282.0 L 700.0 304.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<path d="M 700.0 380.0 L 700.0 420.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<path d="M 700.0 496.0 L 700.0 508.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<path d="M 700.0 584.0 L 700.0 598.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<path d="M 700.0 690.0 L 700.0 708.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<rect x="487" y="694" width="26" height="18" rx="4" fill="#ffffff"/>
-<text x="500" y="707" font-size="10.5" fill="#64748b" text-anchor="middle">ya</text>
-<path d="M 700.0 800.0 L 700.0 858.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<rect x="547" y="800" width="26" height="18" rx="4" fill="#ffffff"/>
-<text x="560" y="813" font-size="10.5" fill="#64748b" text-anchor="middle">ya</text>
-<path d="M 880.0 644.0 L 960.0 636.0" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-dasharray="6 5" marker-end="url(#arg)" stroke-linejoin="round"/>
-<rect x="888" y="624" width="45" height="18" rx="4" fill="#ffffff"/>
-<text x="910" y="637" font-size="10.5" fill="#64748b" text-anchor="middle">tidak</text>
-<path d="M 880.0 754.0 L 960.0 746.0" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-dasharray="6 5" marker-end="url(#arg)" stroke-linejoin="round"/>
-<rect x="888" y="734" width="45" height="18" rx="4" fill="#ffffff"/>
-<text x="910" y="747" font-size="10.5" fill="#64748b" text-anchor="middle">tidak</text>
-<path d="M 1300.0 636.0 L 1330.0 636.0 L 1330.0 546.0 L 880.0 546.0" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-dasharray="6 5" marker-end="url(#arg)" stroke-linejoin="round"/>
-<path d="M 700.0 934.0 L 700.0 946.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<path d="M 700.0 1022.0 L 700.0 1034.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<path d="M 700.0 1110.0 L 700.0 1122.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<path d="M 700.0 1198.0 L 700.0 1210.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<path d="M 700.0 1286.0 L 700.0 1310.0" fill="none" stroke="#005f33" stroke-width="1.7" marker-end="url(#ar)" stroke-linejoin="round"/>
-<text x="48" y="1442" font-size="10.5" fill="#64748b">Sumber: routes/web.php · app/Console/Commands · app/Http/Middleware/SetTenantContext.php · app/Providers/AppServiceProvider.php</text>
+<rect x="40" y="120" width="1320" height="150" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="144" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">FASE 1 · MENYIAPKAN SEKOLAH</text>
+<rect x="40" y="306" width="1320" height="300" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="330" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">FASE 2 · MASUK DAN HAK AKSES</text>
+<rect x="40" y="642" width="1320" height="150" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="666" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">FASE 3 · PERSIAPAN TAHUN AJARAN</text>
+<rect x="40" y="828" width="1320" height="300" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="852" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">FASE 4 · SELAMA SEMESTER</text>
+<rect x="40" y="1164" width="1320" height="300" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="1188" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">FASE 5 · AKHIR SEMESTER</text>
+<rect x="40" y="1500" width="1320" height="150" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="70" y="1524" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.1">SEPANJANG TAHUN · tidak bergantung urutan di atas</text>
+<path d="M 340 207 L 400 207" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 670 207 L 730 207" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1000 207 L 1060 207" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1195 254 L 1195 288 L 54 288 L 54 398 L 70 398" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 340 398 L 400 398" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 670 398 L 730 398" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1000 398 L 1060 398" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 535 450 L 535 496" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+<path d="M 865 450 L 865 496" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+<path d="M 400 534 L 205 534 L 205 445" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+<path d="M 1195 445 L 1195 624 L 54 624 L 54 729 L 70 729" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 340 729 L 400 729" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 670 729 L 730 729" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1000 729 L 1060 729" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1195 776 L 1195 810 L 54 810 L 54 920 L 70 920" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 340 920 L 400 920" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 670 920 L 730 920" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1000 920 L 1060 920" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 865 972 L 865 1018" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 730 1056 L 670 1056" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 400 1056 L 340 1056" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+<path d="M 535 1108 L 535 1116 L 1195 1116 L 1195 967" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1330 920 L 1348 920 L 1348 1146 L 54 1146 L 54 1256 L 70 1256" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 340 1256 L 400 1256" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 670 1256 L 730 1256" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1000 1256 L 1060 1256" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 865 1308 L 865 1354" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M 1000 1392 L 1060 1392" fill="none" stroke="#005f33" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ar)"/>
+<rect x="70" y="180" width="270" height="54" rx="27" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
+<text x="205" y="212" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Mulai</text>
+<rect x="400" y="160" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="418" y="190" font-size="14" font-weight="650" fill="#0f172a">Buat sekolah</text>
+<text x="418" y="210" font-size="11.5" fill="#64748b">Operator di server:</text>
+<text x="418" y="227" font-size="11.5" fill="#64748b">school:create-school &quot;Nama&quot;</text>
+<rect x="730" y="160" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="748" y="190" font-size="14" font-weight="650" fill="#0f172a">Tetapkan admin pertama</text>
+<text x="748" y="210" font-size="11.5" fill="#64748b">Opsi --member-email atau</text>
+<text x="748" y="227" font-size="11.5" fill="#64748b">school:assign-member</text>
+<rect x="1060" y="160" width="270" height="94" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="1078" y="190" font-size="14" font-weight="650" fill="#0f172a">Undang anggota</text>
+<text x="1078" y="210" font-size="11.5" fill="#64748b">Admin mengirim undangan email</text>
+<text x="1078" y="227" font-size="11.5" fill="#64748b">dan mengisi profil sekolah</text>
+<rect x="70" y="351" width="270" height="94" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="88" y="381" font-size="14" font-weight="650" fill="#0f172a">Daftar atau login</text>
+<text x="88" y="401" font-size="11.5" fill="#64748b">Pendaftaran tidak memilih peran;</text>
+<text x="88" y="418" font-size="11.5" fill="#64748b">batas 5 percobaan per akun</text>
+<polygon points="535,346 670,398 535,450 400,398" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="535" y="394" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Anggota sekolah?</text>
+<text x="535" y="413" font-size="11.5" fill="#64748b" text-anchor="middle">school_memberships</text>
+<polygon points="865,346 1000,398 865,450 730,398" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="865" y="394" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Peran boleh?</text>
+<text x="865" y="413" font-size="11.5" fill="#64748b" text-anchor="middle">Gate school.*</text>
+<rect x="1060" y="351" width="270" height="94" rx="10" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
+<text x="1078" y="381" font-size="14" font-weight="650" fill="#0f172a">Dasbor atau portal</text>
+<text x="1078" y="401" font-size="11.5" fill="#64748b">Petugas dan guru: dasbor</text>
+<text x="1078" y="418" font-size="11.5" fill="#64748b">Siswa dan wali: portal</text>
+<rect x="400" y="496" width="270" height="76" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+<text x="418" y="526" font-size="14" font-weight="650" fill="#0f172a">Halaman /no-school</text>
+<text x="418" y="546" font-size="11.5" fill="#64748b">Menunggu undangan admin</text>
+<rect x="730" y="496" width="270" height="76" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+<text x="748" y="526" font-size="14" font-weight="650" fill="#0f172a">403 Ditolak</text>
+<text x="748" y="546" font-size="11.5" fill="#64748b">Tidak ada data yang tampil</text>
+<rect x="70" y="682" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="88" y="712" font-size="14" font-weight="650" fill="#0f172a">Data induk</text>
+<text x="88" y="732" font-size="11.5" fill="#64748b">Tahun ajaran, guru, kelas, mapel,</text>
+<text x="88" y="749" font-size="11.5" fill="#64748b">siswa (formulir atau Excel)</text>
+<rect x="400" y="682" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="418" y="712" font-size="14" font-weight="650" fill="#0f172a">Penempatan siswa</text>
+<text x="418" y="732" font-size="11.5" fill="#64748b">Satu siswa satu kelas</text>
+<text x="418" y="749" font-size="11.5" fill="#64748b">per tahun ajaran</text>
+<rect x="730" y="682" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="748" y="712" font-size="14" font-weight="650" fill="#0f172a">Penugasan guru</text>
+<text x="748" y="732" font-size="11.5" fill="#64748b">Guru, kelas, mapel,</text>
+<text x="748" y="749" font-size="11.5" fill="#64748b">dan tahun ajaran</text>
+<rect x="1060" y="682" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="1078" y="712" font-size="14" font-weight="650" fill="#0f172a">Jadwal dan kalender</text>
+<text x="1078" y="732" font-size="11.5" fill="#64748b">Jam yang bentrok</text>
+<text x="1078" y="749" font-size="11.5" fill="#64748b">untuk kelas atau guru ditolak</text>
+<rect x="70" y="873" width="270" height="94" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="88" y="903" font-size="14" font-weight="650" fill="#0f172a">Absensi harian</text>
+<text x="88" y="923" font-size="11.5" fill="#64748b">Hadir, sakit, izin, alpa</text>
+<text x="88" y="940" font-size="11.5" fill="#64748b">Guru: kelas yang ditugaskan</text>
+<rect x="400" y="873" width="270" height="94" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="418" y="903" font-size="14" font-weight="650" fill="#0f172a">Input nilai</text>
+<text x="418" y="923" font-size="11.5" fill="#64748b">Per asesmen dan semester,</text>
+<text x="418" y="940" font-size="11.5" fill="#64748b">dengan bobot bila diatur</text>
+<polygon points="865,868 1000,920 865,972 730,920" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="865" y="916" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Nilai terkunci?</text>
+<text x="865" y="935" font-size="11.5" fill="#64748b" text-anchor="middle">lewat batas hari</text>
+<rect x="1060" y="873" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="1078" y="903" font-size="14" font-weight="650" fill="#0f172a">Nilai tersimpan</text>
+<text x="1078" y="923" font-size="11.5" fill="#64748b">Perubahan tercatat</text>
+<text x="1078" y="940" font-size="11.5" fill="#64748b">di audit log</text>
+<rect x="730" y="1018" width="270" height="76" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="748" y="1048" font-size="14" font-weight="650" fill="#0f172a">Guru mengajukan koreksi</text>
+<text x="748" y="1068" font-size="11.5" fill="#64748b">Nilai baru dan alasannya</text>
+<polygon points="535,1004 670,1056 535,1108 400,1056" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="535" y="1052" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Disetujui?</text>
+<text x="535" y="1071" font-size="11.5" fill="#64748b" text-anchor="middle">admin atau staf</text>
+<rect x="70" y="1018" width="270" height="76" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+<text x="88" y="1048" font-size="14" font-weight="650" fill="#0f172a">Koreksi ditolak</text>
+<text x="88" y="1068" font-size="11.5" fill="#64748b">Alasan wajib; nilai tetap</text>
+<rect x="70" y="1209" width="270" height="94" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="88" y="1239" font-size="14" font-weight="650" fill="#0f172a">Isi rapor atau KHS</text>
+<text x="88" y="1259" font-size="11.5" fill="#64748b">Sikap, catatan, keputusan</text>
+<text x="88" y="1276" font-size="11.5" fill="#64748b">oleh wali kelas</text>
+<rect x="400" y="1209" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="418" y="1239" font-size="14" font-weight="650" fill="#0f172a">Terbitkan dan cetak</text>
+<text x="418" y="1259" font-size="11.5" fill="#64748b">Rapor terkunci dan tampil</text>
+<text x="418" y="1276" font-size="11.5" fill="#64748b">di portal siswa dan wali</text>
+<polygon points="865,1204 1000,1256 865,1308 730,1256" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="865" y="1252" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Akhir tahun?</text>
+<text x="865" y="1271" font-size="11.5" fill="#64748b" text-anchor="middle">semester 2</text>
+<rect x="1060" y="1209" width="270" height="94" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="1078" y="1239" font-size="14" font-weight="650" fill="#0f172a">Semester berikutnya</text>
+<text x="1078" y="1259" font-size="11.5" fill="#64748b">Kembali ke absensi</text>
+<text x="1078" y="1276" font-size="11.5" fill="#64748b">dan nilai di Fase 4</text>
+<rect x="730" y="1354" width="270" height="76" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="748" y="1384" font-size="14" font-weight="650" fill="#0f172a">Kenaikan kelas</text>
+<text x="748" y="1404" font-size="11.5" fill="#64748b">Naik, tinggal, atau lulus</text>
+<rect x="1060" y="1365" width="270" height="54" rx="27" fill="#eaf6f0" stroke="#005f33" stroke-width="1.5"/>
+<text x="1195" y="1397" font-size="14" font-weight="650" fill="#0f172a" text-anchor="middle">Selesai</text>
+<rect x="70" y="1540" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="88" y="1570" font-size="14" font-weight="650" fill="#0f172a">PPDB</text>
+<text x="88" y="1590" font-size="11.5" fill="#64748b">Pendaftar yang diterima</text>
+<text x="88" y="1607" font-size="11.5" fill="#64748b">dijadikan siswa (lihat alur PPDB)</text>
+<rect x="400" y="1540" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="418" y="1570" font-size="14" font-weight="650" fill="#0f172a">Tagihan dan pembayaran</text>
+<text x="418" y="1590" font-size="11.5" fill="#64748b">SPP, cicilan, kuitansi</text>
+<text x="418" y="1607" font-size="11.5" fill="#64748b">(lihat alur tagihan)</text>
+<rect x="730" y="1540" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="748" y="1570" font-size="14" font-weight="650" fill="#0f172a">Pengumuman</text>
+<text x="748" y="1590" font-size="11.5" fill="#64748b">Untuk semua, petugas,</text>
+<text x="748" y="1607" font-size="11.5" fill="#64748b">atau siswa dan wali</text>
+<rect x="1060" y="1540" width="270" height="94" rx="10" fill="#ffffff" stroke="#005f33" stroke-width="1.5"/>
+<text x="1078" y="1570" font-size="14" font-weight="650" fill="#0f172a">Laporan dan cadangan</text>
+<text x="1078" y="1590" font-size="11.5" fill="#64748b">Laporan akademik, audit log,</text>
+<text x="1078" y="1607" font-size="11.5" fill="#64748b">cadangan harian</text>
+<rect x="690" y="389" width="20" height="17" rx="4" fill="#ffffff"/>
+<text x="700" y="402" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">ya</text>
+<rect x="1020" y="389" width="20" height="17" rx="4" fill="#ffffff"/>
+<text x="1030" y="402" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">ya</text>
+<rect x="516" y="464" width="38" height="17" rx="4" fill="#ffffff"/>
+<text x="535" y="477" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">tidak</text>
+<rect x="846" y="464" width="38" height="17" rx="4" fill="#ffffff"/>
+<text x="865" y="477" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">tidak</text>
+<rect x="230" y="525" width="56" height="17" rx="4" fill="#ffffff"/>
+<text x="258" y="538" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">diundang</text>
+<rect x="1011" y="911" width="38" height="17" rx="4" fill="#ffffff"/>
+<text x="1030" y="924" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">tidak</text>
+<rect x="855" y="986" width="20" height="17" rx="4" fill="#ffffff"/>
+<text x="865" y="999" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">ya</text>
+<rect x="351" y="1047" width="38" height="17" rx="4" fill="#ffffff"/>
+<text x="370" y="1060" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">tidak</text>
+<rect x="871.5" y="1107" width="128" height="17" rx="4" fill="#ffffff"/>
+<text x="935.5" y="1120" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">ya, nilai diperbarui</text>
+<rect x="1011" y="1247" width="38" height="17" rx="4" fill="#ffffff"/>
+<text x="1030" y="1260" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">tidak</text>
+<rect x="855" y="1322" width="20" height="17" rx="4" fill="#ffffff"/>
+<text x="865" y="1335" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">ya</text>
 </svg>

@@ -19,6 +19,8 @@ It is a working MVP. Agree on school policies such as enrolment and ID number fo
 | ![Class list with averages, ranks and publishing status](docs/screenshots/report-cards.png) | ![Study result with credits, letter grades and GPA](docs/screenshots/study-result.png) |
 | **Fees and payments** | **Admissions** |
 | ![Invoices with amounts, balances and payment status](docs/screenshots/invoices.png) | ![Admission periods and applicants](docs/screenshots/admissions.png) |
+| **Announcements** | **Changes to locked grades** |
+| ![Announcements with their audience and dates](docs/screenshots/announcements.png) | ![Grade change requests with old and new scores](docs/screenshots/grade-corrections.png) |
 | **Moving up a class** | **University course selection** |
 | ![A whole class being moved to the next year](docs/screenshots/promotions.png) | ![Course selections waiting for approval](docs/screenshots/course-selection.png) |
 
