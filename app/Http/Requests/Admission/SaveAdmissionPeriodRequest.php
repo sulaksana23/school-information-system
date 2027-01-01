@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admission;
 
+use App\Enums\AdmissionDocumentType;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -22,6 +23,8 @@ class SaveAdmissionPeriodRequest extends FormRequest
             'closes_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:opens_on'],
             'quota' => ['nullable', 'integer', 'between:1,100000'],
             'description' => ['nullable', 'string', 'max:2000'],
+            'documents' => ['nullable', 'array'],
+            'documents.*' => ['distinct', Rule::enum(AdmissionDocumentType::class)],
         ];
     }
 }

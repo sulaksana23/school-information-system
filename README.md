@@ -100,12 +100,12 @@ On the first run the script asks for the database, ports, public address and SMT
 
 1. switches the app to production settings
 2. restarts it with the new code
-3. backs up the database
+3. backs up the database and applicants' documents
 4. applies new migrations
 
-Backups also run daily at 02:00 into `storage/backups`; copy them to another machine. Invitation and password emails need the SMTP account. Put HTTPS in front of the app with your own reverse proxy.
+Backups also run daily at 02:00 into `storage/backups`; copy them to another machine. Invitation, password and admission emails need the SMTP account. Put HTTPS in front of the app with your own reverse proxy.
 
-Not included: online payments (staff record payments by hand), and document uploads or email notices for admissions.
+Not included: online payments. Staff record payments by hand.
 
 ## How school data stays separate
 

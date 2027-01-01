@@ -1,10 +1,11 @@
 import { router, useForm } from "@inertiajs/react";
 import { route } from "ziggy-js";
-import { Download, ExternalLink, Eye, Pencil, Plus, Search, Trash2, UserPlus } from "lucide-react";
+import { Download, ExternalLink, Eye, FileText, Pencil, Plus, Search, Trash2, UserPlus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { ConfirmDialog, type PaginationMeta, Panel, SchoolField, SchoolPage, type SelectOption, ServerPagination } from "@/components/common/SchoolShared";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useSchoolTerms } from "@/lib/school-terms";
@@ -13,23 +14,24 @@ import { FormDialog } from "@/pages/school/components/FormDialog";
 type Status = "submitted" | "verified" | "accepted" | "rejected" | "enrolled";
 type Period = {
     id: number; name: string; academic_year_id: number; year_name: string; opens_on: string; closes_on: string; quota: number | null;
-    description: string | null; applications_count: number; is_open: boolean;
+    description: string | null; applications_count: number; is_open: boolean; documents: string[];
 };
 type Application = {
     id: number; registration_number: string; period: string; name: string; nisn: string | null; gender_label: string; birth_date: string;
     previous_school: string | null; study_program: string | null; guardian_name: string; phone: string; email: string | null; address: string;
     status: Status; status_label: string; note: string | null; registered_at: string | null;
+    documents: { id: number; type: string; label: string; size: number }[]; missing_documents: string[];
 };
 type Filters = { admission_period_id: number | null; status: string | null; search: string | null };
 type Props = {
     periods: Period[]; applications: Application[]; pagination: PaginationMeta; counts: Partial<Record<Status, number>>; filters: Filters;
-    statuses: { value: Status; label: string }[]; years: SelectOption[]; classes: SelectOption[];
+    statuses: { value: Status; label: string }[]; document_types: { value: string; label: string }[]; years: SelectOption[]; classes: SelectOption[];
 };
 
 const BADGE: Record<Status, "outline" | "info-outline" | "success-outline" | "destructive-outline" | "primary-outline"> = {
     submitted: "outline", verified: "info-outline", accepted: "success-outline", rejected: "destructive-outline", enrolled: "primary-outline",
 };
-const EMPTY_PERIOD = { name: "", academic_year_id: "", opens_on: "", closes_on: "", quota: "", description: "" };
+const EMPTY_PERIOD = { name: "", academic_year_id: "", opens_on: "", closes_on: "", quota: "", description: "", documents: [] as string[] };
 
 export default function SchoolAdmissions(props: Props) {
     const t = useSchoolTerms();
@@ -52,7 +54,7 @@ export default function SchoolAdmissions(props: Props) {
         period.clearErrors();
         period.setData(row === null ? { ...EMPTY_PERIOD, academic_year_id: String(props.years[0]?.value ?? "") } : {
             name: row.name, academic_year_id: String(row.academic_year_id), opens_on: row.opens_on, closes_on: row.closes_on,
-            quota: row.quota === null ? "" : String(row.quota), description: row.description ?? "",
+            quota: row.quota === null ? "" : String(row.quota), description: row.description ?? "", documents: row.documents,
         });
         setPeriodId(row?.id ?? "new");
     };
@@ -66,7 +68,7 @@ export default function SchoolAdmissions(props: Props) {
         decision.setData({ status: row.status, note: row.note ?? "" });
         setOpenId(row.id);
     };
-    const field = (name: keyof typeof EMPTY_PERIOD) => ({ value: period.data[name], error: period.errors[name], onChange: (value: string | number | boolean) => period.setData(name, String(value)) });
+    const field = (name: Exclude<keyof typeof EMPTY_PERIOD, "documents">) => ({ value: period.data[name], error: period.errors[name], onChange: (value: string | number | boolean) => period.setData(name, String(value)) });
     const remove = () => removing && router.delete(removing.url, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => { setBusy(false); setRemoving(null); } });
 
     return (
@@ -134,6 +136,17 @@ export default function SchoolAdmissions(props: Props) {
                 <SchoolField field={{ name: "closes_on", label: "Tanggal tutup", type: "date", required: true }} {...field("closes_on")} />
                 <SchoolField field={{ name: "quota", label: "Kuota (kosong = tanpa batas)", type: "number" }} {...field("quota")} />
                 <div className="sm:col-span-2"><SchoolField field={{ name: "description", label: "Informasi untuk pendaftar", type: "textarea" }} {...field("description")} /></div>
+                <fieldset className="space-y-2 sm:col-span-2">
+                    <legend className="text-sm font-medium">Berkas yang diminta</legend>
+                    <p className="text-xs text-muted-foreground">Pendaftar bisa mengirimnya bersama formulir atau menyusul. Kosongkan bila berkas dibawa langsung ke sekolah.</p>
+                    {props.document_types.map((item) => (
+                        <label key={item.value} className="flex items-center gap-2 text-sm">
+                            <Checkbox checked={period.data.documents.includes(item.value)}
+                                onCheckedChange={(checked) => period.setData("documents", checked === true ? [...period.data.documents, item.value] : period.data.documents.filter((value) => value !== item.value))} />
+                            {item.label}
+                        </label>
+                    ))}
+                </fieldset>
             </FormDialog>
 
             <Dialog open={current !== null && !enrolling && removing === null} onOpenChange={(next: boolean) => !next && setOpenId(null)}>
@@ -148,12 +161,24 @@ export default function SchoolAdmissions(props: Props) {
                                 [t("Jurusan"), current.study_program], ["Wali", current.guardian_name], ["Telepon", current.phone], ["Email", current.email], ["Alamat", current.address]] as [string, string | null][])
                                 .map(([label, value]) => <div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="break-words">{value ?? "—"}</dd></div>)}
                         </dl>
+                        {(current.documents.length > 0 || current.missing_documents.length > 0) && (
+                            <section className="border-t border-border pt-4">
+                                <h3 className="text-sm font-semibold">Berkas</h3>
+                                <ul className="mt-2 space-y-1">
+                                    {current.documents.map((item) => (
+                                        <li key={item.id}><a className="inline-flex items-center gap-1.5 text-primary hover:underline" target="_blank" rel="noreferrer"
+                                            href={route("school.admissions.document", { id: current.id, documentId: item.id })}><FileText className="size-4" aria-hidden="true" />{item.label} ({Math.max(1, Math.round(item.size / 1024))} KB)</a></li>
+                                    ))}
+                                </ul>
+                                {current.missing_documents.length > 0 && <p className="mt-2 text-muted-foreground">Belum ada: {current.missing_documents.join(", ")}</p>}
+                            </section>
+                        )}
                         {current.status === "enrolled" ? <p className="text-muted-foreground">Pendaftar ini sudah menjadi siswa.</p> : (
                             <form className="grid gap-4 border-t border-border pt-4" onSubmit={(event) => { event.preventDefault(); decision.put(route("school.admissions.decide", current.id), { preserveScroll: true, preserveState: true }); }}>
                                 <SchoolField field={{ name: "decision_status", label: "Status", type: "select", options: props.statuses.filter((item) => item.value !== "enrolled") }} value={decision.data.status} error={decision.errors.status} onChange={(value) => decision.setData("status", String(value))} />
-                                <SchoolField field={{ name: "decision_note", label: "Catatan (terlihat oleh pendaftar)", type: "textarea" }} value={decision.data.note} error={decision.errors.note} onChange={(value) => decision.setData("note", String(value))} />
+                                <SchoolField field={{ name: "decision_note", label: current.email ? "Catatan (terlihat pendaftar dan ikut dikirim ke emailnya)" : "Catatan (terlihat oleh pendaftar)", type: "textarea" }} value={decision.data.note} error={decision.errors.note} onChange={(value) => decision.setData("note", String(value))} />
                                 <div className="flex flex-wrap justify-end gap-2">
-                                    <Button type="button" variant="outline" onClick={() => setRemoving({ url: route("school.admissions.destroy", current.id), title: `Hapus data ${current.name}?`, text: "Data pendaftar dihapus permanen." })}><Trash2 aria-hidden="true" />Hapus</Button>
+                                    <Button type="button" variant="outline" onClick={() => setRemoving({ url: route("school.admissions.destroy", current.id), title: `Hapus data ${current.name}?`, text: "Data dan berkas pendaftar dihapus permanen." })}><Trash2 aria-hidden="true" />Hapus</Button>
                                     <Button type="submit" variant={current.status === "accepted" ? "outline" : "default"} disabled={decision.processing}>Simpan status</Button>
                                     {current.status === "accepted" && <Button type="button" onClick={() => { enroll.reset(); enroll.clearErrors(); setEnrolling(true); }}><UserPlus aria-hidden="true" />{t("Jadikan siswa")}</Button>}
                                 </div>

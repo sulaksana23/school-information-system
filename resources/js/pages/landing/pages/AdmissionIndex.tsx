@@ -1,22 +1,26 @@
 import { Head, useForm, usePage } from "@inertiajs/react";
 import { route } from "ziggy-js";
 import { ArrowLeft, CheckCircle2, Info } from "lucide-react";
-import { useEffect, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { type FieldSpec, SchoolField } from "@/components/common/SchoolShared";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { type DocumentFiles, DocumentInputs, type DocumentOption } from "@/pages/landing/components/DocumentInputs";
 
-type Result = { registration_number: string; name: string; period: string; status: string; status_label: string; note: string | null };
+type Result = {
+    registration_number: string; name: string; period: string; status: string; status_label: string; note: string | null;
+    documents: (DocumentOption & { received: boolean })[]; can_upload: boolean;
+};
 type Props = {
     school: { name: string; logo_url: string | null; phone: string | null; email: string | null; is_college: boolean } | null;
-    period: { name: string; year_name: string; closes_on: string; quota: number | null; description: string | null } | null;
+    period: { name: string; year_name: string; closes_on: string; quota: number | null; description: string | null; documents: DocumentOption[] } | null;
     study_programs: string[]; today: string; registered_number: string | null; result: Result | null;
 };
 type FormData = {
     name: string; nisn: string; gender: string; birth_date: string; previous_school: string; study_program: string;
-    guardian_name: string; phone: string; email: string; address: string; consent: boolean; website: string;
+    guardian_name: string; phone: string; email: string; address: string; consent: boolean; website: string; documents: DocumentFiles;
 };
 
 const LONG_DATE = new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "UTC" });
@@ -60,10 +64,10 @@ AdmissionIndex.layout = (page: ReactNode) => page;
 
 function RegistrationForm({ period, programs, college }: { period: NonNullable<Props["period"]>; programs: string[]; college: boolean }) {
     const form = useForm<FormData>({
-        name: "", nisn: "", gender: "", birth_date: "", previous_school: "", study_program: "", guardian_name: "", phone: "", email: "", address: "", consent: false, website: "",
+        name: "", nisn: "", gender: "", birth_date: "", previous_school: "", study_program: "", guardian_name: "", phone: "", email: "", address: "", consent: false, website: "", documents: {},
     });
     const pageError = usePage<{ errors: Record<string, string> }>().props.errors.record;
-    const fields: (FieldSpec & { name: Exclude<keyof FormData, "consent" | "website"> })[] = [
+    const fields: (FieldSpec & { name: Exclude<keyof FormData, "consent" | "website" | "documents"> })[] = [
         { name: "name", label: "Nama lengkap", type: "text", required: true },
         { name: "nisn", label: "NISN (10 angka, bila ada)", type: "text" },
         { name: "gender", label: "Jenis kelamin", type: "select", required: true, options: [{ value: "male", label: "Laki-laki" }, { value: "female", label: "Perempuan" }] },
@@ -72,7 +76,7 @@ function RegistrationForm({ period, programs, college }: { period: NonNullable<P
         ...(programs.length > 0 ? [{ name: "study_program" as const, label: college ? "Program studi pilihan" : "Jurusan pilihan", type: "select" as const, options: programs.map((value) => ({ value, label: value })) }] : []),
         { name: "guardian_name", label: "Nama orang tua / wali", type: "text", required: true },
         { name: "phone", label: "Nomor telepon / WhatsApp", type: "text", required: true },
-        { name: "email", label: "Email", type: "email" },
+        { name: "email", label: "Email (untuk kabar hasil seleksi)", type: "email" },
         { name: "address", label: "Alamat lengkap", type: "textarea", required: true },
     ];
     const submit = (event: FormEvent) => {
@@ -96,6 +100,13 @@ function RegistrationForm({ period, programs, college }: { period: NonNullable<P
                             <SchoolField field={field} value={form.data[field.name]} error={form.errors[field.name]} onChange={(value) => form.setData(field.name, String(value))} />
                         </div>
                     ))}
+                    {period.documents.length > 0 && (
+                        <fieldset className="min-w-0 space-y-3 sm:col-span-2">
+                            <legend className="text-sm font-semibold">Berkas</legend>
+                            <p className="text-sm text-muted-foreground">PDF, JPG, atau PNG, maksimal 3 MB per berkas. Yang belum ada bisa dikirim nanti lewat Periksa hasil pendaftaran.</p>
+                            <DocumentInputs id="register" options={period.documents} errors={form.errors as Record<string, string>} onChange={(type, file) => form.setData("documents", { ...form.data.documents, [type]: file })} />
+                        </fieldset>
+                    )}
                     <div className="absolute -left-[9999px]" aria-hidden="true">
                         <label>Situs web<input type="text" name="website" tabIndex={-1} autoComplete="off" value={form.data.website} onChange={(event) => form.setData("website", event.target.value)} /></label>
                     </div>
@@ -127,6 +138,7 @@ function StatusCheck({ result, initial }: { result: Result | null; initial: stri
                         <p className="text-muted-foreground">{result.registration_number} · {result.period}</p>
                         <p className="mt-1 font-semibold">{result.name}: {result.status_label}</p>
                         {result.note && <p className="mt-1 whitespace-pre-line">{result.note}</p>}
+                        {result.documents.length > 0 && <DocumentStatus key={result.registration_number} result={result} birthDate={form.data.birth_date} />}
                     </div>
                 )}
                 <form className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-start" onSubmit={(event) => { event.preventDefault(); form.post(route("admission.status"), { preserveScroll: true }); }}>
@@ -136,5 +148,43 @@ function StatusCheck({ result, initial }: { result: Result | null; initial: stri
                 </form>
             </CardContent>
         </Card>
+    );
+}
+
+function DocumentStatus({ result, birthDate }: { result: Result; birthDate: string }) {
+    const form = useForm<{ registration_number: string; birth_date: string; documents: DocumentFiles }>({ registration_number: result.registration_number, birth_date: birthDate, documents: {} });
+    const [round, setRound] = useState(0);
+    const errors = form.errors as Record<string, string>;
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        form.transform((data) => ({ ...data, birth_date: birthDate }));
+        form.post(route("admission.documents"), {
+            preserveScroll: true,
+            onSuccess: () => {
+                form.setData("documents", {});
+                // Input berkas hanya bisa dikosongkan dengan membuatnya ulang.
+                setRound((value) => value + 1);
+            },
+        });
+    };
+    return (
+        <div className="mt-4 space-y-4 border-t border-border pt-4">
+            <ul className="space-y-1">
+                {result.documents.map((item) => (
+                    <li key={item.value} className="flex justify-between gap-3">
+                        <span>{item.label}</span>
+                        <span className={item.received ? "font-medium text-foreground" : "text-muted-foreground"}>{item.received ? "Sudah diterima" : "Belum ada"}</span>
+                    </li>
+                ))}
+            </ul>
+            {result.can_upload && (
+                <form onSubmit={submit} className="space-y-4">
+                    <p className="text-muted-foreground">Lengkapi atau ganti berkas (PDF, JPG, atau PNG, maksimal 3 MB per berkas).</p>
+                    <DocumentInputs key={round} id="followup" options={result.documents} errors={errors} onChange={(type, file) => form.setData("documents", { ...form.data.documents, [type]: file })} />
+                    {(errors.documents ?? errors.birth_date ?? errors.registration_number) && <p role="alert" className="text-xs text-destructive">{errors.documents ?? errors.birth_date ?? errors.registration_number}</p>}
+                    <Button type="submit" size="sm" disabled={form.processing || !Object.values(form.data.documents).some(Boolean)}>{form.processing ? "Mengirim…" : "Kirim berkas"}</Button>
+                </form>
+            )}
+        </div>
     );
 }

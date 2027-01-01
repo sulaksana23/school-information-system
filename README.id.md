@@ -30,7 +30,7 @@
 **Administrasi**
 
 - Tagihan & pembayaran (`/school/invoices`): SPP bulanan atau tagihan sekali bayar untuk satu kelas atau satu sekolah, cicilan, kuitansi bernomor, tunggakan, dan unduhan Excel. Pembayaran yang salah dibatalkan dengan alasan, tidak dihapus. Pembayaran dicatat petugas; belum ada pembayaran online.
-- PPDB (`/ppdb`): formulir publik yang terbuka sesuai tanggal gelombang, cek hasil dengan nomor pendaftaran + tanggal lahir, verifikasi oleh petugas, dan pendaftar yang diterima dijadikan siswa dalam satu langkah. Belum ada unggah berkas atau pemberitahuan email.
+- PPDB (`/ppdb`): formulir publik yang terbuka sesuai tanggal gelombang, cek hasil dengan nomor pendaftaran + tanggal lahir, verifikasi oleh petugas, dan pendaftar yang diterima dijadikan siswa dalam satu langkah. Tiap gelombang bisa meminta berkas (akta, kartu keluarga, pas foto, rapor; PDF/JPG/PNG, maks. 3 MB) yang dikirim bersama formulir atau menyusul. Berkas hanya bisa dibuka pengelola sekolah. Pendaftar yang mengisi email mendapat kabar saat mendaftar dan saat statusnya berubah.
 
 **Portal siswa/wali** |
 | ![Rapor siap cetak A4](docs/screenshots/report-card.png) | ![Portal siswa dan wali](docs/screenshots/portal.png) |
@@ -437,7 +437,11 @@ sebagai alternatif berbasis `mariadb-dump` untuk host.
 Cadangan harian sudah dijadwalkan di `routes/console.php` (`BACKUP_TIME`, default 02:00).
 Di container produksi (`APP_ENV=production`) penjadwal berjalan otomatis, jadi cron tidak diperlukan.
 
-Pemulihan: `gunzip -c storage/backups/school-*.sql.gz | mariadb -u root -p <database>`.
+Berkas pendaftar PPDB ikut disalin ke `storage/backups/admission-documents`. Berkas yang datanya sudah
+dihapus dari aplikasi juga hilang dari salinan itu pada cadangan berikutnya.
+
+Pemulihan: `gunzip -c storage/backups/<berkas>.sql.gz | mariadb -u root -p <database>`, lalu salin
+`storage/backups/admission-documents` kembali ke `storage/app/private/`.
 Salin hasilnya ke luar server untuk produksi; folder `storage/backups` tidak masuk repositori.
 
 ---

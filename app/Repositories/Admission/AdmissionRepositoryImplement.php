@@ -2,11 +2,13 @@
 
 namespace App\Repositories\Admission;
 
+use App\Enums\AdmissionDocumentType;
 use App\Enums\AdmissionStatus;
 use App\Enums\EnrollmentStatus;
 use App\Enums\StudentStatus;
 use App\Models\AcademicYear;
 use App\Models\AdmissionApplication;
+use App\Models\AdmissionDocument;
 use App\Models\AdmissionPeriod;
 use App\Models\SchoolClass;
 use App\Models\Student;
@@ -64,8 +66,28 @@ class AdmissionRepositoryImplement extends Eloquent implements AdmissionReposito
     public function findPublic(int $schoolId, string $registrationNumber, string $birthDate): ?AdmissionApplication
     {
         return $this->publicQuery($schoolId)
-            ->with(['period' => fn ($query) => $query->withoutGlobalScope('tenant')])
+            ->with([
+                'period' => fn ($query) => $query->withoutGlobalScope('tenant'),
+                'documents' => fn ($query) => $query->withoutGlobalScope('tenant'),
+            ])
             ->where('registration_number', $registrationNumber)->whereDate('birth_date', $birthDate)->first();
+    }
+
+    public function saveDocument(AdmissionApplication $application, AdmissionDocumentType $type, string $path, string $mime, int $size): ?string
+    {
+        $document = AdmissionDocument::query()->withoutGlobalScope('tenant')
+            ->where('admission_application_id', $application->id)->where('type', $type)->lockForUpdate()->first();
+        $old = $document?->path;
+        $values = ['path' => $path, 'mime' => $mime, 'size' => $size];
+        if ($document === null) {
+            AdmissionDocument::query()->create([
+                ...$values, 'school_id' => $application->school_id, 'admission_application_id' => $application->id, 'type' => $type,
+            ]);
+        } else {
+            $document->update($values);
+        }
+
+        return $old;
     }
 
     public function periods(): Collection
@@ -163,6 +185,16 @@ class AdmissionRepositoryImplement extends Eloquent implements AdmissionReposito
         return $student;
     }
 
+    public function document(int $applicationId, int $documentId): ?AdmissionDocument
+    {
+        return AdmissionDocument::query()->with('application')->where('admission_application_id', $applicationId)->find($documentId);
+    }
+
+    public function documentPaths(AdmissionApplication $application): array
+    {
+        return $application->documents()->pluck('path')->all();
+    }
+
     public function deleteApplication(AdmissionApplication $application): void
     {
         $this->audit('admissions', $application->id, $this->snapshot($application), ['deleted' => 'Ya'], 'deleted');
@@ -178,7 +210,7 @@ class AdmissionRepositoryImplement extends Eloquent implements AdmissionReposito
     {
         $term = trim((string) ($filters['search'] ?? ''));
 
-        return AdmissionApplication::query()->with('period')
+        return AdmissionApplication::query()->with(['period', 'documents'])
             ->when($filters['admission_period_id'] ?? null, fn (Builder $query, $id) => $query->where('admission_period_id', $id))
             ->when($filters['status'] ?? null, fn (Builder $query, $status) => $query->where('status', $status))
             ->when($term !== '', function (Builder $query) use ($term) {

@@ -2,8 +2,10 @@
 
 namespace App\Repositories\Admission;
 
+use App\Enums\AdmissionDocumentType;
 use App\Enums\AdmissionStatus;
 use App\Models\AdmissionApplication;
+use App\Models\AdmissionDocument;
 use App\Models\AdmissionPeriod;
 use App\Models\Student;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -23,6 +25,9 @@ interface AdmissionRepository extends Repository
     public function createPublic(int $schoolId, int $periodId, array $data): AdmissionApplication;
 
     public function findPublic(int $schoolId, string $registrationNumber, string $birthDate): ?AdmissionApplication;
+
+    /** Mencatat berkas; berkas lama dengan jenis sama diganti. @return string|null path lama */
+    public function saveDocument(AdmissionApplication $application, AdmissionDocumentType $type, string $path, string $mime, int $size): ?string;
 
     // Area pengelola: memakai sekolah aktif.
     /** @return Collection<int, AdmissionPeriod> */
@@ -56,6 +61,11 @@ interface AdmissionRepository extends Repository
     public function nisnInUse(string $nisn): bool;
 
     public function enroll(AdmissionApplication $application, string $studentNumber, ?int $classId): Student;
+
+    public function document(int $applicationId, int $documentId): ?AdmissionDocument;
+
+    /** @return list<string> */
+    public function documentPaths(AdmissionApplication $application): array;
 
     public function deleteApplication(AdmissionApplication $application): void;
 }

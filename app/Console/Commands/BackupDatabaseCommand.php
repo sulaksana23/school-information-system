@@ -2,9 +2,12 @@
 
 namespace App\Console\Commands;
 
+use App\Models\AdmissionDocument;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -61,11 +64,50 @@ class BackupDatabaseCommand extends Command
         rename($partial, $target);
         $this->info('Selesai: '.number_format(filesize($target) / 1024, 1).' KB');
 
+        $this->mirrorDocuments($directory);
+
         if (! $this->option('no-prune')) {
             $this->prune($directory, $keep);
         }
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Berkas pendaftar ada di disk, bukan di basis data, jadi disalin ke folder
+     * cadangan. Hanya berkas baru yang disalin; yang datanya sudah dihapus ikut dihapus.
+     */
+    private function mirrorDocuments(string $directory): void
+    {
+        // deploy.sh mencadangkan sebelum migrasi, jadi tabelnya bisa belum ada.
+        if (! Schema::hasTable('admission_documents')) {
+            return;
+        }
+        $disk = Storage::disk(AdmissionDocument::DISK);
+        $wanted = DB::table('admission_documents')->pluck('path')->all();
+        $copied = 0;
+        foreach ($wanted as $path) {
+            $target = $directory.'/'.$path;
+            if (is_file($target) || ! $disk->exists($path)) {
+                continue;
+            }
+            File::ensureDirectoryExists(dirname($target));
+            // Ditulis lewat nama sementara supaya salinan yang terputus tidak dianggap lengkap.
+            if (! copy($disk->path($path), $target.'.partial') || ! rename($target.'.partial', $target)) {
+                throw new RuntimeException("Berkas pendaftar tidak dapat dicadangkan: {$path}");
+            }
+            $copied++;
+        }
+
+        $folder = $directory.'/'.AdmissionDocument::FOLDER;
+        foreach (is_dir($folder) ? File::allFiles($folder) : [] as $file) {
+            if (! in_array(AdmissionDocument::FOLDER.'/'.str_replace('\\', '/', $file->getRelativePathname()), $wanted, true)) {
+                @unlink($file->getPathname());
+            }
+        }
+        if ($wanted !== []) {
+            $this->info(count($wanted)." berkas pendaftar, {$copied} baru disalin");
+        }
     }
 
     private function writeDump(string $path): void

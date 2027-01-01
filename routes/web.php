@@ -34,34 +34,37 @@ Route::get('/', [LandingController::class, 'index'])->name('home');
 
 // Logo sekolah dan pendaftaran siswa baru (PPDB/PMB) untuk umum.
 Route::get('/school-logo/{id}', [SchoolLogoController::class, 'show'])->whereNumber('id')->name('school-logo.show');
+// Awalan ketiga pada throttle memisahkan hitungan tiap rute. Tanpa itu Laravel memakai satu
+// hitungan per IP, sehingga kiriman PPDB dari jaringan sekolah ikut mengunci halaman login.
 Route::get('/ppdb', [PublicAdmissionController::class, 'index'])->name('admission.index');
-Route::post('/ppdb', [PublicAdmissionController::class, 'store'])->middleware('throttle:30,10')->name('admission.store');
-Route::post('/ppdb/status', [PublicAdmissionController::class, 'status'])->middleware('throttle:10,1')->name('admission.status');
+Route::post('/ppdb', [PublicAdmissionController::class, 'store'])->middleware('throttle:30,10,admission.store:')->name('admission.store');
+Route::post('/ppdb/documents', [PublicAdmissionController::class, 'documents'])->middleware('throttle:30,10,admission.documents:')->name('admission.documents');
+Route::post('/ppdb/status', [PublicAdmissionController::class, 'status'])->middleware('throttle:10,1,admission.status:')->name('admission.status');
 
 // Halaman penerimaan undangan anggota. Publik: tamu diarahkan masuk atau
 // mendaftar dengan email undangan; tautan yang kedaluwarsa/dipakai ditolak.
 Route::get('/invitations/{token}', [InvitationAcceptanceController::class, 'show'])->name('invitations.show');
 Route::post('/invitations/{token}', [InvitationAcceptanceController::class, 'accept'])
-    ->middleware(['auth', 'throttle:10,1'])->name('invitations.accept');
+    ->middleware(['auth', 'throttle:10,1,invitations.accept:'])->name('invitations.accept');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])
-        ->middleware('throttle:5,1')
+        ->middleware('throttle:5,1,login.store:')
         ->name('login.store');
 
     Route::get('/register', [AuthController::class, 'showRegistration'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])
-        ->middleware('throttle:5,1')
+        ->middleware('throttle:5,1,register.store:')
         ->name('register.store');
 
     Route::get('/forgot-password', [PasswordResetController::class, 'showForgot'])->name('password.request');
     Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])
-        ->middleware('throttle:5,1')
+        ->middleware('throttle:5,1,password.email:')
         ->name('password.email');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'showReset'])->name('password.reset');
     Route::post('/reset-password', [PasswordResetController::class, 'reset'])
-        ->middleware('throttle:5,1')
+        ->middleware('throttle:5,1,password.store:')
         ->name('password.store');
 });
 
@@ -69,15 +72,15 @@ Route::middleware('auth')->group(function () {
     // Verifikasi email (opsional, lihat config/auth.php `verification.required`).
     Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
     Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
-        ->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+        ->middleware(['signed', 'throttle:6,1,verification.verify:'])->name('verification.verify');
     Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])
-        ->middleware('throttle:6,1')->name('verification.send');
+        ->middleware('throttle:6,1,verification.send:')->name('verification.send');
 
     // Konteks tenant butuh auth; logout + halaman "tanpa sekolah" + pembagantian
     // sekolah tetap bisa dilakukan tanpa keanggotaan yang sah.
     Route::get('/no-school', [TenantController::class, 'noSchool'])->name('tenant.no-school');
     Route::post('/tenancy/current', [TenantController::class, 'switchSchool'])
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:10,1,tenant.current.store:')
         ->name('tenant.current.store');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -90,8 +93,8 @@ Route::middleware('auth')->group(function () {
         // Profil akun milik user yang sedang login.
         Route::prefix('profile')->name('profile.')->group(function () {
             Route::get('/', [ProfileController::class, 'index'])->name('index');
-            Route::put('/', [ProfileController::class, 'update'])->middleware('throttle:10,1')->name('update');
-            Route::put('/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:5,1')->name('password.update');
+            Route::put('/', [ProfileController::class, 'update'])->middleware('throttle:10,1,update:')->name('update');
+            Route::put('/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:5,1,password.update:')->name('password.update');
         });
 
         // Profil sekolah: semua anggota sekolah boleh melihat, hanya
@@ -101,7 +104,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('can:school.manage')->prefix('school')->name('school.')->group(function () {
             Route::get('/master-data', [MasterDataController::class, 'masterData'])->name('master-data.index');
             Route::put('/profile', [MasterDataController::class, 'updateProfile'])->name('profile.update');
-            Route::post('/profile/logo', [SchoolLogoController::class, 'store'])->middleware('throttle:10,1')->name('profile.logo.store');
+            Route::post('/profile/logo', [SchoolLogoController::class, 'store'])->middleware('throttle:10,1,profile.logo.store:')->name('profile.logo.store');
             Route::delete('/profile/logo', [SchoolLogoController::class, 'destroy'])->name('profile.logo.destroy');
             foreach (['students', 'teachers', 'classes', 'subjects', 'academic-years'] as $section) {
                 Route::get('/'.$section, [MasterDataController::class, 'catalog'])->defaults('section', $section)->name($section.'.index');
@@ -117,7 +120,7 @@ Route::middleware('auth')->group(function () {
             // Impor/ekspor data siswa (Excel atau CSV, `?format=csv`).
             Route::get('/students/export', [MasterDataController::class, 'exportStudents'])->name('students.export');
             Route::get('/students/import-template', [MasterDataController::class, 'studentImportTemplate'])->name('students.import-template');
-            Route::post('/students/import', [MasterDataController::class, 'importStudents'])->middleware('throttle:10,1')->name('students.import');
+            Route::post('/students/import', [MasterDataController::class, 'importStudents'])->middleware('throttle:10,1,students.import:')->name('students.import');
 
             Route::get('/enrollments', [EnrollmentController::class, 'index'])->name('enrollments.index');
             Route::post('/enrollments', [EnrollmentController::class, 'store'])->name('enrollments.store');
@@ -147,6 +150,7 @@ Route::middleware('auth')->group(function () {
             Route::delete('/admissions/periods/{id}', [AdmissionController::class, 'destroyPeriod'])->whereNumber('id')->name('admissions.periods.destroy');
             Route::put('/admissions/{id}/status', [AdmissionController::class, 'decide'])->whereNumber('id')->name('admissions.decide');
             Route::post('/admissions/{id}/enroll', [AdmissionController::class, 'enroll'])->whereNumber('id')->name('admissions.enroll');
+            Route::get('/admissions/{id}/documents/{documentId}', [AdmissionController::class, 'document'])->whereNumber(['id', 'documentId'])->name('admissions.document');
             Route::delete('/admissions/{id}', [AdmissionController::class, 'destroy'])->whereNumber('id')->name('admissions.destroy');
 
             Route::put('/course-selections/period', [CourseSelectionController::class, 'period'])->name('course-selections.period');
@@ -202,18 +206,18 @@ Route::middleware('auth')->group(function () {
         Route::get('/portal/report-card', [ReportCardController::class, 'printPortal'])->name('portal.report-card');
         Route::get('/portal/receipts/{id}', [FinanceController::class, 'portalReceipt'])->whereNumber('id')->name('portal.receipt');
         Route::get('/portal/course-selection', [CourseSelectionController::class, 'portal'])->name('portal.course-selection');
-        Route::post('/portal/course-selection', [CourseSelectionController::class, 'portalStore'])->middleware('throttle:20,1')->name('portal.course-selection.store');
+        Route::post('/portal/course-selection', [CourseSelectionController::class, 'portalStore'])->middleware('throttle:20,1,portal.course-selection.store:')->name('portal.course-selection.store');
         Route::get('/portal/course-selection/print', [CourseSelectionController::class, 'portalPrint'])->name('portal.course-selection.print');
 
         // Kelola anggota sekolah aktif — hanya admin.
         Route::middleware('can:school.members')->prefix('school/members')->name('school.members.')->group(function () {
             Route::get('/', [MemberController::class, 'index'])->name('index');
-            Route::post('/', [MemberController::class, 'store'])->middleware('throttle:20,1')->name('store');
+            Route::post('/', [MemberController::class, 'store'])->middleware('throttle:20,1,store:')->name('store');
             Route::put('/{id}', [MemberController::class, 'update'])->whereNumber('id')->name('update');
             Route::delete('/{id}', [MemberController::class, 'destroy'])->whereNumber('id')->name('destroy');
 
             // Undangan via email untuk akun yang belum terdaftar.
-            Route::post('/invitations', [InvitationController::class, 'store'])->middleware('throttle:20,1')->name('invitations.store');
+            Route::post('/invitations', [InvitationController::class, 'store'])->middleware('throttle:20,1,invitations.store:')->name('invitations.store');
             Route::delete('/invitations/{id}', [InvitationController::class, 'destroy'])->whereNumber('id')->name('invitations.destroy');
         });
 

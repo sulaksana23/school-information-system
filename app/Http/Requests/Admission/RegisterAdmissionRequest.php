@@ -25,9 +25,15 @@ class RegisterAdmissionRequest extends FormRequest
             'phone' => ['required', 'string', 'max:30', 'regex:/^[\d+()\s-]{8,}$/'],
             'email' => ['nullable', 'email', 'max:255'],
             'address' => ['required', 'string', 'max:2000'],
+            ...UploadAdmissionDocumentsRequest::documentRules(),
             'consent' => ['accepted'],
             // Jebakan bot: kolom tersembunyi yang tidak pernah diisi manusia.
             'website' => ['prohibited'],
         ];
+    }
+
+    public function attributes(): array
+    {
+        return UploadAdmissionDocumentsRequest::documentNames();
     }
 }

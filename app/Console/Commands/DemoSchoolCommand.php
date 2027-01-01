@@ -310,6 +310,7 @@ class DemoSchoolCommand extends Command
         $period = AdmissionPeriod::query()->create([
             'academic_year_id' => $nextYear->id, 'name' => 'Gelombang 1', 'opens_on' => $today->subDays(7)->toDateString(),
             'closes_on' => $today->addDays(60)->toDateString(), 'quota' => 60, 'description' => 'Pendaftaran tidak dipungut biaya.',
+            'documents' => ['birth_certificate', 'family_card', 'photo'],
         ]);
         foreach ([['Nadia Contoh', 'female', AdmissionStatus::SUBMITTED], ['Omar Contoh', 'male', AdmissionStatus::VERIFIED], ['Putri Contoh', 'female', AdmissionStatus::ACCEPTED]] as $i => [$name, $gender, $status]) {
             AdmissionApplication::query()->create([
