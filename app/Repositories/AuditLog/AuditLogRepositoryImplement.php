@@ -4,10 +4,12 @@ namespace App\Repositories\AuditLog;
 
 use App\Models\AcademicYear;
 use App\Models\AdmissionApplication;
+use App\Models\Announcement;
 use App\Models\Attendance;
 use App\Models\AuditLog;
 use App\Models\CourseSelection;
 use App\Models\Grade;
+use App\Models\GradeCorrection;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\ReportCard;
@@ -51,8 +53,10 @@ class AuditLogRepositoryImplement extends Eloquent implements AuditLogRepository
         $invoices = Invoice::query()->withTrashed()->with('student:id,name')->whereIn('id', $ids('invoices'))->get()->keyBy('id');
         $payments = Payment::query()->with('invoice.student:id,name')->whereIn('id', $ids('payments'))->get()->keyBy('id');
         $admissions = AdmissionApplication::query()->whereIn('id', $ids('admissions'))->get(['id', 'registration_number', 'name'])->keyBy('id');
+        $announcements = Announcement::query()->whereIn('id', $ids('announcements'))->get(['id', 'title'])->keyBy('id');
+        $corrections = GradeCorrection::query()->with(['schoolClass:id,name', 'subject:id,name'])->whereIn('id', $ids('grade-corrections'))->get()->keyBy('id');
 
-        $page->setCollection($logs->map(function (AuditLog $log) use ($grades, $attendances, $reportCards, $students, $teachers, $classes, $subjects, $years, $enrollments, $selections, $invoices, $payments, $admissions) {
+        $page->setCollection($logs->map(function (AuditLog $log) use ($grades, $attendances, $reportCards, $students, $teachers, $classes, $subjects, $years, $enrollments, $selections, $invoices, $payments, $admissions, $announcements, $corrections) {
             $subject = match ($log->auditable_type) {
                 'grade' => ($row = $grades->get($log->auditable_id))
                     ? "{$row->enrollment?->student?->name} · {$row->subject?->name} · {$row->assessment_name}" : null,
@@ -76,6 +80,9 @@ class AuditLogRepositoryImplement extends Eloquent implements AuditLogRepository
                 'payments' => ($row = $payments->get($log->auditable_id))
                     ? "{$row->receiptNumber()} · {$row->invoice?->student?->name}" : null,
                 'admissions' => ($row = $admissions->get($log->auditable_id)) ? "{$row->registration_number} · {$row->name}" : null,
+                'announcements' => $announcements->get($log->auditable_id)?->title,
+                'grade-corrections' => ($row = $corrections->get($log->auditable_id))
+                    ? "{$row->schoolClass?->name} · {$row->subject?->name} · {$row->assessment_name}" : null,
                 default => null,
             };
 

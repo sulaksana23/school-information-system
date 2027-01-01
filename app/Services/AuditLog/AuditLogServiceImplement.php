@@ -21,6 +21,8 @@ class AuditLogServiceImplement extends Service
         'invoices' => 'Tagihan',
         'payments' => 'Pembayaran',
         'admissions' => 'PPDB',
+        'announcements' => 'Pengumuman',
+        'grade-corrections' => 'Koreksi nilai',
     ];
 
     public function __construct(protected AuditLogRepository $mainRepository) {}

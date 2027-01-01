@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\School\CatalogRequest;
 use App\Http\Requests\School\ImportStudentsRequest;
 use App\Http\Requests\School\UpdateSchoolProfileRequest;
+use App\Services\Announcement\AnnouncementService;
+use App\Services\GradeCorrection\GradeCorrectionService;
 use App\Services\MasterData\MasterDataService;
 use App\Support\SchoolClock;
 use App\Support\Spreadsheet;
@@ -17,7 +19,10 @@ class MasterDataController extends Controller
 {
     public function dashboard()
     {
-        return Inertia::render('school/pages/SchoolDashboard', ['stats' => MasterDataService::dashboard()]);
+        return Inertia::render('school/pages/SchoolDashboard', [
+            'stats' => MasterDataService::dashboard(), 'announcements' => AnnouncementService::current(),
+            'pending_corrections' => GradeCorrectionService::pendingForReviewer(),
+        ]);
     }
 
     public function masterData()

@@ -4,12 +4,15 @@ import { ArrowRight, BookOpenCheck, CalendarCheck2, ClipboardList, FileText, Gra
 import { usePermission } from "@/hooks/use-permission";
 import { StatCard } from "@/components/common/stat-card";
 import { Panel, SchoolPage } from "@/components/common/SchoolShared";
+import { AnnouncementList, type AnnouncementItem } from "@/components/common/AnnouncementList";
 import { Badge } from "@/components/ui/badge";
 import type { ElementType } from "react";
 import type { PageProps } from "@/types/common/page-props";
 import { useSchoolTerms } from "@/lib/school-terms";
-type Props = { stats: { students: number; teachers: number; classes: number; active_enrollments: number; today_attendance: number; today_present: number; academic_year: string | null } };
-export default function SchoolDashboard({ stats }: Props) {
+type Props = { stats: { students: number; teachers: number; classes: number; active_enrollments: number; today_attendance: number; today_present: number; academic_year: string | null };
+    announcements: AnnouncementItem[]; pending_corrections: number | null;
+};
+export default function SchoolDashboard({ stats, announcements, pending_corrections }: Props) {
     const t = useSchoolTerms();
     const { hasPermission } = usePermission();
     const isGuardian = usePage<PageProps>().props.tenant?.current_school?.role === "guardian";
@@ -23,6 +26,13 @@ export default function SchoolDashboard({ stats }: Props) {
         title="Dashboard Sekolah"
         description={stats.academic_year ? `Tahun ajaran aktif: ${stats.academic_year}` : "Mulai dengan mengatur data dan tahun ajaran sekolah."}
     >
+        {Boolean(pending_corrections) && (
+            <Link href={route("school.grade-corrections.index", { status: "pending" })} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 text-sm font-medium transition-colors hover:bg-muted/50">
+                <span>{pending_corrections} koreksi nilai menunggu persetujuan Anda</span>
+                <ArrowRight className="size-4 text-muted-foreground" aria-hidden="true" />
+            </Link>
+        )}
+        <AnnouncementList items={announcements} />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {cards.map(({ title, ...card }) => <StatCard key={title} title={t(title)} {...card} />)}
         </div>

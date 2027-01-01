@@ -61,29 +61,17 @@ class GradeServiceImplement extends Service
 
     public function saveGrades(User $user, array $data): void
     {
+        $assessment = $this->resolveAssessment($user, $data);
+        if ($assessment['locked']) {
+            $days = $this->lockAfterDays();
+            throw ValidationException::withMessages([
+                'students' => "Nilai untuk asesmen ini sudah dikunci ({$days} hari setelah tanggal asesmen). Ajukan koreksi supaya administrator sekolah bisa menyetujuinya.",
+            ]);
+        }
+        $data = $assessment['data'];
         $classId = (int) $data['school_class_id'];
         $yearId = (int) $data['academic_year_id'];
         $subjectId = (int) $data['subject_id'];
-        abort_unless($this->mainRepository->teacherCanAccess($user, $classId, $yearId, $subjectId), 403);
-
-        // Kebijakan kunci nilai sekolah: guru tidak dapat mengoreksi nilai
-        // setelah batas hari terlewati. Admin/tata usaha tetap dapat
-        // mengoreksi, dan setiap penyimpanan tercatat di audit log.
-        // Tanggal yang tersimpan ikut diperiksa; kalau tidak, kunci bisa
-        // dilewati dengan mengirim tanggal asesmen yang lebih baru.
-        $data['assessment_date'] ??= SchoolClock::today();
-        $assessments = $this->mainRepository->assessments($classId, $yearId, $subjectId);
-        $data['semester'] = $this->resolveSemester($data, $assessments, $data['assessment_name'], $yearId, $data['assessment_date']);
-        $stored = $this->storedAssessment($assessments, $data['assessment_name'], $data['semester']);
-        if (! $this->canOverrideLock()
-            && ($this->isLocked($data['assessment_date']) || $this->isLocked($stored['date'] ?? null))) {
-            $days = $this->lockAfterDays();
-            throw ValidationException::withMessages([
-                'students' => "Nilai untuk asesmen ini sudah dikunci ({$days} hari setelah tanggal asesmen). Hubungi administrator sekolah untuk koreksi.",
-            ]);
-        }
-
-        $data['category'] ??= $stored['category'] ?? AssessmentCategory::guess($data['assessment_name'])->value;
 
         foreach ($data['students'] as $row) {
             if (isset($row['score']) && $row['score'] !== '' && (float) $row['score'] > (float) $data['max_score']) {
@@ -99,6 +87,45 @@ class GradeServiceImplement extends Service
             throw ValidationException::withMessages(['subject_id' => 'Kelas, tahun ajaran, dan mata pelajaran bukan milik sekolah yang sama.']);
         }
         $this->mainRepository->saveGrades($data, $user->id);
+    }
+
+    /**
+     * Melengkapi semester, tanggal, dan jenis asesmen yang dikirim, lalu memeriksa kuncinya.
+     *
+     * @return array{data: array, stored: ?array, locked: bool}
+     */
+    public function resolveAssessment(User $user, array $data): array
+    {
+        $classId = (int) $data['school_class_id'];
+        $yearId = (int) $data['academic_year_id'];
+        $subjectId = (int) $data['subject_id'];
+        abort_unless($this->mainRepository->teacherCanAccess($user, $classId, $yearId, $subjectId), 403);
+
+        // Kebijakan kunci nilai sekolah: setelah batas hari terlewati, guru hanya
+        // dapat mengajukan koreksi. Admin/tata usaha tetap dapat mengubah nilai,
+        // dan setiap penyimpanan tercatat di audit log.
+        // Tanggal yang tersimpan ikut diperiksa; kalau tidak, kunci bisa
+        // dilewati dengan mengirim tanggal asesmen yang lebih baru.
+        $data['assessment_date'] ??= SchoolClock::today();
+        $assessments = $this->mainRepository->assessments($classId, $yearId, $subjectId);
+        $data['semester'] = $this->resolveSemester($data, $assessments, $data['assessment_name'], $yearId, $data['assessment_date']);
+        $stored = $this->storedAssessment($assessments, $data['assessment_name'], $data['semester']);
+        $data['category'] ??= $stored['category'] ?? AssessmentCategory::guess($data['assessment_name'])->value;
+
+        return [
+            'data' => $data, 'stored' => $stored,
+            'locked' => ! $this->canOverrideLock()
+                && ($this->isLocked($data['assessment_date']) || $this->isLocked($stored['date'] ?? null)),
+        ];
+    }
+
+    /** Asesmen yang tersimpan sekarang, tanpa pemeriksaan akses. */
+    public function findAssessment(array $data): ?array
+    {
+        return $this->storedAssessment(
+            $this->mainRepository->assessments((int) $data['school_class_id'], (int) $data['academic_year_id'], (int) $data['subject_id']),
+            $data['assessment_name'], (int) $data['semester'],
+        );
     }
 
     private function yearOptions(): array

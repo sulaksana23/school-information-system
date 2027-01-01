@@ -1,5 +1,6 @@
 import { CalendarCheck2, CalendarX2, ClipboardList, GraduationCap, ListChecks, Printer, UserRound } from "lucide-react";
 import { route } from "ziggy-js";
+import { AnnouncementList, type AnnouncementItem } from "@/components/common/AnnouncementList";
 import { StatCard } from "@/components/common/stat-card";
 import { Panel, SchoolPage } from "@/components/common/SchoolShared";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -13,6 +14,7 @@ import { INVOICE_BADGE, type PortalInvoice } from "@/types/school/finance";
 type Props = {
     linked: boolean;
     today: string;
+    announcements: AnnouncementItem[];
     student?: {
         name: string; student_number: string; nisn: string | null;
         status_label: string; class_name: string | null; year_name: string | null;
@@ -26,7 +28,7 @@ type Props = {
 };
 
 /** Portal baca-saja untuk siswa/wali yang akunnya ditautkan ke data siswa. */
-export default function PortalIndex({ linked, today, student, attendance, grades = [], report_cards = [], invoices = [], is_college, schedule = [] }: Props) {
+export default function PortalIndex({ linked, today, announcements, student, attendance, grades = [], report_cards = [], invoices = [], is_college, schedule = [] }: Props) {
     const t = useSchoolTerms();
     if (!linked || !student || !attendance) {
         return (
@@ -38,6 +40,7 @@ export default function PortalIndex({ linked, today, student, attendance, grades
                         halaman Data Siswa (kolom “Akun portal”) untuk melihat kehadiran, nilai, dan jadwal.
                     </AlertDescription>
                 </Alert>
+                <AnnouncementList items={announcements} />
             </SchoolPage>
         );
     }
@@ -55,6 +58,8 @@ export default function PortalIndex({ linked, today, student, attendance, grades
             actions={is_college && <a className={buttonVariants()} href={route("portal.course-selection")}><ListChecks aria-hidden="true" />Isi KRS</a>}
             description={`Ringkasan ${student.name}${student.class_name ? ` · ${student.class_name}` : ""}${student.year_name ? ` · ${student.year_name}` : ""}.`}
         >
+                <AnnouncementList items={announcements} />
+
                 <Panel>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="space-y-1">
