@@ -1,4 +1,4 @@
-import { useForm } from "@inertiajs/react";
+import { router, useForm } from "@inertiajs/react";
 import { route } from "ziggy-js";
 import {
     Building2,
@@ -12,18 +12,21 @@ import {
     UsersRound,
     UserRoundCog,
 } from "lucide-react";
-import type { FormEvent, ReactNode } from "react";
-import { Panel, SchoolField, SchoolPage, type FieldSpec } from "@/components/common/SchoolShared";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { ConfirmDialog, Panel, SchoolField, SchoolPage, type FieldSpec } from "@/components/common/SchoolShared";
 import { usePermission } from "@/hooks/use-permission";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import {
     SCHOOL_ACCREDITATION_OPTIONS,
     SCHOOL_LEVEL_OPTIONS,
     SCHOOL_STATUS_OPTIONS,
 } from "@/types/school/enums";
+import { useSchoolTerms } from "@/lib/school-terms";
 import type { SchoolProfile, SchoolProfileFormData } from "@/types/school/profile";
 
 type ProfileField = FieldSpec & { name: keyof SchoolProfileFormData };
@@ -111,12 +114,12 @@ export default function SchoolProfilePage({ profile }: { profile: SchoolProfile 
         >
             <Panel>
                 <div className="flex flex-wrap items-start gap-4">
-                    <span
+                    {profile.logo_url ? <img src={profile.logo_url} alt={`Logo ${profile.name}`} className="size-14 shrink-0 object-contain" /> : <span
                         aria-hidden="true"
                         className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-brand-soft bg-brand-softer text-lg font-semibold text-primary"
                     >
                         {initialsOf(profile.name)}
-                    </span>
+                    </span>}
                     <div className="min-w-0 flex-1 space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
                             <h2 className="text-lg font-semibold text-secondary-foreground">{profile.name}</h2>
@@ -152,6 +155,8 @@ export default function SchoolProfilePage({ profile }: { profile: SchoolProfile 
                     <Counter icon={UserRoundCog} label="Anggota sekolah" value={profile.member_count} />
                 </dl>
             </Panel>
+
+            {canManage && <LogoPanel logoUrl={profile.logo_url} />}
 
             {canManage ? (
                 <Panel
@@ -213,6 +218,36 @@ export default function SchoolProfilePage({ profile }: { profile: SchoolProfile 
                 </Alert>
             )}
         </SchoolPage>
+    );
+}
+
+function LogoPanel({ logoUrl }: { logoUrl: string | null }) {
+    const t = useSchoolTerms();
+    const form = useForm<{ logo: File | null }>({ logo: null });
+    const [inputKey, setInputKey] = useState(0);
+    const [confirming, setConfirming] = useState(false);
+    const upload = (event: FormEvent) => {
+        event.preventDefault();
+        form.post(route("school.profile.logo.store"), {
+            forceFormData: true, preserveScroll: true,
+            onSuccess: () => { form.reset(); setInputKey((key) => key + 1); },
+        });
+    };
+    return (
+        <Panel title="Logo sekolah" description="Tampil di kop rapor, kuitansi, dan halaman depan. PNG, JPG, atau WebP, maksimal 512 KB.">
+            <form onSubmit={upload} className="flex flex-wrap items-end gap-3">
+                <div className="grid min-w-60 flex-1 gap-1.5">
+                    <Label htmlFor="school-logo">Berkas logo</Label>
+                    <Input key={inputKey} id="school-logo" type="file" accept="image/png,image/jpeg,image/webp" aria-invalid={Boolean(form.errors.logo)}
+                        onChange={(event) => form.setData("logo", event.currentTarget.files?.[0] ?? null)} />
+                    {form.errors.logo && <p className="text-xs text-destructive">{form.errors.logo}</p>}
+                </div>
+                <Button type="submit" variant="outline" disabled={form.processing || !form.data.logo}>{form.processing ? "Mengunggah…" : "Simpan logo"}</Button>
+                {logoUrl && <Button type="button" variant="ghost" onClick={() => setConfirming(true)}>Hapus logo</Button>}
+            </form>
+            <ConfirmDialog open={confirming} onOpenChange={setConfirming} title={t("Hapus logo sekolah?")} description="Kop cetak kembali tanpa logo."
+                onConfirm={() => router.delete(route("school.profile.logo.destroy"), { preserveScroll: true, onFinish: () => setConfirming(false) })} />
+        </Panel>
     );
 }
 

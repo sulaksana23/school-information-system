@@ -1,4 +1,5 @@
 import { Head } from "@inertiajs/react";
+import { route } from "ziggy-js";
 import {
     ArrowRight,
     ArrowUp,
@@ -51,7 +52,7 @@ function websiteHref(url: string): string {
  * Halaman depan publik sekolah. Sengaja TIDAK menampilkan tombol login —
  * administrator membuka /login secara langsung.
  */
-export default function LandingIndexPage({ school, stats }: LandingPageProps) {
+export default function LandingIndexPage({ school, stats, admission_open }: LandingPageProps) {
     if (school === null) {
         return (
             <main className="flex min-h-screen items-center justify-center bg-background p-6 text-center">
@@ -66,7 +67,7 @@ export default function LandingIndexPage({ school, stats }: LandingPageProps) {
             <Head title={school.name} />
             <TopBar school={school} />
             <SiteHeader school={school} />
-            <Hero school={school} />
+            <Hero school={school} admissionOpen={admission_open} />
             {stats && <StatsStrip stats={stats} />}
             <main className="mx-auto max-w-6xl space-y-24 px-4 py-20 sm:px-6">
                 <ProfileSection school={school} />
@@ -132,9 +133,9 @@ function SiteHeader({ school }: { school: LandingSchool }) {
         >
             <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 sm:px-6">
                 <a href="#beranda" className="flex min-w-0 items-center gap-3">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-[#00391f] text-sm font-bold text-white shadow-md shadow-primary/30">
+                    {school.logo_url ? <img src={school.logo_url} alt="" className="size-11 shrink-0 rounded-lg bg-white object-contain p-0.5" /> : <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-[#00391f] text-sm font-bold text-white shadow-md shadow-primary/30">
                         {initialsOf(school.name)}
-                    </span>
+                    </span>}
                     <span className="min-w-0">
                         <span className="block truncate font-bold leading-tight">{school.name}</span>
                         {tagline && <span className="block truncate text-xs text-muted-foreground">{tagline}</span>}
@@ -179,7 +180,7 @@ function SiteHeader({ school }: { school: LandingSchool }) {
     );
 }
 
-function Hero({ school }: { school: LandingSchool }) {
+function Hero({ school, admissionOpen }: { school: LandingSchool; admissionOpen: boolean }) {
     return (
         <section id="beranda" className="relative scroll-mt-20 overflow-hidden bg-[#00391f] text-white">
             {/* Dekorasi: gradasi + pola titik + lingkaran cahaya */}
@@ -203,6 +204,12 @@ function Hero({ school }: { school: LandingSchool }) {
                         {school.description ?? "Membangun generasi cerdas, berkarakter, dan siap menghadapi masa depan."}
                     </p>
                     <div className="mt-8 flex flex-wrap gap-3">
+                        {admissionOpen && (
+                            <a href={route("admission.index")} className="inline-flex items-center gap-2 rounded-full bg-amber-300 px-6 py-3 text-sm font-semibold text-[#00391f] shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl">
+                                Daftar sekarang
+                                <ArrowRight className="size-4" />
+                            </a>
+                        )}
                         <a
                             href="#profil"
                             className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#00391f] shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
@@ -469,9 +476,9 @@ function SiteFooter({ school }: { school: LandingSchool }) {
             <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
                 <div>
                     <div className="flex items-center gap-3">
-                        <span className="flex size-11 items-center justify-center rounded-xl bg-white text-sm font-bold text-primary">
+                        {school.logo_url ? <img src={school.logo_url} alt="" className="size-11 shrink-0 rounded-lg bg-white object-contain p-0.5" /> : <span className="flex size-11 items-center justify-center rounded-xl bg-white text-sm font-bold text-primary">
                             {initialsOf(school.name)}
-                        </span>
+                        </span>}
                         <span className="font-bold text-white">{school.name}</span>
                     </div>
                     <p className="mt-4 text-sm leading-relaxed">

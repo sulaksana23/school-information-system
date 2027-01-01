@@ -59,8 +59,15 @@ interface ReportCardRepository extends Repository
 
     public function save(int $enrollmentId, int $semester, array $data, int $userId): ReportCard;
 
-    /** Terbitkan atau tarik rapor banyak siswa sekaligus; mengembalikan jumlah yang berubah. */
-    public function setPublished(array $enrollmentIds, int $semester, bool $published, int $userId): int;
+    /**
+     * Terbitkan atau tarik rapor banyak siswa sekaligus.
+     *
+     * @return list<int> penempatan yang statusnya berubah
+     */
+    public function setPublished(array $enrollmentIds, int $semester, bool $published, int $userId): array;
+
+    /** Simpan isi rapor saat terbit, supaya koreksi nilai sesudahnya tidak mengubahnya. */
+    public function storePublishedDocument(int $enrollmentId, int $semester, array $document): void;
 
     public function schoolProfile(): array;
 }

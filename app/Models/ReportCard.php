@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Isian rapor satu siswa pada satu semester. Nilai dan kehadiran dihitung dari datanya sendiri. */
 #[Fillable([
     'student_enrollment_id', 'semester', 'spiritual_attitude', 'social_attitude', 'homeroom_note',
-    'extracurriculars', 'achievements', 'subject_notes', 'decision', 'issued_on', 'published_at', 'updated_by',
+    'extracurriculars', 'achievements', 'subject_notes', 'decision', 'issued_on', 'published_at', 'published_document', 'updated_by',
 ])]
 class ReportCard extends Model
 {
@@ -27,6 +27,7 @@ class ReportCard extends Model
             'extracurriculars' => 'array',
             'achievements' => 'array',
             'subject_notes' => 'array',
+            'published_document' => 'array',
             'decision' => ReportDecision::class,
             'issued_on' => 'date',
             'published_at' => 'datetime',

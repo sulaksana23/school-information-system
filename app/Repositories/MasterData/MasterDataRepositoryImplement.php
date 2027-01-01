@@ -5,9 +5,12 @@ namespace App\Repositories\MasterData;
 use App\Enums\AttendanceStatus;
 use App\Enums\SchoolRole;
 use App\Models\AcademicYear;
+use App\Models\AdmissionPeriod;
 use App\Models\Attendance;
 use App\Models\AuditLog;
+use App\Models\CourseSelectionItem;
 use App\Models\Grade;
+use App\Models\Invoice;
 use App\Models\LessonSchedule;
 use App\Models\School;
 use App\Models\SchoolClass;
@@ -187,6 +190,11 @@ class MasterDataRepositoryImplement extends Eloquent implements MasterDataReposi
             'subjects' => fn (Subject $row) => [
                 'id' => $row->id, 'code' => $row->code, 'name' => $row->name, 'description' => $row->description,
                 'subject_group' => $row->subject_group, 'passing_score' => $row->passing_score, 'credits' => $row->credits,
+                'weight_task' => $row->weight_task, 'weight_practice' => $row->weight_practice,
+                'weight_midterm' => $row->weight_midterm, 'weight_final' => $row->weight_final,
+                'weights_label' => $row->assessmentWeights() === null ? 'Rata-rata biasa'
+                    : implode(' · ', array_filter(array_map(fn ($label, $value) => $value ? "{$label} {$value}%" : null,
+                        ['Tugas', 'Praktik', 'UTS', 'UAS'], $row->assessmentWeights()))),
             ],
             'academic-years' => fn (AcademicYear $row) => [
                 'id' => $row->id, 'name' => $row->name, 'starts_at' => $row->starts_at->format('Y-m-d'),
@@ -223,6 +231,7 @@ class MasterDataRepositoryImplement extends Eloquent implements MasterDataReposi
         return [
             'id' => $school->id,
             'name' => $school->name,
+            'logo_url' => $school->logoUrl(),
             'npsn' => $school->npsn,
             'level' => $school->level?->value,
             'level_label' => $school->level?->label(),
@@ -290,17 +299,20 @@ class MasterDataRepositoryImplement extends Eloquent implements MasterDataReposi
         $model = self::CATALOGS[$section] ?? abort(404);
         $record = $model::query()->findOrFail($id);
         $hasDependencies = match ($section) {
-            'students' => $record->enrollments()->exists(),
+            'students' => $record->enrollments()->exists() || Invoice::query()->where('student_id', $id)->exists(),
             // Jadwal ikut diperiksa: foreign key-nya cascade, jadi tanpa ini
             // jadwal pelajaran terhapus diam-diam bersama datanya.
             'teachers' => $record->assignments()->exists() || $record->homeroomClasses()->exists()
                 || LessonSchedule::query()->where('teacher_id', $id)->exists(),
             'classes' => $record->enrollments()->exists() || $record->teacherAssignments()->exists()
-                || LessonSchedule::query()->where('school_class_id', $id)->exists(),
+                || LessonSchedule::query()->where('school_class_id', $id)->exists()
+                || CourseSelectionItem::query()->where('school_class_id', $id)->exists(),
             'subjects' => $record->teacherAssignments()->exists() || Grade::query()->where('subject_id', $id)->exists()
-                || LessonSchedule::query()->where('subject_id', $id)->exists(),
+                || LessonSchedule::query()->where('subject_id', $id)->exists()
+                || CourseSelectionItem::query()->where('subject_id', $id)->exists(),
             'academic-years' => $record->enrollments()->exists() || $record->teacherAssignments()->exists()
-                || LessonSchedule::query()->where('academic_year_id', $id)->exists(),
+                || LessonSchedule::query()->where('academic_year_id', $id)->exists()
+                || Invoice::query()->withTrashed()->where('academic_year_id', $id)->exists() || AdmissionPeriod::query()->where('academic_year_id', $id)->exists(),
             default => false,
         };
         if ($hasDependencies) {
@@ -320,7 +332,7 @@ class MasterDataRepositoryImplement extends Eloquent implements MasterDataReposi
             $record instanceof Student => ['student_number', 'nisn', 'name', 'gender', 'status', 'user_id'],
             $record instanceof Teacher => ['employee_number', 'name', 'email', 'status', 'user_id'],
             $record instanceof SchoolClass => ['name', 'grade_level', 'section', 'homeroom_teacher_id', 'study_program'],
-            $record instanceof Subject => ['code', 'name', 'subject_group', 'passing_score', 'credits'],
+            $record instanceof Subject => ['code', 'name', 'subject_group', 'passing_score', 'credits', 'weight_task', 'weight_practice', 'weight_midterm', 'weight_final'],
             $record instanceof AcademicYear => ['name', 'starts_at', 'ends_at', 'second_semester_starts_at', 'is_active'],
             default => [],
         };

@@ -47,7 +47,7 @@ class EnrollmentRepositoryImplement extends Eloquent implements EnrollmentReposi
     public function deleteEnrollment(int $id): bool
     {
         $row = StudentEnrollment::query()->findOrFail($id);
-        if ($row->attendances()->exists() || $row->grades()->exists() || $row->reportCards()->exists()) {
+        if ($row->attendances()->exists() || $row->grades()->exists() || $row->reportCards()->exists() || $row->courseSelections()->exists()) {
             return false;
         }
         $row->delete();

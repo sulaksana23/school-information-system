@@ -27,6 +27,11 @@ class SchoolClass extends Model
         return $this->hasMany(StudentEnrollment::class);
     }
 
+    public function courseSelectionItems(): HasMany
+    {
+        return $this->hasMany(CourseSelectionItem::class);
+    }
+
     public function teacherAssignments(): HasMany
     {
         return $this->hasMany(TeacherAssignment::class);

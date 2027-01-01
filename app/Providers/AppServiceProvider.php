@@ -4,14 +4,20 @@ namespace App\Providers;
 
 use App\Enums\SchoolRole;
 use App\Models\User;
+use App\Repositories\Admission\AdmissionRepository;
+use App\Repositories\Admission\AdmissionRepositoryImplement;
 use App\Repositories\Attendance\AttendanceRepository;
 use App\Repositories\Attendance\AttendanceRepositoryImplement;
 use App\Repositories\AuditLog\AuditLogRepository;
 use App\Repositories\AuditLog\AuditLogRepositoryImplement;
 use App\Repositories\Calendar\CalendarRepository;
 use App\Repositories\Calendar\CalendarRepositoryImplement;
+use App\Repositories\CourseSelection\CourseSelectionRepository;
+use App\Repositories\CourseSelection\CourseSelectionRepositoryImplement;
 use App\Repositories\Enrollment\EnrollmentRepository;
 use App\Repositories\Enrollment\EnrollmentRepositoryImplement;
+use App\Repositories\Finance\FinanceRepository;
+use App\Repositories\Finance\FinanceRepositoryImplement;
 use App\Repositories\Grade\GradeRepository;
 use App\Repositories\Grade\GradeRepositoryImplement;
 use App\Repositories\Invitation\InvitationRepository;
@@ -24,12 +30,16 @@ use App\Repositories\Member\MemberRepository;
 use App\Repositories\Member\MemberRepositoryImplement;
 use App\Repositories\Portal\PortalRepository;
 use App\Repositories\Portal\PortalRepositoryImplement;
+use App\Repositories\Promotion\PromotionRepository;
+use App\Repositories\Promotion\PromotionRepositoryImplement;
 use App\Repositories\Report\ReportRepository;
 use App\Repositories\Report\ReportRepositoryImplement;
 use App\Repositories\ReportCard\ReportCardRepository;
 use App\Repositories\ReportCard\ReportCardRepositoryImplement;
 use App\Repositories\Schedule\ScheduleRepository;
 use App\Repositories\Schedule\ScheduleRepositoryImplement;
+use App\Repositories\SchoolLogo\SchoolLogoRepository;
+use App\Repositories\SchoolLogo\SchoolLogoRepositoryImplement;
 use App\Repositories\TeacherAssignment\TeacherAssignmentRepository;
 use App\Repositories\TeacherAssignment\TeacherAssignmentRepositoryImplement;
 use App\Repositories\Tenant\TenantRepository;
@@ -60,6 +70,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ScheduleRepository::class, ScheduleRepositoryImplement::class);
         $this->app->bind(PortalRepository::class, PortalRepositoryImplement::class);
         $this->app->bind(ReportCardRepository::class, ReportCardRepositoryImplement::class);
+        $this->app->bind(SchoolLogoRepository::class, SchoolLogoRepositoryImplement::class);
+        $this->app->bind(PromotionRepository::class, PromotionRepositoryImplement::class);
+        $this->app->bind(CourseSelectionRepository::class, CourseSelectionRepositoryImplement::class);
+        $this->app->bind(FinanceRepository::class, FinanceRepositoryImplement::class);
+        $this->app->bind(AdmissionRepository::class, AdmissionRepositoryImplement::class);
     }
 
     /**

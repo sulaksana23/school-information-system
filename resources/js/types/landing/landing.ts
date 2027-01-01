@@ -1,5 +1,6 @@
 export interface LandingSchool {
     name: string;
+    logo_url: string | null;
     npsn: string | null;
     level_label: string | null;
     status_label: string | null;
@@ -23,4 +24,5 @@ export interface LandingStats {
 export interface LandingPageProps {
     school: LandingSchool | null;
     stats: LandingStats | null;
+    admission_open: boolean;
 }

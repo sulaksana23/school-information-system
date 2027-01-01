@@ -8,8 +8,10 @@ use App\Http\Requests\School\ImportStudentsRequest;
 use App\Http\Requests\School\UpdateSchoolProfileRequest;
 use App\Services\MasterData\MasterDataService;
 use App\Support\SchoolClock;
+use App\Support\Spreadsheet;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MasterDataController extends Controller
 {
@@ -87,28 +89,16 @@ class MasterDataController extends Controller
         return to_route('school.catalog.archive', ['section' => $section])->with('success', 'Data berhasil dipulihkan.');
     }
 
-    public function exportStudents()
+    public function exportStudents(Request $request)
     {
-        return response()->streamDownload(function () {
-            $handle = fopen('php://output', 'w');
-            fwrite($handle, "\xEF\xBB\xBF");
-            fputcsv($handle, MasterDataService::studentImportHeaders(), ',', '"', '');
-            foreach (MasterDataService::studentExportRows() as $row) {
-                fputcsv($handle, $row, ',', '"', '');
-            }
-            fclose($handle);
-        }, 'data-siswa-'.SchoolClock::today().'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        return $this->studentSheet($request, 'data-siswa-'.SchoolClock::today(), fn (bool $csv) => MasterDataService::studentExportRows($csv));
     }
 
-    public function studentImportTemplate()
+    public function studentImportTemplate(Request $request)
     {
-        return response()->streamDownload(function () {
-            $handle = fopen('php://output', 'w');
-            fwrite($handle, "\xEF\xBB\xBF");
-            fputcsv($handle, MasterDataService::studentImportHeaders(), ',', '"', '');
-            fputcsv($handle, ['S-0001', '0012345678', 'Budi Santoso', 'male', '2010-01-31', '08123456789', 'Jl. Contoh No. 1', 'active'], ',', '"', '');
-            fclose($handle);
-        }, 'template-impor-siswa.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        return $this->studentSheet($request, 'template-impor-siswa', fn () => [
+            ['S-0001', '0012345678', 'Budi Santoso', 'male', '2010-01-31', '08123456789', 'Jl. Contoh No. 1', 'active'],
+        ]);
     }
 
     public function importStudents(ImportStudentsRequest $request)
@@ -116,6 +106,24 @@ class MasterDataController extends Controller
         $imported = MasterDataService::importStudents($request->file('file'));
 
         return to_route('school.students.index')->with('success', "{$imported} siswa berhasil diimpor.");
+    }
+
+    /** @param callable(bool): iterable<list<string|null>> $rows menerima true bila formatnya CSV */
+    private function studentSheet(Request $request, string $name, callable $rows): StreamedResponse
+    {
+        $csv = ($request->validate(['format' => ['nullable', 'in:csv,xlsx']])['format'] ?? 'xlsx') === 'csv';
+        if (! $csv) {
+            return Spreadsheet::download([MasterDataService::studentImportHeaders(), ...$rows(false)], $name.'.xlsx');
+        }
+
+        return response()->streamDownload(function () use ($rows) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+            foreach ([MasterDataService::studentImportHeaders(), ...$rows(true)] as $row) {
+                fputcsv($handle, $row, ',', '"', '');
+            }
+            fclose($handle);
+        }, $name.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     private function catalogRoute(string $section): string

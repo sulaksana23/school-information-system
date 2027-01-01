@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Enums;
+
+enum AdmissionStatus: string
+{
+    case SUBMITTED = 'submitted';
+    case VERIFIED = 'verified';
+    case ACCEPTED = 'accepted';
+    case REJECTED = 'rejected';
+    case ENROLLED = 'enrolled';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::SUBMITTED => 'Menunggu verifikasi',
+            self::VERIFIED => 'Data terverifikasi',
+            self::ACCEPTED => 'Diterima',
+            self::REJECTED => 'Tidak diterima',
+            self::ENROLLED => 'Sudah menjadi siswa',
+        };
+    }
+
+    /** @return list<array{value: string, label: string}> */
+    public static function options(): array
+    {
+        return array_map(fn (self $case): array => ['value' => $case->value, 'label' => $case->label()], self::cases());
+    }
+}

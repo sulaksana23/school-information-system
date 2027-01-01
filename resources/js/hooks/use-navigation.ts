@@ -3,6 +3,7 @@ import { usePage } from "@inertiajs/react";
 import { EXAMPLE_MENU_SIDEBAR, MENU_SIDEBAR } from "@/config/menu.config";
 import type { MenuConfig, MenuLink } from "@/config/types";
 import { useSchoolTerms } from "@/lib/school-terms";
+import type { PageProps } from "@/types/common/page-props";
 import { usePermission } from "@/hooks/use-permission";
 
 export interface MenuSection {
@@ -30,19 +31,20 @@ function findActive(links: MenuLink[], path: string): MenuLink | undefined {
 }
 
 export function useNavigation() {
-    const { url } = usePage();
+    const { url, props } = usePage<PageProps>();
     const { hasPermission } = usePermission();
     const t = useSchoolTerms();
+    const isCollege = props.tenant?.current_school?.level === "pt";
     const path = url.split(/[?#]/)[0];
 
     return useMemo(() => {
         const menu = path.startsWith("/example") ? EXAMPLE_MENU_SIDEBAR : MENU_SIDEBAR;
-        const sections = toSections(menu, (link) => !link.permission || hasPermission(link.permission))
+        const sections = toSections(menu, (link) => (!link.permission || hasPermission(link.permission)) && (!link.collegeOnly || isCollege))
             .map((section) => ({
                 heading: section.heading && t(section.heading),
                 links: section.links.map((link) => ({ ...link, title: t(link.title) })),
             }));
 
         return { sections, active: findActive(sections.flatMap((section) => section.links), path) };
-    }, [path, hasPermission, t]);
+    }, [path, hasPermission, isCollege, t]);
 }

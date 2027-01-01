@@ -7,6 +7,7 @@ const COLLEGE_TERMS: [string, string][] = [
     ["jadwal pelajaran", "jadwal kuliah"],
     ["jam pelajaran", "jam kuliah"],
     ["tahun ajaran", "tahun akademik"],
+    ["kenaikan kelas", "kenaikan tingkat"],
     ["kepala sekolah", "pimpinan perguruan tinggi"],
     ["wali kelas", "dosen wali"],
     ["nip / id pegawai", "NIDN / ID pegawai"],

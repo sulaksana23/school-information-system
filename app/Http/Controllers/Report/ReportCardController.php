@@ -57,7 +57,8 @@ class ReportCardController extends Controller
         $data = $request->validated();
         $published = (bool) $data['published'];
         $count = ReportCardService::publish($request->user(), (int) $data['school_class_id'],
-            (int) $data['academic_year_id'], (int) $data['semester'], $published);
+            (int) $data['academic_year_id'], (int) $data['semester'], $published,
+            isset($data['enrollment_id']) ? (int) $data['enrollment_id'] : null);
 
         return back()->with('success', $published ? "{$count} rapor diterbitkan ke portal." : "{$count} rapor ditarik dari portal.");
     }

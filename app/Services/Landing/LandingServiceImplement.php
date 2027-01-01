@@ -2,7 +2,9 @@
 
 namespace App\Services\Landing;
 
+use App\Repositories\Admission\AdmissionRepository;
 use App\Repositories\Landing\LandingRepository;
+use App\Support\SchoolClock;
 use Itmm\EasyRepository\Service;
 
 /**
@@ -11,7 +13,10 @@ use Itmm\EasyRepository\Service;
  */
 class LandingServiceImplement extends Service
 {
-    public function __construct(protected LandingRepository $mainRepository) {}
+    public function __construct(
+        protected LandingRepository $mainRepository,
+        protected AdmissionRepository $admissions,
+    ) {}
 
     public function page(): array
     {
@@ -19,12 +24,13 @@ class LandingServiceImplement extends Service
         $school = $this->mainRepository->publicSchool(is_numeric($configured) ? (int) $configured : null);
 
         if ($school === null) {
-            return ['school' => null, 'stats' => null];
+            return ['school' => null, 'stats' => null, 'admission_open' => false];
         }
 
         return [
             'school' => [
                 'name' => $school->name,
+                'logo_url' => $school->logoUrl(),
                 'npsn' => $school->npsn,
                 'level_label' => $school->level?->label(),
                 'status_label' => $school->status?->label(),
@@ -38,6 +44,7 @@ class LandingServiceImplement extends Service
                 'description' => $school->description,
             ],
             'stats' => $this->mainRepository->publicCounts($school->id),
+            'admission_open' => $this->admissions->openPeriod($school->id, SchoolClock::today()) !== null,
         ];
     }
 }

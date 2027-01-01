@@ -18,6 +18,8 @@ class PublishReportCardsRequest extends FormRequest
             'academic_year_id' => ['required', 'integer', 'min:1'],
             'school_class_id' => ['required', 'integer', 'min:1'],
             'semester' => ['required', 'integer', 'in:1,2'],
+            // Kosong = seluruh kelas.
+            'enrollment_id' => ['nullable', 'integer', 'min:1'],
             'published' => ['required', 'boolean'],
         ];
     }

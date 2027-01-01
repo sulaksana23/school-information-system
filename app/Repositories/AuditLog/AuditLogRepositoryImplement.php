@@ -3,12 +3,17 @@
 namespace App\Repositories\AuditLog;
 
 use App\Models\AcademicYear;
+use App\Models\AdmissionApplication;
 use App\Models\Attendance;
 use App\Models\AuditLog;
+use App\Models\CourseSelection;
 use App\Models\Grade;
+use App\Models\Invoice;
+use App\Models\Payment;
 use App\Models\ReportCard;
 use App\Models\SchoolClass;
 use App\Models\Student;
+use App\Models\StudentEnrollment;
 use App\Models\Subject;
 use App\Models\Teacher;
 use App\Support\SchoolClock;
@@ -41,7 +46,13 @@ class AuditLogRepositoryImplement extends Eloquent implements AuditLogRepository
         $subjects = Subject::query()->whereIn('id', $ids('subjects'))->get(['id', 'code', 'name'])->keyBy('id');
         $years = AcademicYear::query()->whereIn('id', $ids('academic-years'))->get(['id', 'name'])->keyBy('id');
 
-        $page->setCollection($logs->map(function (AuditLog $log) use ($grades, $attendances, $reportCards, $students, $teachers, $classes, $subjects, $years) {
+        $enrollments = StudentEnrollment::query()->with(['student:id,name', 'schoolClass:id,name'])->whereIn('id', $ids('enrollments'))->get()->keyBy('id');
+        $selections = CourseSelection::query()->with('enrollment.student:id,name')->whereIn('id', $ids('course-selections'))->get()->keyBy('id');
+        $invoices = Invoice::query()->withTrashed()->with('student:id,name')->whereIn('id', $ids('invoices'))->get()->keyBy('id');
+        $payments = Payment::query()->with('invoice.student:id,name')->whereIn('id', $ids('payments'))->get()->keyBy('id');
+        $admissions = AdmissionApplication::query()->whereIn('id', $ids('admissions'))->get(['id', 'registration_number', 'name'])->keyBy('id');
+
+        $page->setCollection($logs->map(function (AuditLog $log) use ($grades, $attendances, $reportCards, $students, $teachers, $classes, $subjects, $years, $enrollments, $selections, $invoices, $payments, $admissions) {
             $subject = match ($log->auditable_type) {
                 'grade' => ($row = $grades->get($log->auditable_id))
                     ? "{$row->enrollment?->student?->name} · {$row->subject?->name} · {$row->assessment_name}" : null,
@@ -57,6 +68,14 @@ class AuditLogRepositoryImplement extends Eloquent implements AuditLogRepository
                 'subjects' => ($row = $subjects->get($log->auditable_id))
                     ? "{$row->code} · {$row->name}" : null,
                 'academic-years' => ($row = $years->get($log->auditable_id)) ? $row->name : null,
+                'enrollments' => ($row = $enrollments->get($log->auditable_id))
+                    ? "{$row->student?->name} · {$row->schoolClass?->name}" : null,
+                'course-selections' => ($row = $selections->get($log->auditable_id))
+                    ? "{$row->enrollment?->student?->name} · Semester {$row->semester}" : null,
+                'invoices' => ($row = $invoices->get($log->auditable_id)) ? "{$row->student?->name} · {$row->title}" : null,
+                'payments' => ($row = $payments->get($log->auditable_id))
+                    ? "{$row->receiptNumber()} · {$row->invoice?->student?->name}" : null,
+                'admissions' => ($row = $admissions->get($log->auditable_id)) ? "{$row->registration_number} · {$row->name}" : null,
                 default => null,
             };
 

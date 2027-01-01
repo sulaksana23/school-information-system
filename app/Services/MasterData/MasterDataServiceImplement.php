@@ -5,12 +5,15 @@ namespace App\Services\MasterData;
 use App\Repositories\MasterData\MasterDataRepository;
 use App\Services\Tenancy\TenantContext;
 use App\Support\SchoolClock;
+use App\Support\Spreadsheet;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Itmm\EasyRepository\Service;
+use OpenSpout\Common\Exception\IOException;
+use OpenSpout\Reader\Exception\ReaderException;
 
 class MasterDataServiceImplement extends Service
 {
@@ -32,7 +35,7 @@ class MasterDataServiceImplement extends Service
         ]],
         'subjects' => ['title' => 'Mata Pelajaran', 'description' => 'Kelola kode dan nama mata pelajaran.', 'columns' => [
             ['key' => 'code', 'label' => 'Kode'], ['key' => 'name', 'label' => 'Mata pelajaran'], ['key' => 'subject_group', 'label' => 'Kelompok'],
-            ['key' => 'passing_score', 'label' => 'KKM'], ['key' => 'credits', 'label' => 'SKS'], ['key' => 'description', 'label' => 'Keterangan'],
+            ['key' => 'passing_score', 'label' => 'KKM'], ['key' => 'credits', 'label' => 'SKS'], ['key' => 'weights_label', 'label' => 'Bobot nilai'], ['key' => 'description', 'label' => 'Keterangan'],
         ]],
         'academic-years' => ['title' => 'Tahun Ajaran', 'description' => 'Atur periode dan satu tahun ajaran aktif.', 'columns' => [
             ['key' => 'name', 'label' => 'Tahun ajaran'], ['key' => 'starts_at', 'label' => 'Mulai'], ['key' => 'ends_at', 'label' => 'Selesai'],
@@ -105,6 +108,8 @@ class MasterDataServiceImplement extends Service
                 TenantContext::active()->school()?->level?->isCollege()
                     ? $this->field('credits', 'SKS', 'number')
                     : $this->field('passing_score', 'KKM (kosong = '.(float) config('school.default_passing_score').')', 'number'),
+                $this->field('weight_task', 'Bobot tugas / harian (%)', 'number'), $this->field('weight_practice', 'Bobot praktik / proyek (%)', 'number'),
+                $this->field('weight_midterm', 'Bobot UTS (%)', 'number'), $this->field('weight_final', 'Bobot UAS (%)', 'number'),
                 $this->field('description', 'Keterangan', 'textarea'),
             ],
             'academic-years' => [
@@ -161,18 +166,19 @@ class MasterDataServiceImplement extends Service
     }
 
     /** @return iterable<list<string>> */
-    public function studentExportRows(): iterable
+    public function studentExportRows(bool $csv = true): iterable
     {
         foreach ($this->mainRepository->studentsForExport() as $row) {
-            yield array_map(fn ($value) => $this->csvSafe($value), $row);
+            // Sel Excel bertipe teks, jadi hanya CSV yang perlu pengaman formula.
+            yield array_map(fn ($value) => $csv ? $this->csvSafe($value) : (string) $value, array_values($row));
         }
     }
 
     public function importStudents(UploadedFile $file): int
     {
-        $rows = $this->parseStudentCsv($file);
+        $rows = $this->parseStudentFile($file);
         if ($rows === []) {
-            throw ValidationException::withMessages(['file' => 'Berkas CSV tidak berisi baris data.']);
+            throw ValidationException::withMessages(['file' => 'Berkas tidak berisi baris data.']);
         }
         if (count($rows) > 1000) {
             throw ValidationException::withMessages(['file' => 'Impor dibatasi 1.000 baris per berkas. Pecah berkas lalu coba lagi.']);
@@ -254,51 +260,56 @@ class MasterDataServiceImplement extends Service
     }
 
     /** @return list<array<string, mixed>> */
-    private function parseStudentCsv(UploadedFile $file): array
+    private function parseStudentFile(UploadedFile $file): array
+    {
+        $isExcel = strtolower($file->getClientOriginalExtension()) === 'xlsx';
+        try {
+            $positions = null;
+            $rows = [];
+            foreach ($isExcel ? Spreadsheet::read($file->getRealPath()) : $this->csvRows($file) as $line => $cells) {
+                if (trim(implode('', $cells)) === '') {
+                    continue;
+                }
+                if ($positions === null) {
+                    $header = array_map(fn ($value) => $this->normalizeStudentHeader((string) $value), $cells);
+                    $missing = array_diff(['student_number', 'name', 'gender', 'status'], $header);
+                    if ($missing !== []) {
+                        throw ValidationException::withMessages(['file' => 'Kolom wajib tidak ditemukan: '.implode(', ', $missing).'. Unduh template impor untuk format yang benar.']);
+                    }
+                    $positions = array_flip($header);
+
+                    continue;
+                }
+                $raw = array_map(fn (int $index) => trim((string) ($cells[$index] ?? '')), $positions);
+                $rows[] = [...$this->normalizeStudentRow($raw), '_line' => $line];
+                if (count($rows) > 1000) {
+                    break;
+                }
+            }
+        } catch (ReaderException|IOException) {
+            throw ValidationException::withMessages(['file' => 'Berkas Excel tidak dapat dibaca. Simpan ulang sebagai .xlsx lalu coba lagi.']);
+        }
+        if ($positions === null) {
+            throw ValidationException::withMessages(['file' => 'Berkas kosong atau tidak memiliki baris header.']);
+        }
+
+        return $rows;
+    }
+
+    /** @return \Generator<int, list<string>> */
+    private function csvRows(UploadedFile $file): \Generator
     {
         $handle = fopen($file->getRealPath(), 'r');
         if ($handle === false) {
             throw ValidationException::withMessages(['file' => 'Berkas CSV tidak dapat dibaca.']);
         }
-
         $firstLine = (string) fgets($handle);
         $delimiter = substr_count($firstLine, ';') > substr_count($firstLine, ',') ? ';' : ',';
         rewind($handle);
-
-        $header = fgetcsv($handle, 0, $delimiter, '"', '');
-        if ($header === false || $header === [null]) {
-            fclose($handle);
-            throw ValidationException::withMessages(['file' => 'Berkas CSV kosong atau tidak memiliki baris header.']);
-        }
-        $header = array_map(fn ($value) => $this->normalizeStudentHeader((string) $value), $header);
-        $missing = array_diff(['student_number', 'name', 'gender', 'status'], $header);
-        if ($missing !== []) {
-            fclose($handle);
-            throw ValidationException::withMessages(['file' => 'Kolom wajib tidak ditemukan: '.implode(', ', $missing).'. Unduh template impor untuk format yang benar.']);
-        }
-        $positions = array_flip($header);
-
-        $rows = [];
-        $line = 1;
-        while (($cells = fgetcsv($handle, 0, $delimiter, '"', '')) !== false) {
-            $line++;
-            if ($cells === [null]) {
-                continue;
-            }
-            $joined = trim(implode('', array_map(fn ($cell) => (string) $cell, $cells)));
-            if ($joined === '') {
-                continue;
-            }
-
-            $raw = [];
-            foreach ($positions as $name => $index) {
-                $raw[$name] = trim((string) ($cells[$index] ?? ''));
-            }
-            $rows[] = [...$this->normalizeStudentRow($raw), '_line' => $line];
+        for ($line = 1; ($cells = fgetcsv($handle, 0, $delimiter, '"', '')) !== false; $line++) {
+            yield $line => array_map(strval(...), $cells);
         }
         fclose($handle);
-
-        return $rows;
     }
 
     private function normalizeStudentHeader(string $header): string

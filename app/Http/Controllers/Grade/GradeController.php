@@ -30,7 +30,7 @@ class GradeController extends Controller
     {
         GradeService::saveGrades($request->user(), $request->validated());
 
-        return to_route('school.grades.index', $request->only('school_class_id', 'academic_year_id', 'subject_id', 'semester', 'assessment_name', 'assessment_date', 'max_score'))
+        return to_route('school.grades.index', $request->only('school_class_id', 'academic_year_id', 'subject_id', 'semester', 'assessment_name'))
             ->with('success', 'Nilai berhasil disimpan.');
     }
 }

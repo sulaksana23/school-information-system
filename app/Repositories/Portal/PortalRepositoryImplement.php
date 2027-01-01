@@ -3,11 +3,13 @@
 namespace App\Repositories\Portal;
 
 use App\Enums\AttendanceStatus;
+use App\Models\AcademicYear;
 use App\Models\Attendance;
 use App\Models\Grade;
 use App\Models\LessonSchedule;
 use App\Models\Student;
 use App\Models\StudentEnrollment;
+use App\Support\FinalScore;
 use Itmm\EasyRepository\Implementations\Eloquent;
 
 class PortalRepositoryImplement extends Eloquent implements PortalRepository
@@ -25,6 +27,8 @@ class PortalRepositoryImplement extends Eloquent implements PortalRepository
             ->with(['schoolClass:id,name', 'academicYear:id,name'])
             ->where('student_id', $student->id)
             ->where('status', 'active')
+            // Tahun yang sedang berjalan didahulukan: siswa bisa sudah ditempatkan untuk tahun depan.
+            ->orderByDesc(AcademicYear::query()->select('is_active')->whereColumn('academic_years.id', 'student_enrollments.academic_year_id'))
             ->orderByDesc('academic_year_id')
             ->first();
 
@@ -63,26 +67,30 @@ class PortalRepositoryImplement extends Eloquent implements PortalRepository
     public function grades(int $studentId, ?int $yearId): array
     {
         return Grade::query()
-            ->with('subject:id,name')
+            ->with('subject')
             ->whereHas('enrollment', fn ($query) => $query
                 ->where('student_id', $studentId)
                 ->when($yearId, fn ($inner) => $inner->where('academic_year_id', $yearId)))
             ->orderBy('assessment_date')->orderBy('id')
             ->get()
-            ->groupBy(fn (Grade $grade) => $grade->subject_id)
+            ->groupBy(fn (Grade $grade) => $grade->semester.'#'.$grade->subject_id)
             ->map(function ($rows) {
                 $first = $rows->first();
-                $percentages = $rows->filter(fn (Grade $grade) => (float) $grade->max_score > 0)
-                    ->map(fn (Grade $grade) => (float) $grade->score * 100 / (float) $grade->max_score);
+                $groups = FinalScore::group($rows->map(fn (Grade $grade) => [
+                    'category' => $grade->category->value,
+                    'percentage' => $grade->score === null || (float) $grade->max_score <= 0 ? null
+                        : (float) $grade->score * 100 / (float) $grade->max_score,
+                ]));
 
                 return [
                     'subject' => $first->subject?->name,
+                    'semester' => $first->semester,
                     'assessments' => $rows->count(),
-                    'average' => $percentages->isEmpty() ? null : round($percentages->avg(), 2),
+                    'average' => FinalScore::calculate($groups, $first->subject?->assessmentWeights()),
                     'latest' => $rows->last()?->assessment_name,
                 ];
             })
-            ->sortBy('subject')
+            ->sortBy([['semester', 'asc'], ['subject', 'asc']])
             ->values()
             ->all();
     }
