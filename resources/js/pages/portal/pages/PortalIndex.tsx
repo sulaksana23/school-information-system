@@ -1,9 +1,12 @@
-import { CalendarCheck2, CalendarX2, ClipboardList, GraduationCap, UserRound } from "lucide-react";
+import { CalendarCheck2, CalendarX2, ClipboardList, GraduationCap, Printer, UserRound } from "lucide-react";
+import { route } from "ziggy-js";
 import { StatCard } from "@/components/common/stat-card";
 import { Panel, SchoolPage } from "@/components/common/SchoolShared";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useSchoolTerms } from "@/lib/school-terms";
 
 type Props = {
     linked: boolean;
@@ -14,11 +17,13 @@ type Props = {
     };
     attendance?: { total: number; present: number; sick: number; excused: number; absent: number };
     grades?: { subject: string | null; assessments: number; average: number | null; latest: string | null }[];
+    report_cards?: { academic_year_id: number; semester: number; year_name: string | null; published_at: string | null }[];
     schedule?: { id: number; day_label: string; starts_at: string; ends_at: string; subject: string | null; teacher: string | null; room: string | null }[];
 };
 
 /** Portal baca-saja untuk siswa/wali yang akunnya ditautkan ke data siswa. */
-export default function PortalIndex({ linked, today, student, attendance, grades = [], schedule = [] }: Props) {
+export default function PortalIndex({ linked, today, student, attendance, grades = [], report_cards = [], schedule = [] }: Props) {
+    const t = useSchoolTerms();
     if (!linked || !student || !attendance) {
         return (
             <SchoolPage title="Portal Siswa" description="Ringkasan kehadiran, nilai, dan jadwal siswa.">
@@ -50,7 +55,7 @@ export default function PortalIndex({ linked, today, student, attendance, grades
                         <div className="space-y-1">
                             <h2 className="text-lg font-semibold text-secondary-foreground">{student.name}</h2>
                             <p className="text-sm text-muted-foreground">
-                                NIS {student.student_number}
+                                {t("NIS")} {student.student_number}
                                 {student.nisn ? ` · NISN ${student.nisn}` : ""}
                             </p>
                         </div>
@@ -73,7 +78,7 @@ export default function PortalIndex({ linked, today, student, attendance, grades
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Mata pelajaran</TableHead>
+                                <TableHead>{t("Mata pelajaran")}</TableHead>
                                 <TableHead>Jumlah asesmen</TableHead>
                                 <TableHead>Rata-rata</TableHead>
                                 <TableHead>Asesmen terakhir</TableHead>
@@ -101,6 +106,24 @@ export default function PortalIndex({ linked, today, student, attendance, grades
                     <p className="mt-3 text-xs text-muted-foreground">
                         Rata-rata menormalisasi setiap nilai terhadap nilai maksimum asesmennya.
                     </p>
+                </Panel>
+
+                <Panel title="Rapor" description="Rapor yang sudah diterbitkan sekolah.">
+                    {report_cards.length === 0 ? (
+                        <p className="py-6 text-center text-sm text-muted-foreground">{t("Belum ada rapor yang diterbitkan.")}</p>
+                    ) : (
+                        <ul className="space-y-2">
+                            {report_cards.map((row) => (
+                                <li key={`${row.academic_year_id}-${row.semester}`} className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-border px-3 py-2 text-sm">
+                                    <span className="font-medium">{row.year_name} · Semester {row.semester}</span>
+                                    <a className={buttonVariants({ variant: "outline", size: "sm" })} href={route("portal.report-card", { academic_year_id: row.academic_year_id, semester: row.semester })}>
+                                            <Printer aria-hidden="true" />
+                                            Lihat dan cetak
+                                        </a>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                 </Panel>
 
                 <Panel title="Jadwal pelajaran" description={`${schedule.length} jam pelajaran.`}>

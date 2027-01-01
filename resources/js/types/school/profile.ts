@@ -18,6 +18,8 @@ export interface SchoolProfile {
     email: string | null;
     website: string | null;
     headmaster_name: string | null;
+    headmaster_number: string | null;
+    city: string | null;
     founded_year: number | null;
     description: string | null;
     grade_lock_after_days: number | null;
@@ -39,6 +41,8 @@ export interface SchoolProfileFormData {
     email: string;
     website: string;
     headmaster_name: string;
+    headmaster_number: string;
+    city: string;
     founded_year: string;
     description: string;
     grade_lock_after_days: string;

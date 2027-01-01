@@ -60,6 +60,10 @@ return [
     'attributes' => [
         'academic_year_id' => 'tahun ajaran', 'address' => 'alamat', 'assessment_date' => 'tanggal asesmen',
         'assessment_name' => 'nama asesmen', 'attendance_date' => 'tanggal absensi', 'birth_date' => 'tanggal lahir',
+        'city' => 'kota', 'credits' => 'SKS', 'decision' => 'keputusan', 'extracurriculars.*.name' => 'nama ekstrakurikuler',
+        'homeroom_note' => 'catatan wali kelas', 'issued_on' => 'tanggal rapor', 'passing_score' => 'KKM',
+        'second_semester_starts_at' => 'awal semester 2', 'semester' => 'semester', 'study_program' => 'jurusan',
+        'subject_group' => 'kelompok', 'achievements.*' => 'prestasi',
         'code' => 'kode', 'current_password' => 'kata sandi saat ini', 'day_of_week' => 'hari',
         'description' => 'keterangan', 'email' => 'email', 'employee_number' => 'NIP / ID pegawai',
         'ends_at' => 'waktu selesai', 'ends_on' => 'tanggal selesai', 'enrolled_at' => 'tanggal masuk',

@@ -6,6 +6,8 @@ export interface TenantSchool {
     name: string
     role: SchoolRole
     is_current?: boolean
+    /** Jenjang sekolah aktif (App\\Enums\\SchoolLevel); hanya ada pada current_school. */
+    level?: string | null
 }
 
 /** Shared props `tenant` dari HandleInertiaRequests. */

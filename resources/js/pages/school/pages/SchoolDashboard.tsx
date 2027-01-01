@@ -1,14 +1,16 @@
 import { Link, usePage } from "@inertiajs/react";
 import { route } from "ziggy-js";
-import { ArrowRight, BookOpenCheck, CalendarCheck2, ClipboardList, GraduationCap, UsersRound } from "lucide-react";
+import { ArrowRight, BookOpenCheck, CalendarCheck2, ClipboardList, FileText, GraduationCap, UsersRound } from "lucide-react";
 import { usePermission } from "@/hooks/use-permission";
 import { StatCard } from "@/components/common/stat-card";
 import { Panel, SchoolPage } from "@/components/common/SchoolShared";
 import { Badge } from "@/components/ui/badge";
 import type { ElementType } from "react";
 import type { PageProps } from "@/types/common/page-props";
+import { useSchoolTerms } from "@/lib/school-terms";
 type Props = { stats: { students: number; teachers: number; classes: number; active_enrollments: number; today_attendance: number; today_present: number; academic_year: string | null } };
 export default function SchoolDashboard({ stats }: Props) {
+    const t = useSchoolTerms();
     const { hasPermission } = usePermission();
     const isGuardian = usePage<PageProps>().props.tenant?.current_school?.role === "guardian";
     const cards = [
@@ -22,7 +24,7 @@ export default function SchoolDashboard({ stats }: Props) {
         description={stats.academic_year ? `Tahun ajaran aktif: ${stats.academic_year}` : "Mulai dengan mengatur data dan tahun ajaran sekolah."}
     >
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {cards.map(({ title, ...card }) => <StatCard key={title} title={title} {...card} />)}
+            {cards.map(({ title, ...card }) => <StatCard key={title} title={t(title)} {...card} />)}
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
             <Panel
@@ -52,13 +54,14 @@ export default function SchoolDashboard({ stats }: Props) {
             <Panel title="Akses cepat" description="Jalan pintas ke halaman yang paling sering dipakai.">
                 <div className="grid gap-2 sm:grid-cols-2">
                     {hasPermission("school.manage") && <>
-                        <QuickLink href={route("school.students.index")} icon={UsersRound} label="Data siswa" />
-                        <QuickLink href={route("school.teachers.index")} icon={UsersRound} label="Data guru" />
-                        <QuickLink href={route("school.enrollments.index")} icon={GraduationCap} label="Penempatan siswa" />
-                        <QuickLink href={route("school.teacher-assignments.index")} icon={ClipboardList} label="Penugasan guru" />
+                        <QuickLink href={route("school.students.index")} icon={UsersRound} label={t("Data siswa")} />
+                        <QuickLink href={route("school.teachers.index")} icon={UsersRound} label={t("Data guru")} />
+                        <QuickLink href={route("school.enrollments.index")} icon={GraduationCap} label={t("Penempatan siswa")} />
+                        <QuickLink href={route("school.teacher-assignments.index")} icon={ClipboardList} label={t("Penugasan guru")} />
                     </>}
                     {hasPermission("school.academic") && <QuickLink href={route("school.grades.index")} icon={ClipboardList} label="Input nilai" />}
-                    {isGuardian && <QuickLink href={route("portal.index")} icon={GraduationCap} label="Portal siswa" />}
+                    {hasPermission("school.academic") && <QuickLink href={route("school.report-cards.index")} icon={FileText} label={t("Rapor")} />}
+                    {isGuardian && <QuickLink href={route("portal.index")} icon={GraduationCap} label={t("Portal siswa")} />}
                     {hasPermission("school.report") && <QuickLink href={route("school.reports.index")} icon={BookOpenCheck} label="Laporan akademik" />}
                 </div>
             </Panel>

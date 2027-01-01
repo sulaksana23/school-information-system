@@ -24,6 +24,7 @@ class StoreGradesRequest extends FormRequest
             'subject_id' => ['required', 'integer', Rule::exists('subjects', 'id')->where('school_id', $schoolId)],
             'assessment_name' => ['required', 'string', 'max:120'],
             'assessment_date' => ['nullable', 'date', 'before_or_equal:'.SchoolClock::today()],
+            'semester' => ['nullable', 'integer', 'in:1,2'],
             'max_score' => ['required', 'numeric', 'gt:0', 'max:1000'],
             'students' => ['required', 'array', 'min:1'],
             'students.*.enrollment_id' => ['required', 'integer', 'distinct', Rule::exists('student_enrollments', 'id')->where('school_id', $schoolId)],

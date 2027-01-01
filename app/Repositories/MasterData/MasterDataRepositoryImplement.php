@@ -182,13 +182,16 @@ class MasterDataRepositoryImplement extends Eloquent implements MasterDataReposi
             'classes' => fn (SchoolClass $row) => [
                 'id' => $row->id, 'name' => $row->name, 'grade_level' => $row->grade_level, 'section' => $row->section,
                 'homeroom_teacher_id' => $row->homeroom_teacher_id, 'homeroom_teacher_name' => $row->homeroomTeacher?->name,
+                'study_program' => $row->study_program,
             ],
             'subjects' => fn (Subject $row) => [
                 'id' => $row->id, 'code' => $row->code, 'name' => $row->name, 'description' => $row->description,
+                'subject_group' => $row->subject_group, 'passing_score' => $row->passing_score, 'credits' => $row->credits,
             ],
             'academic-years' => fn (AcademicYear $row) => [
                 'id' => $row->id, 'name' => $row->name, 'starts_at' => $row->starts_at->format('Y-m-d'),
                 'ends_at' => $row->ends_at->format('Y-m-d'), 'is_active' => $row->is_active,
+                'second_semester_starts_at' => $row->second_semester_starts_at?->format('Y-m-d'),
                 'status_label' => $row->is_active ? 'Aktif' : 'Arsip',
             ],
         };
@@ -230,6 +233,8 @@ class MasterDataRepositoryImplement extends Eloquent implements MasterDataReposi
             'email' => $school->email,
             'website' => $school->website,
             'headmaster_name' => $school->headmaster_name,
+            'headmaster_number' => $school->headmaster_number,
+            'city' => $school->city,
             'accreditation' => $school->accreditation,
             'founded_year' => $school->founded_year === null ? null : (int) $school->founded_year,
             'description' => $school->description,
@@ -314,9 +319,9 @@ class MasterDataRepositoryImplement extends Eloquent implements MasterDataReposi
         $keys = match (true) {
             $record instanceof Student => ['student_number', 'nisn', 'name', 'gender', 'status', 'user_id'],
             $record instanceof Teacher => ['employee_number', 'name', 'email', 'status', 'user_id'],
-            $record instanceof SchoolClass => ['name', 'grade_level', 'section', 'homeroom_teacher_id'],
-            $record instanceof Subject => ['code', 'name'],
-            $record instanceof AcademicYear => ['name', 'starts_at', 'ends_at', 'is_active'],
+            $record instanceof SchoolClass => ['name', 'grade_level', 'section', 'homeroom_teacher_id', 'study_program'],
+            $record instanceof Subject => ['code', 'name', 'subject_group', 'passing_score', 'credits'],
+            $record instanceof AcademicYear => ['name', 'starts_at', 'ends_at', 'second_semester_starts_at', 'is_active'],
             default => [],
         };
 

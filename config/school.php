@@ -29,4 +29,27 @@ return [
     'backup_enabled' => (bool) env('BACKUP_ENABLED', true),
     'backup_time' => env('BACKUP_TIME', '02:00'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Penilaian
+    |--------------------------------------------------------------------------
+    |
+    | `default_passing_score` = KKM untuk mata pelajaran yang belum mengatur
+    | KKM sendiri. `letter_grades` = skala huruf mutu perguruan tinggi
+    | [nilai minimum, huruf, bobot], dari tertinggi; sesuaikan dengan
+    | peraturan akademik kampus.
+    |
+    */
+
+    'default_passing_score' => (float) env('SCHOOL_DEFAULT_PASSING_SCORE', 75),
+    'letter_grades' => [
+        [85, 'A', 4.0],
+        [80, 'AB', 3.5],
+        [70, 'B', 3.0],
+        [65, 'BC', 2.5],
+        [55, 'C', 2.0],
+        [40, 'D', 1.0],
+        [0, 'E', 0.0],
+    ],
+
 ];

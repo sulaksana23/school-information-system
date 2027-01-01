@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'starts_at', 'ends_at', 'is_active'])]
+#[Fillable(['name', 'starts_at', 'ends_at', 'second_semester_starts_at', 'is_active'])]
 class AcademicYear extends Model
 {
     use BelongsToTenant;
@@ -19,6 +19,7 @@ class AcademicYear extends Model
         return [
             'starts_at' => 'date',
             'ends_at' => 'date',
+            'second_semester_starts_at' => 'date',
             'is_active' => 'boolean',
         ];
     }

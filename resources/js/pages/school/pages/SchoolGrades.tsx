@@ -16,60 +16,63 @@ import {
 import { Panel, SchoolPage, SelectOption } from "@/components/common/SchoolShared";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Lock } from "lucide-react";
+import { useSchoolTerms } from "@/lib/school-terms";
 type StudentRow = { enrollment_id: number; student_number: string; name: string; score: string | number | null; note: string };
 type GradeForm = {
     school_class_id: string; academic_year_id: string; subject_id: string; assessment_name: string;
-    assessment_date: string; max_score: string | number; students: StudentRow[];
+    assessment_date: string; max_score: string | number; semester: number; students: StudentRow[];
 };
 type Props = {
     years: SelectOption[]; classes: SelectOption[]; subjects: SelectOption[]; selected_year: number | null;
     selected_class: number | null; selected_subject: number | null; assessment_name: string;
     assessment_date: string; max_score: number; students: StudentRow[];
-    assessments: Array<{ name: string; date: string | null; max_score: number }>;
+    semester: number; semesters: SelectOption[];
+    assessments: Array<{ name: string; semester: number; date: string | null; max_score: number }>;
     grade_lock?: { days: number | null; locked: boolean };
 };
 const EMPTY_VALUE = "__empty";
 export default function SchoolGrades(props: Props) {
+    const t = useSchoolTerms();
     const [filter, setFilter] = useState({
         year: String(props.selected_year ?? ""), schoolClass: String(props.selected_class ?? ""),
         subject: String(props.selected_subject ?? ""), assessment: props.assessment_name,
-        date: props.assessment_date, maxScore: String(props.max_score),
+        semester: String(props.semester), date: props.assessment_date, maxScore: String(props.max_score),
     });
     const form = useForm<GradeForm>({
         school_class_id: String(props.selected_class ?? ""), academic_year_id: String(props.selected_year ?? ""),
         subject_id: String(props.selected_subject ?? ""), assessment_name: props.assessment_name,
-        assessment_date: props.assessment_date, max_score: props.max_score, students: props.students,
+        assessment_date: props.assessment_date, max_score: props.max_score, semester: props.semester, students: props.students,
     });
     useEffect(() => {
         setFilter({
             year: String(props.selected_year ?? ""), schoolClass: String(props.selected_class ?? ""),
             subject: String(props.selected_subject ?? ""), assessment: props.assessment_name,
-            date: props.assessment_date, maxScore: String(props.max_score),
+            semester: String(props.semester), date: props.assessment_date, maxScore: String(props.max_score),
         });
         form.setData({
             school_class_id: String(props.selected_class ?? ""), academic_year_id: String(props.selected_year ?? ""),
             subject_id: String(props.selected_subject ?? ""), assessment_name: props.assessment_name,
-            assessment_date: props.assessment_date, max_score: props.max_score, students: props.students,
+            assessment_date: props.assessment_date, max_score: props.max_score, semester: props.semester, students: props.students,
         });
         form.clearErrors();
-    }, [props.selected_year, props.selected_class, props.selected_subject, props.assessment_name, props.assessment_date, props.max_score, props.students]);
+    }, [props.selected_year, props.selected_class, props.selected_subject, props.assessment_name, props.assessment_date, props.max_score, props.semester, props.students]);
     const loadRoster = () => router.get(route("school.grades.index"), {
         academic_year_id: filter.year, school_class_id: filter.schoolClass, subject_id: filter.subject,
-        assessment_name: filter.assessment, assessment_date: filter.date, max_score: filter.maxScore,
+        semester: filter.semester, assessment_name: filter.assessment, assessment_date: filter.date, max_score: filter.maxScore,
     }, { preserveScroll: true, replace: true });
     // Kelas bergantung pada tahun ajaran, dan mapel guru bergantung pada kelas.
     const reload = (params: Record<string, string>) =>
         router.get(route("school.grades.index"), params, { preserveScroll: true, replace: true });
     // Nama yang sudah ada membawa tanggal dan nilai maksimum tersimpannya.
     const pickAssessment = (name: string) => {
-        const stored = props.assessments.find((item) => item.name === name);
+        const stored = props.assessments.find((item) => item.name === name && String(item.semester) === filter.semester);
         setFilter({
             ...filter, assessment: name,
             date: stored?.date ?? filter.date,
             maxScore: stored ? String(stored.max_score) : filter.maxScore,
         });
     };
-    const filterChanged = filter.subject !== String(props.selected_subject ?? "") || filter.assessment.trim() !== props.assessment_name;
+    const filterChanged = filter.subject !== String(props.selected_subject ?? "") || filter.semester !== String(props.semester) || filter.assessment.trim() !== props.assessment_name;
     const submit = (event: FormEvent) => {
         event.preventDefault();
         form.transform((data) => ({ ...data, assessment_date: filter.date, max_score: filter.maxScore }));
@@ -82,7 +85,7 @@ export default function SchoolGrades(props: Props) {
         ? (scored.reduce((total, row) => total + Number(row.score), 0) / scored.length).toFixed(2)
         : null;
     return <SchoolPage title="Input Nilai" description="Masukkan nilai asesmen berdasarkan kelas dan mata pelajaran yang ditugaskan."
-        pageErrors={["assessment_name", "assessment_date", "max_score", "subject_id", "school_class_id", "academic_year_id"]}>
+        pageErrors={["assessment_name", "assessment_date", "max_score", "semester", "subject_id", "school_class_id", "academic_year_id"]}>
         {props.grade_lock?.locked && (
             <Alert variant="warning">
                 <Lock />
@@ -96,7 +99,7 @@ export default function SchoolGrades(props: Props) {
         <Panel title="Pilih asesmen" description="Tentukan konteks penilaian sebelum mengisi nilai siswa.">
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <div className="grid gap-1.5">
-                    <Label htmlFor="grade-year">Tahun ajaran</Label>
+                    <Label htmlFor="grade-year">{t("Tahun ajaran")}</Label>
                     <Select value={filter.year || EMPTY_VALUE} onValueChange={(year) => reload({ academic_year_id: year })}>
                         <SelectTrigger id="grade-year" className="w-full"><SelectValue placeholder="Pilih tahun ajaran" /></SelectTrigger>
                         <SelectContent>
@@ -114,7 +117,7 @@ export default function SchoolGrades(props: Props) {
                     </Select>
                 </div>
                 <div className="grid gap-1.5">
-                    <Label htmlFor="grade-subject">Mata pelajaran</Label>
+                    <Label htmlFor="grade-subject">{t("Mata pelajaran")}</Label>
                     <Select value={filter.subject || EMPTY_VALUE} onValueChange={(value) => setFilter({ ...filter, subject: value === EMPTY_VALUE ? "" : value })}>
                         <SelectTrigger id="grade-subject" className="w-full"><SelectValue placeholder="Pilih mata pelajaran" /></SelectTrigger>
                         <SelectContent>
@@ -124,12 +127,21 @@ export default function SchoolGrades(props: Props) {
                     </Select>
                 </div>
                 <div className="grid gap-1.5">
+                    <Label htmlFor="grade-semester">Semester</Label>
+                    <Select value={filter.semester} onValueChange={(semester) => setFilter({ ...filter, semester })}>
+                        <SelectTrigger id="grade-semester" className="w-full"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                            {props.semesters.map((item) => <SelectItem key={item.value} value={String(item.value)}>{item.label}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="grid gap-1.5">
                     <Label htmlFor="grade-assessment">Nama asesmen</Label>
                     <Input id="grade-assessment" value={filter.assessment} maxLength={120}
                         list="grade-assessments" autoComplete="off"
                         onChange={(event) => pickAssessment(event.target.value)} />
                     <datalist id="grade-assessments">
-                        {props.assessments.map((item) => <option key={item.name} value={item.name} />)}
+                        {props.assessments.filter((item) => String(item.semester) === filter.semester).map((item) => <option key={item.name} value={item.name} />)}
                     </datalist>
                 </div>
                 <div className="grid gap-1.5">
@@ -158,8 +170,8 @@ export default function SchoolGrades(props: Props) {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>NIS</TableHead>
-                                <TableHead>Nama siswa</TableHead>
+                                <TableHead>{t("NIS")}</TableHead>
+                                <TableHead>{t("Nama siswa")}</TableHead>
                                 <TableHead>Nilai / {filter.maxScore}</TableHead>
                                 <TableHead>Catatan</TableHead>
                             </TableRow>

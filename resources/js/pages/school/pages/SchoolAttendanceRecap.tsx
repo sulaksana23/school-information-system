@@ -15,6 +15,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useSchoolTerms } from "@/lib/school-terms";
 
 type RecapRow = {
     enrollment_id: number; student_number: string; student_name: string;
@@ -35,6 +36,7 @@ const csvSafe = (value: unknown) => {
 };
 
 export default function SchoolAttendanceRecap(props: Props) {
+    const t = useSchoolTerms();
     const [year, setYear] = useState(String(props.selected_year ?? ""));
     const [schoolClass, setSchoolClass] = useState(String(props.selected_class ?? ""));
     const [month, setMonth] = useState(props.selected_month);
@@ -131,8 +133,8 @@ export default function SchoolAttendanceRecap(props: Props) {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>NIS</TableHead>
-                            <TableHead>Nama siswa</TableHead>
+                            <TableHead>{t("NIS")}</TableHead>
+                            <TableHead>{t("Nama siswa")}</TableHead>
                             <TableHead className="text-right">Hadir</TableHead>
                             <TableHead className="text-right">Sakit</TableHead>
                             <TableHead className="text-right">Izin</TableHead>

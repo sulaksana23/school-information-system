@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['student_enrollment_id', 'subject_id', 'assessment_name', 'assessment_date', 'score', 'max_score', 'note', 'recorded_by'])]
+#[Fillable(['student_enrollment_id', 'subject_id', 'semester', 'assessment_name', 'assessment_date', 'score', 'max_score', 'note', 'recorded_by'])]
 class Grade extends Model
 {
     use BelongsToTenant;
@@ -17,6 +17,7 @@ class Grade extends Model
     protected function casts(): array
     {
         return [
+            'semester' => 'integer',
             'assessment_date' => 'date',
             'score' => 'decimal:2',
             'max_score' => 'decimal:2',

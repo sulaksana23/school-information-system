@@ -12,6 +12,7 @@ import {
     type FieldSpec,
     type SelectOption,
 } from "@/components/common/SchoolShared";
+import { useSchoolTerms } from "@/lib/school-terms";
 
 type EventRow = {
     id: number; academic_year_id: number | null; year_name: string | null; title: string;
@@ -26,6 +27,7 @@ type FormData = {
 };
 
 export default function SchoolCalendar({ years, selected_year, events, types }: Props) {
+    const t = useSchoolTerms();
     const [editing, setEditing] = useState<EventRow | null>(null);
     const [deleting, setDeleting] = useState<EventRow | null>(null);
     const fields: FieldSpec[] = useMemo(() => [
@@ -117,7 +119,7 @@ export default function SchoolCalendar({ years, selected_year, events, types }: 
                             <TableHead>Tanggal</TableHead>
                             <TableHead>Agenda</TableHead>
                             <TableHead>Jenis</TableHead>
-                            <TableHead>Tahun ajaran</TableHead>
+                            <TableHead>{t("Tahun ajaran")}</TableHead>
                             <TableHead>Keterangan</TableHead>
                             <TableHead className="text-right">Aksi</TableHead>
                         </TableRow>

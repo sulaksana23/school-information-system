@@ -13,6 +13,7 @@ use App\Models\Teacher;
 use App\Models\TeacherAssignment;
 use App\Models\User;
 use App\Services\Tenancy\TenantContext;
+use App\Support\Semester;
 use Illuminate\Support\Facades\DB;
 use Itmm\EasyRepository\Implementations\Eloquent;
 
@@ -85,9 +86,9 @@ class GradeRepositoryImplement extends Eloquent implements GradeRepository
             || SchoolClass::query()->whereKey($classId)->where('homeroom_teacher_id', $teacherId)->exists();
     }
 
-    public function gradeRoster(int $classId, int $yearId, int $subjectId, string $assessmentName): array
+    public function gradeRoster(int $classId, int $yearId, int $subjectId, int $semester, string $assessmentName): array
     {
-        return StudentEnrollment::query()->with(['student', 'grades' => fn ($q) => $q->where('subject_id', $subjectId)->where('assessment_name', $assessmentName)])
+        return StudentEnrollment::query()->with(['student', 'grades' => fn ($q) => $q->where('subject_id', $subjectId)->where('semester', $semester)->where('assessment_name', $assessmentName)])
             ->where('school_class_id', $classId)->where('academic_year_id', $yearId)->where('status', 'active')->orderBy('id')->get()
             ->map(function (StudentEnrollment $row) {
                 $grade = $row->grades->first();
@@ -106,13 +107,19 @@ class GradeRepositoryImplement extends Eloquent implements GradeRepository
         return Grade::query()
             ->whereHas('enrollment', fn ($q) => $q->where('school_class_id', $classId)->where('academic_year_id', $yearId))
             ->where('subject_id', $subjectId)
-            ->selectRaw('assessment_name, min(assessment_date) as first_date, max(max_score) as scale, max(id) as latest_id')
-            ->groupBy('assessment_name')->orderByDesc('latest_id')->toBase()->get()
+            ->selectRaw('assessment_name, semester, min(assessment_date) as first_date, max(max_score) as scale, max(id) as latest_id')
+            ->groupBy('assessment_name', 'semester')->orderByDesc('latest_id')->toBase()->get()
             ->map(fn ($row) => [
                 'name' => $row->assessment_name,
+                'semester' => (int) $row->semester,
                 'date' => $row->first_date === null ? null : substr((string) $row->first_date, 0, 10),
                 'max_score' => (float) $row->scale,
             ])->all();
+    }
+
+    public function semesterForDate(int $yearId, string $date): int
+    {
+        return Semester::forDate(AcademicYear::query()->findOrFail($yearId), $date);
     }
 
     public function classYearSubjectShareTenant(int $classId, int $yearId, int $subjectId): bool
@@ -141,7 +148,7 @@ class GradeRepositoryImplement extends Eloquent implements GradeRepository
                     continue;
                 }
                 $record = Grade::query()->firstOrNew(
-                    ['student_enrollment_id' => $row['enrollment_id'], 'subject_id' => $data['subject_id'], 'assessment_name' => $data['assessment_name']],
+                    ['student_enrollment_id' => $row['enrollment_id'], 'subject_id' => $data['subject_id'], 'semester' => $data['semester'], 'assessment_name' => $data['assessment_name']],
                 );
                 $old = $record->exists ? $this->gradeSnapshot($record) : null;
                 $record->fill(['assessment_date' => $data['assessment_date'] ?? null, 'score' => $score, 'max_score' => $data['max_score'],
@@ -165,6 +172,7 @@ class GradeRepositoryImplement extends Eloquent implements GradeRepository
         $existing = Grade::query()
             ->whereIn('student_enrollment_id', $enrollmentIds)
             ->where('subject_id', $data['subject_id'])
+            ->where('semester', $data['semester'])
             ->where('assessment_name', $data['assessment_name'])
             ->get()
             ->filter(fn (Grade $grade) => $grade->max_score === null || round((float) $grade->max_score, 2) !== round($maxScore, 2));

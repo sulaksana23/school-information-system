@@ -113,7 +113,9 @@ bersifat sementara dan perlu disahkan sebelum memakai data nyata — lihat
 - Nilai per asesmen dengan nilai maksimum yang bisa diatur.
 - Kebijakan kunci nilai per sekolah (`grade_lock_after_days`): setelah N hari sejak tanggal asesmen guru tidak dapat mengoreksi; admin/tata usaha tetap dapat mengoreksi dan setiap perubahan tercatat di audit log. Kosong = tanpa kunci.
 - Laporan akademik: filter tahun ajaran/kelas, cetak, dan unduh CSV.
-- Rapor siswa (`/school/students/{id}/report-card`): nilai per asesmen dan rata-rata per mapel, rekap kehadiran, peringkat kelas, siap cetak/CSV.
+- Jenjang TK, SD, SMP, SMA, SMK, SLB, dan perguruan tinggi (atur di Profil Sekolah). Tingkat kelas mengikuti jenjang; mode perguruan tinggi memakai istilah mahasiswa, dosen, mata kuliah, dan KHS.
+- Rapor per semester (`/school/report-cards`): KKM, predikat, capaian kompetensi, sikap, ekstrakurikuler, prestasi, ketidakhadiran, catatan wali kelas, dan keputusan akhir tahun. Cetak A4 per siswa atau satu kelas, unduh CSV, dan terbitkan ke portal. Wali kelas mengisi kelasnya sendiri; admin/tata usaha semua kelas.
+- KHS dan transkrip perguruan tinggi: SKS, huruf mutu, IPS, dan IPK. Skala huruf mutu dan KKM bawaan ada di `config/school.php`.
 - Rekap absensi bulanan per kelas (`/school/attendance/recap`): jumlah hadir/sakit/izin/alpa tiap siswa, hari tercatat, dan persentase kehadiran; bisa dicetak/CSV.
 - Audit log mencakup nilai, absensi, dan perubahan master data (siswa, guru, kelas, mapel, tahun ajaran) dengan diff sebelum → sesudah.
 - Data yang sudah dipakai absensi, nilai, atau jadwal pelajaran tidak bisa dihapus.
@@ -302,7 +304,7 @@ Bila `id -u` bukan `1000`, sesuaikan juga `UID` dan `GID`. Lalu:
 ```bash
 ./docker.sh up                    # app, nginx, node, mariadb
 ./docker.sh artisan key:generate
-./docker.sh artisan school:demo   # opsional: sekolah fiktif + akun tiap peran
+./docker.sh artisan school:demo   # opsional: sekolah fiktif + akun tiap peran (--level=sd|smp|sma|pt)
 ```
 
 Start pertama butuh beberapa menit karena membangun image, memasang dependensi, dan membuat tabel.

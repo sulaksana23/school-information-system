@@ -23,7 +23,8 @@ The screenshots show the fictional demo school from the quick start below. The i
 - **School records:** students, teachers, classes, subjects and academic years, with CSV import and export for students
 - **Timetables:** lessons that clash for a class or a teacher are rejected
 - **Attendance:** daily records and monthly summaries per class
-- **Grades:** scores per assessment, an optional lock after a set number of days, and printable report cards
+- **Grades:** scores per assessment, an optional lock after a set number of days, and printable A4 report cards per semester
+- **School levels:** kindergarten to vocational school, plus universities with credits, GPA, study results and transcripts
 - **Student portal:** a read-only view of attendance, average grades and timetable
 - **Members:** email invitations and a separate role in each school
 - **Audit log:** changes to grades, attendance and school records, with before and after values
@@ -57,6 +58,8 @@ Set `DB_PASSWORD` in `.env` to a password of your own; the containers won't star
 ```
 
 The first start takes a few minutes: it builds the images, installs the packages and creates the tables. Follow it with `./docker.sh logs app`.
+
+Add `--level=sd`, `sma` or `pt` for a primary school, high school or university.
 
 `school:demo` creates a fictional school with 36 students and four weeks of records, then prints a sign-in for each role. Open `http://localhost:8081` and use one of them.
 

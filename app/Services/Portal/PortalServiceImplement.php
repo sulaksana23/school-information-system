@@ -3,12 +3,16 @@
 namespace App\Services\Portal;
 
 use App\Repositories\Portal\PortalRepository;
+use App\Repositories\ReportCard\ReportCardRepository;
 use App\Support\SchoolClock;
 use Itmm\EasyRepository\Service;
 
 class PortalServiceImplement extends Service
 {
-    public function __construct(protected PortalRepository $mainRepository) {}
+    public function __construct(
+        protected PortalRepository $mainRepository,
+        protected ReportCardRepository $reportCards,
+    ) {}
 
     public function page(int $userId): array
     {
@@ -35,6 +39,7 @@ class PortalServiceImplement extends Service
             ],
             'attendance' => $this->mainRepository->attendanceSummary($student->id, $yearId),
             'grades' => $this->mainRepository->grades($student->id, $yearId),
+            'report_cards' => $this->reportCards->publishedFor($student->id),
             'schedule' => $this->mainRepository->schedule($classId, $yearId),
         ];
     }

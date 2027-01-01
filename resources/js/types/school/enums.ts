@@ -2,7 +2,7 @@
  * Cermin App\Enums\SchoolLevel dan App\Enums\SchoolStatus.
  * Pemetaan label/badge status terpusat di sini (DESIGN §8.5).
  */
-export type SchoolLevel = "tk" | "sd" | "smp" | "sma" | "smk" | "slb";
+export type SchoolLevel = "tk" | "sd" | "smp" | "sma" | "smk" | "slb" | "pt";
 export type SchoolStatus = "negeri" | "swasta";
 
 export const SCHOOL_LEVEL_OPTIONS: { value: SchoolLevel; label: string }[] = [
@@ -12,6 +12,7 @@ export const SCHOOL_LEVEL_OPTIONS: { value: SchoolLevel; label: string }[] = [
     { value: "sma", label: "SMA / MA" },
     { value: "smk", label: "SMK / MAK" },
     { value: "slb", label: "SLB" },
+    { value: "pt", label: "Perguruan Tinggi" },
 ];
 
 export const SCHOOL_STATUS_OPTIONS: { value: SchoolStatus; label: string }[] = [

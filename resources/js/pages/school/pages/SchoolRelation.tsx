@@ -12,6 +12,7 @@ import {
     SchoolPage,
     TableColumn,
 } from "@/components/common/SchoolShared";
+import { useSchoolTerms } from "@/lib/school-terms";
 type FormValue = string | number | boolean | null;
 type Props = {
     type: "enrollments" | "teacher-assignments"; title: string; description: string;
@@ -21,6 +22,7 @@ type Props = {
 };
 function blank(fields: FieldSpec[]) { return Object.fromEntries(fields.map((field) => [field.name, ""])) as Record<string, FormValue>; }
 export default function SchoolRelation(props: Props) {
+    const t = useSchoolTerms();
     const form = useForm<Record<string, FormValue>>(useMemo(() => blank(props.fields), [props.fields]));
     const [deleting, setDeleting] = useState<number | null>(null);
     const storeRoute = props.type === "enrollments" ? "school.enrollments.store" : "school.teacher-assignments.store";
@@ -71,7 +73,7 @@ export default function SchoolRelation(props: Props) {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        {props.columns.map((column) => <TableHead key={column.key}>{column.label}</TableHead>)}
+                        {props.columns.map((column) => <TableHead key={column.key}>{t(column.label)}</TableHead>)}
                         <TableHead className="text-right">Aksi</TableHead>
                     </TableRow>
                 </TableHeader>
