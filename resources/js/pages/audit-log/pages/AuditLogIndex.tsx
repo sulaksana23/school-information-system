@@ -18,6 +18,9 @@ type Log = {
 type Props = { logs: Log[]; pagination: PaginationMeta; selected_type: string | null; types: SelectOption[] };
 
 const FIELD_LABELS: Record<string, string> = {
+    category: "Jenis asesmen", class: "Kelas", year: "Tahun ajaran", courses: "Mata kuliah", title: "Tagihan", period: "Bulan", amount: "Jumlah",
+    due_on: "Jatuh tempo", receipt: "Kuitansi", paid_on: "Tanggal bayar", method: "Cara bayar", void_reason: "Alasan batal",
+    registration_number: "No. pendaftaran", weight_task: "Bobot tugas", weight_practice: "Bobot praktik", weight_midterm: "Bobot UTS", weight_final: "Bobot UAS",
     status: "Status", note: "Catatan", score: "Nilai", max_score: "Nilai maks.", assessment_date: "Tanggal",
     name: "Nama", student_number: "NIS", nisn: "NISN", employee_number: "NIP", email: "Email",
     gender: "Jenis kelamin", grade_level: "Tingkat", section: "Rombel", code: "Kode",

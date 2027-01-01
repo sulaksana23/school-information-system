@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\School;
 
+use App\Enums\AssessmentCategory;
 use App\Services\Tenancy\TenantContext;
 use App\Support\SchoolClock;
 use Illuminate\Foundation\Http\FormRequest;
@@ -25,6 +26,7 @@ class StoreGradesRequest extends FormRequest
             'assessment_name' => ['required', 'string', 'max:120'],
             'assessment_date' => ['nullable', 'date', 'before_or_equal:'.SchoolClock::today()],
             'semester' => ['nullable', 'integer', 'in:1,2'],
+            'category' => ['nullable', Rule::enum(AssessmentCategory::class)],
             'max_score' => ['required', 'numeric', 'gt:0', 'max:1000'],
             'students' => ['required', 'array', 'min:1'],
             'students.*.enrollment_id' => ['required', 'integer', 'distinct', Rule::exists('student_enrollments', 'id')->where('school_id', $schoolId)],

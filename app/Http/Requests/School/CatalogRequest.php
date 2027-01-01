@@ -6,9 +6,12 @@ use App\Services\Tenancy\TenantContext;
 use App\Support\SchoolClock;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class CatalogRequest extends FormRequest
 {
+    private const WEIGHTS = ['weight_task', 'weight_practice', 'weight_midterm', 'weight_final'];
+
     public function authorize(): bool
     {
         return true;
@@ -47,6 +50,7 @@ class CatalogRequest extends FormRequest
                 'name' => ['required', 'string', 'max:255'], 'description' => ['nullable', 'string', 'max:2000'],
                 'subject_group' => ['nullable', 'string', 'max:80'],
                 'passing_score' => ['nullable', 'numeric', 'between:1,99'], 'credits' => ['nullable', 'integer', 'between:1,24'],
+                ...array_fill_keys(self::WEIGHTS, ['nullable', 'integer', 'between:0,100']),
             ],
             'academic-years' => [
                 'name' => ['required', 'string', 'max:20', Rule::unique('academic_years')->ignore($id)->where('school_id', $schoolId)],
@@ -56,5 +60,16 @@ class CatalogRequest extends FormRequest
             ],
             default => [],
         };
+    }
+
+    /** @return list<callable> */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            $total = array_sum(array_map(fn (string $key) => (int) $this->input($key), self::WEIGHTS));
+            if ($this->route('section') === 'subjects' && $total !== 0 && $total !== 100) {
+                $validator->errors()->add('weight_final', "Jumlah bobot harus 100%, sekarang {$total}%. Kosongkan semuanya untuk memakai rata-rata biasa.");
+            }
+        }];
     }
 }

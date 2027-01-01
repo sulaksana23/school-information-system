@@ -3,16 +3,26 @@
 namespace App\Console\Commands;
 
 use App\Enums\AcademicEventType;
+use App\Enums\AdmissionStatus;
+use App\Enums\AssessmentCategory;
 use App\Enums\AttendanceStatus;
+use App\Enums\CourseSelectionStatus;
 use App\Enums\EnrollmentStatus;
+use App\Enums\PaymentMethod;
 use App\Enums\SchoolLevel;
 use App\Enums\SchoolRole;
 use App\Enums\SchoolStatus;
 use App\Models\AcademicEvent;
 use App\Models\AcademicYear;
+use App\Models\AdmissionApplication;
+use App\Models\AdmissionPeriod;
 use App\Models\Attendance;
+use App\Models\CourseSelection;
+use App\Models\CourseSelectionItem;
 use App\Models\Grade;
+use App\Models\Invoice;
 use App\Models\LessonSchedule;
+use App\Models\Payment;
 use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\Student;
@@ -158,6 +168,7 @@ class DemoSchoolCommand extends Command
         $subjects = collect($this->preset['subjects'])
             ->map(fn (string $name, string $code) => Subject::query()->create([
                 'code' => $code, 'name' => $name, 'credits' => $level->isCollege() ? 3 : null,
+                'weight_task' => 40, 'weight_final' => 60,
             ]))
             ->values();
 
@@ -168,6 +179,16 @@ class DemoSchoolCommand extends Command
             ]);
             $this->seedTimetable($class, $classIndex, $year, $subjects, $teachers);
             $this->seedStudents($class, $classIndex, $year, $subjects, $users, $today);
+        }
+
+        $nextYear = AcademicYear::query()->create([
+            'name' => ($startYear + 1).'/'.($startYear + 2), 'starts_at' => ($startYear + 1).'-07-01',
+            'ends_at' => ($startYear + 2).'-06-30', 'is_active' => false,
+        ]);
+        $this->seedInvoices($year, $users['staff'], $today);
+        $this->seedAdmissions($nextYear, $today);
+        if ($level->isCollege()) {
+            $this->seedCourseSelections($school, $year);
         }
 
         foreach ([
@@ -245,12 +266,74 @@ class DemoSchoolCommand extends Command
                     foreach (['Tugas 1', 'Ujian Akhir'] as $a => $assessment) {
                         Grade::query()->create([
                             'student_enrollment_id' => $enrollment->id, 'subject_id' => $subject->id, 'semester' => $semester,
-                            'assessment_name' => $assessment, 'assessment_date' => $date->subDays(7 - $a * 7)->max($year->starts_at)->toDateString(),
+                            'assessment_name' => $assessment, 'category' => $a === 0 ? AssessmentCategory::TASK : AssessmentCategory::FINAL,
+                            'assessment_date' => $date->subDays(7 - $a * 7)->max($year->starts_at)->toDateString(),
                             'score' => 68 + ($number * 5 + $s * 7 + $a * 11 + $semester * 3) % 31, 'max_score' => 100,
                             'recorded_by' => $users['teacher']->id,
                         ]);
                     }
                 }
+            }
+        }
+    }
+
+    /** Tiga bulan terakhir: bulan lama lunas, bulan lalu sebagian, bulan ini belum dibayar. */
+    private function seedInvoices($year, User $staff, CarbonImmutable $today): void
+    {
+        $receipt = 0;
+        foreach (StudentEnrollment::query()->where('academic_year_id', $year->id)->get() as $i => $enrollment) {
+            foreach ([2, 1, 0] as $back) {
+                $month = $today->startOfMonth()->subMonths($back);
+                $period = $month->toDateString();
+                $invoice = Invoice::query()->create([
+                    'student_id' => $enrollment->student_id, 'academic_year_id' => $year->id, 'title' => 'SPP', 'period' => $period,
+                    'amount' => 250000, 'due_on' => $month->day(10)->toDateString(),
+                    'active_key' => Invoice::keyFor($enrollment->student_id, 'SPP', $period),
+                ]);
+                $paid = match (true) {
+                    $back === 2 => 250000,
+                    $back === 1 => $i % 3 === 0 ? 100000 : 250000,
+                    default => 0,
+                };
+                if ($paid > 0) {
+                    Payment::query()->create([
+                        'invoice_id' => $invoice->id, 'receipt_sequence' => ++$receipt, 'amount' => $paid, 'paid_on' => $month->day(8)->toDateString(),
+                        'method' => PaymentMethod::CASH, 'received_by' => $staff->id,
+                    ]);
+                }
+            }
+        }
+    }
+
+    private function seedAdmissions($nextYear, CarbonImmutable $today): void
+    {
+        $period = AdmissionPeriod::query()->create([
+            'academic_year_id' => $nextYear->id, 'name' => 'Gelombang 1', 'opens_on' => $today->subDays(7)->toDateString(),
+            'closes_on' => $today->addDays(60)->toDateString(), 'quota' => 60, 'description' => 'Pendaftaran tidak dipungut biaya.',
+        ]);
+        foreach ([['Nadia Contoh', 'female', AdmissionStatus::SUBMITTED], ['Omar Contoh', 'male', AdmissionStatus::VERIFIED], ['Putri Contoh', 'female', AdmissionStatus::ACCEPTED]] as $i => [$name, $gender, $status]) {
+            AdmissionApplication::query()->create([
+                'admission_period_id' => $period->id, 'registration_number' => sprintf('DEMO-%d-%03d', $period->id, $i + 1), 'name' => $name, 'gender' => $gender,
+                'birth_date' => ($today->year - $this->preset['age'] + 1).'-03-15', 'previous_school' => 'Sekolah Contoh', 'study_program' => $this->preset['program'],
+                'guardian_name' => 'Wali Contoh', 'phone' => '080000000000', 'address' => 'Jalan Contoh No. 2', 'status' => $status,
+            ]);
+        }
+    }
+
+    /** KRS semester 2: satu disetujui, satu menunggu, sisanya belum mengisi. */
+    private function seedCourseSelections(School $school, $year): void
+    {
+        $school->forceFill(['course_selection_semester' => 2])->save();
+        $enrollments = StudentEnrollment::query()->where('academic_year_id', $year->id)->orderBy('id')->skip(1)->take(2)->get();
+        foreach ($enrollments as $i => $enrollment) {
+            $selection = CourseSelection::query()->create([
+                'student_enrollment_id' => $enrollment->id, 'semester' => 2,
+                'status' => $i === 0 ? CourseSelectionStatus::APPROVED : CourseSelectionStatus::SUBMITTED, 'submitted_at' => now(),
+            ]);
+            foreach (TeacherAssignment::query()->where('school_class_id', $enrollment->school_class_id)->pluck('subject_id') as $subjectId) {
+                CourseSelectionItem::query()->create([
+                    'course_selection_id' => $selection->id, 'school_class_id' => $enrollment->school_class_id, 'subject_id' => $subjectId,
+                ]);
             }
         }
     }

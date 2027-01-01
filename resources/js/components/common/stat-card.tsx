@@ -41,7 +41,7 @@ export function StatCard({ title, value, icon: Icon, tone = "brand", subtitle, s
                     </div>
                 </div>
                 <p className="truncate pb-1.5 text-lg font-semibold leading-tight tabular-nums text-secondary-foreground">
-                    {isInteger ? animated.toLocaleString() : value.toLocaleString(undefined, { maximumFractionDigits: 1 })}
+                    {isInteger ? animated.toLocaleString("id-ID") : value.toLocaleString("id-ID", { maximumFractionDigits: 1 })}
                     {suffix && <span className="ml-0.5 text-sm font-medium text-muted-foreground">{suffix}</span>}
                 </p>
                 {subtitle && <p className="truncate text-[13px] text-muted-foreground">{subtitle}</p>}

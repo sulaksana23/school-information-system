@@ -13,20 +13,20 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { Panel, SchoolPage, SelectOption } from "@/components/common/SchoolShared";
+import { Panel, SchoolField, SchoolPage, SelectOption } from "@/components/common/SchoolShared";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Lock } from "lucide-react";
 import { useSchoolTerms } from "@/lib/school-terms";
 type StudentRow = { enrollment_id: number; student_number: string; name: string; score: string | number | null; note: string };
 type GradeForm = {
     school_class_id: string; academic_year_id: string; subject_id: string; assessment_name: string;
-    assessment_date: string; max_score: string | number; semester: number; students: StudentRow[];
+    assessment_date: string; max_score: string | number; semester: number; category: string; students: StudentRow[];
 };
 type Props = {
     years: SelectOption[]; classes: SelectOption[]; subjects: SelectOption[]; selected_year: number | null;
     selected_class: number | null; selected_subject: number | null; assessment_name: string;
     assessment_date: string; max_score: number; students: StudentRow[];
-    semester: number; semesters: SelectOption[];
+    semester: number; semesters: SelectOption[]; category: string; categories: SelectOption[];
     assessments: Array<{ name: string; semester: number; date: string | null; max_score: number }>;
     grade_lock?: { days: number | null; locked: boolean };
 };
@@ -41,7 +41,7 @@ export default function SchoolGrades(props: Props) {
     const form = useForm<GradeForm>({
         school_class_id: String(props.selected_class ?? ""), academic_year_id: String(props.selected_year ?? ""),
         subject_id: String(props.selected_subject ?? ""), assessment_name: props.assessment_name,
-        assessment_date: props.assessment_date, max_score: props.max_score, semester: props.semester, students: props.students,
+        assessment_date: props.assessment_date, max_score: props.max_score, semester: props.semester, category: props.category, students: props.students,
     });
     useEffect(() => {
         setFilter({
@@ -52,10 +52,10 @@ export default function SchoolGrades(props: Props) {
         form.setData({
             school_class_id: String(props.selected_class ?? ""), academic_year_id: String(props.selected_year ?? ""),
             subject_id: String(props.selected_subject ?? ""), assessment_name: props.assessment_name,
-            assessment_date: props.assessment_date, max_score: props.max_score, semester: props.semester, students: props.students,
+            assessment_date: props.assessment_date, max_score: props.max_score, semester: props.semester, category: props.category, students: props.students,
         });
         form.clearErrors();
-    }, [props.selected_year, props.selected_class, props.selected_subject, props.assessment_name, props.assessment_date, props.max_score, props.semester, props.students]);
+    }, [props.selected_year, props.selected_class, props.selected_subject, props.assessment_name, props.assessment_date, props.max_score, props.semester, props.category, props.students]);
     const loadRoster = () => router.get(route("school.grades.index"), {
         academic_year_id: filter.year, school_class_id: filter.schoolClass, subject_id: filter.subject,
         semester: filter.semester, assessment_name: filter.assessment, assessment_date: filter.date, max_score: filter.maxScore,
@@ -167,6 +167,11 @@ export default function SchoolGrades(props: Props) {
                 <p className="py-10 text-center text-sm text-muted-foreground">Belum ada siswa aktif pada kelas dan tahun ajaran ini.</p>
             ) : (
                 <form onSubmit={submit} className="space-y-4">
+                    <div className="max-w-xs">
+                        <SchoolField field={{ name: "category", label: "Jenis asesmen", type: "select", options: props.categories }} value={form.data.category} error={form.errors.category}
+                            onChange={(value) => value && form.setData("category", String(value))} />
+                        <p className="mt-1 text-xs text-muted-foreground">{t("Dipakai bila mata pelajaran ini memiliki bobot nilai.")}</p>
+                    </div>
                     <Table>
                         <TableHeader>
                             <TableRow>

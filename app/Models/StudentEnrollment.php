@@ -49,6 +49,11 @@ class StudentEnrollment extends Model
         return $this->hasMany(ReportCard::class);
     }
 
+    public function courseSelections(): HasMany
+    {
+        return $this->hasMany(CourseSelection::class);
+    }
+
     public function grades(): HasMany
     {
         return $this->hasMany(Grade::class);

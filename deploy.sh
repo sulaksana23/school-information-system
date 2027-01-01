@@ -401,6 +401,20 @@ if [ ! -f .env ]; then
   prompt HOST_GID "GID (isi dari shared group provision-project-group.sh kalau multi-dev, kalau tidak: $DETECTED_GID)" "$DETECTED_GID"
   prompt HOST_GRP "Nama group (GRP)" "appuser"
 
+  # ---- alamat aplikasi & email ------------------------------------------------
+  echo ""
+  action "Alamat aplikasi & pengirim email"
+  info "Tautan di email undangan dan reset kata sandi memakai alamat ini."
+  prompt APP_URL "Alamat aplikasi (mis. https://sekolah.sch.id)" "http://localhost:${APP_PORT}"
+  ask_yn WANT_MAIL "Isi SMTP sekarang? (tanpa SMTP, email tidak terkirim)" "n" "Ya" "Nanti saja"
+  if [ "$WANT_MAIL" = "true" ]; then
+    prompt MAIL_HOST "Server SMTP" "smtp.gmail.com"
+    prompt MAIL_PORT "Port SMTP (587 atau 465)" "587"
+    prompt MAIL_USERNAME "Username SMTP" ""
+    prompt_secret MAIL_PASSWORD "Password SMTP"
+    prompt MAIL_FROM_ADDRESS "Alamat pengirim" "$MAIL_USERNAME"
+  fi
+
   # ---- tulis ke .env ----------------------------------------------------------
   echo ""
   action "Menulis .env"
@@ -459,24 +473,23 @@ if [ ! -f .env ]; then
     set_env "APP_LOGIN_URL" "$APP_LOGIN_URL"
     set_env "APP_ROUTE_HOME_NAME" "home"
   fi
+  set_env "APP_URL" "$APP_URL"
+  if [ "$WANT_MAIL" = "true" ]; then
+    set_env "MAIL_MAILER" "smtp"
+    set_env "MAIL_HOST" "$MAIL_HOST"
+    set_env "MAIL_PORT" "$MAIL_PORT"
+    set_env "MAIL_USERNAME" "\"$MAIL_USERNAME\""
+    set_env "MAIL_PASSWORD" "\"$MAIL_PASSWORD\""
+    set_env "MAIL_FROM_ADDRESS" "\"$MAIL_FROM_ADDRESS\""
+  fi
   success ".env sudah ditulis."
 fi
 
-# ==== 3. docker.sh up + generate APP_KEY kalau masih kosong ==================
-action "Menjalankan docker.sh up"
-./docker.sh up
-
-APP_KEY_VAL="$(grep '^APP_KEY=' .env 2>/dev/null | tail -n1 | cut -d= -f2-)"
-if [ -z "$APP_KEY_VAL" ]; then
-  action "APP_KEY kosong, generate lewat artisan"
-  ./docker.sh artisan key:generate --force
-fi
-
-# ==== 4. Nilai produksi yang aman =============================================
+# ==== 3. Nilai produksi yang aman =============================================
 # .env hasil wizard mewarisi nilai .env.example (APP_DEBUG=true, APP_ENV=local,
 # MAIL_MAILER=log, route contoh aktif). Server ini melayani pengguna sungguhan,
-# jadi nilai itu ditimpa di sini — kecuali operator sudah memilih lain sendiri
-# lewat variabel lingkungan DEPLOY_*.
+# jadi nilai itu ditimpa di sini, SEBELUM container dijalankan: container membaca
+# APP_ENV saat mulai untuk memilih build produksi dan menyalakan jadwal cadangan.
 set_env() {
   local key="$1" value="$2"
   if grep -q "^${key}=" .env; then
@@ -485,6 +498,7 @@ set_env() {
     echo "${key}=${value}" >> .env
   fi
 }
+get_env() { grep "^$1=" .env 2>/dev/null | tail -n1 | cut -d= -f2- | tr -d '"' || true; }
 
 action "Menerapkan konfigurasi produksi"
 set_env "APP_ENV" "${DEPLOY_APP_ENV:-production}"
@@ -495,13 +509,70 @@ set_env "EXAMPLE_ENABLED" "false"
 if [ -n "${DEPLOY_MAIL_MAILER:-}" ]; then
   set_env "MAIL_MAILER" "$DEPLOY_MAIL_MAILER"
 fi
+# HTTPS biasanya diakhiri di reverse proxy pada server ini (jaringan Docker).
+if [[ "$(get_env APP_URL)" == https://* ]]; then
+  set_env "SESSION_SECURE_COOKIE" "true"
+  if [ -z "$(get_env TRUSTED_PROXIES)" ]; then
+    set_env "TRUSTED_PROXIES" "172.16.0.0/12"
+  fi
+fi
 success "APP_ENV/APP_DEBUG/EXAMPLE_ENABLED sudah diset untuk produksi."
 
-if [ "${DEPLOY_MAIL_MAILER:-log}" = "log" ]; then
-  warn "MAIL_MAILER masih 'log': email reset kata sandi TIDAK terkirim."
-  warn "Set DEPLOY_MAIL_MAILER (smtp/resend dsb.) lalu jalankan ulang ./deploy.sh."
+# ==== 4. Jalankan container dengan kode terbaru ===============================
+RUNNING_BEFORE="$(docker compose ps -q --status running app 2>/dev/null || true)"
+# Cache deploy sebelumnya masih menyimpan nilai .env lama.
+rm -f bootstrap/cache/config.php bootstrap/cache/routes-*.php
+
+action "Menjalankan docker.sh up"
+./docker.sh up
+
+# Container yang sudah berjalan tidak membaca ulang kode: dimulai ulang supaya
+# composer install dan build tampilan berjalan untuk versi yang baru ditarik.
+if [ -n "$RUNNING_BEFORE" ]; then
+  action "Memulai ulang aplikasi untuk memuat kode terbaru"
+  docker compose restart app
+  if [ -n "$(docker compose ps -q node 2>/dev/null || true)" ]; then
+    docker compose restart node
+  fi
+  docker compose restart nginx
 fi
+
+action "Menunggu aplikasi siap (composer install bisa beberapa menit)"
+READY="false"
+for _ in $(seq 1 120); do
+  if docker compose exec -T app php -r 'exit(@fsockopen("127.0.0.1", 9000) ? 0 : 1);' >/dev/null 2>&1; then
+    READY="true"
+    break
+  fi
+  sleep 5
+done
+if [ "$READY" != "true" ]; then
+  echo "Error: aplikasi belum siap setelah 10 menit. Periksa: ./docker.sh logs app" >&2
+  exit 1
+fi
+
+if [ -z "$(get_env APP_KEY)" ]; then
+  action "APP_KEY kosong, generate lewat artisan"
+  docker compose exec -T app php artisan key:generate --force
+fi
+
+# ==== 5. Cadangan, lalu struktur basis data terbaru ===========================
+if docker compose exec -T app php artisan migrate:status >/dev/null 2>&1; then
+  action "Mencadangkan basis data sebelum migrasi"
+  docker compose exec -T app php artisan school:backup --no-prune || {
+    echo "Error: cadangan gagal, migrasi dibatalkan. Tidak ada tabel yang diubah." >&2
+    exit 1
+  }
+fi
+action "Menjalankan migrasi basis data"
+docker compose exec -T app php artisan migrate --force
 
 # Cache konfigurasi supaya nilai .env baru benar-benar dipakai proses PHP-FPM.
 action "Membangun cache konfigurasi & route"
-./docker.sh artisan optimize || warn "artisan optimize gagal — periksa log container app."
+docker compose exec -T app php artisan optimize || warn "artisan optimize gagal — periksa log container app."
+
+if [ "$(get_env MAIL_MAILER)" = "log" ] || [ -z "$(get_env MAIL_MAILER)" ]; then
+  warn "SMTP belum diisi: email undangan dan reset kata sandi TIDAK terkirim."
+  warn "Isi MAIL_* di .env, lalu jalankan ulang ./deploy.sh."
+fi
+success "Deploy selesai. Tampilan baru menyusul setelah build selesai: ./docker.sh logs node"

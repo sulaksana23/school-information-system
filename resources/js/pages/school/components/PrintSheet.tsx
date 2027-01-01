@@ -56,7 +56,8 @@ export function Letterhead({ school, title }: { school: ReportSchool; title: str
     const contact = [school.phone && `Telp. ${school.phone}`, school.email, school.website].filter(Boolean).join(" · ");
     return (
         <header>
-            <div className="border-b-2 border-black pb-2 text-center">
+            <div className="relative flex min-h-16 flex-col justify-center border-b-2 border-black px-20 pb-2 text-center">
+                {school.logo_url && <img src={school.logo_url} alt="" className="absolute left-0 top-0 size-16 object-contain" />}
                 <p className="text-base font-bold uppercase">{school.name}</p>
                 {school.address && <p>{[school.address, school.city].filter(Boolean).join(", ")}</p>}
                 {contact && <p>{contact}</p>}

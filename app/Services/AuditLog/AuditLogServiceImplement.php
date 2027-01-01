@@ -16,6 +16,11 @@ class AuditLogServiceImplement extends Service
         'classes' => 'Kelas',
         'subjects' => 'Mata pelajaran',
         'academic-years' => 'Tahun ajaran',
+        'enrollments' => 'Penempatan',
+        'course-selections' => 'KRS',
+        'invoices' => 'Tagihan',
+        'payments' => 'Pembayaran',
+        'admissions' => 'PPDB',
     ];
 
     public function __construct(protected AuditLogRepository $mainRepository) {}

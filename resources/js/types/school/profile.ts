@@ -7,6 +7,7 @@ import type { SchoolLevel, SchoolStatus } from "./enums";
 export interface SchoolProfile {
     id: number;
     name: string;
+    logo_url: string | null;
     npsn: string | null;
     level: SchoolLevel | null;
     level_label: string | null;

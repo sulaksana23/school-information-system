@@ -9,7 +9,7 @@ import { Panel } from "@/components/common/SchoolShared";
 import { cn } from "@/lib/utils";
 
 /**
- * Impor/ekspor data siswa berbasis CSV. Impor bersifat all-or-nothing:
+ * Impor/ekspor data siswa (Excel atau CSV). Impor bersifat all-or-nothing:
  * bila ada baris tidak valid, tidak ada data yang disimpan dan pesan
  * kesalahan menyebut nomor barisnya.
  */
@@ -29,16 +29,16 @@ export default function StudentImportPanel() {
     };
     return <Panel
         title="Impor / ekspor data siswa"
-        description="Tambah siswa secara massal dari CSV, atau unduh seluruh data siswa (tanpa arsip) sebagai CSV."
+        description="Tambah siswa secara massal dari Excel atau CSV, atau unduh seluruh data siswa (tanpa arsip)."
     >
         <form onSubmit={submit} className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
             <div className="grid gap-1.5">
-                <Label htmlFor="student-csv">Berkas CSV</Label>
+                <Label htmlFor="student-file">Berkas Excel atau CSV</Label>
                 <Input
                     key={inputKey}
-                    id="student-csv"
+                    id="student-file"
                     type="file"
-                    accept=".csv,text/csv"
+                    accept=".xlsx,.csv,text/csv"
                     aria-invalid={Boolean(form.errors.file)}
                     onChange={(event) => form.setData("file", event.currentTarget.files?.[0] ?? null)}
                 />
@@ -52,7 +52,7 @@ export default function StudentImportPanel() {
             <div className="flex flex-wrap gap-2">
                 <Button type="submit" disabled={form.processing || !form.data.file}>
                     <Upload aria-hidden="true" />
-                    {form.processing ? "Mengimpor…" : "Impor CSV"}
+                    {form.processing ? "Mengimpor…" : "Impor"}
                 </Button>
                 <a className={cn(buttonVariants({ variant: "outline" }))} href={route("school.students.import-template")}>
                     <Download aria-hidden="true" />
@@ -60,7 +60,11 @@ export default function StudentImportPanel() {
                 </a>
                 <a className={cn(buttonVariants({ variant: "outline" }))} href={route("school.students.export")}>
                     <Download aria-hidden="true" />
-                    Ekspor data
+                    Ekspor Excel
+                </a>
+                <a className={cn(buttonVariants({ variant: "outline" }))} href={route("school.students.export", { format: "csv" })}>
+                    <Download aria-hidden="true" />
+                    Ekspor CSV
                 </a>
             </div>
         </form>

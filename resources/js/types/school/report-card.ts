@@ -1,6 +1,6 @@
 /** Cermin App\Services\ReportCard\ReportCardServiceImplement::document(). */
 export interface ReportSchool {
-    name: string | null; npsn: string | null; level: string | null; address: string | null; city: string | null;
+    name: string | null; logo_url: string | null; npsn: string | null; level: string | null; address: string | null; city: string | null;
     phone: string | null; email: string | null; website: string | null;
     headmaster_name: string | null; headmaster_number: string | null;
 }
@@ -11,7 +11,7 @@ export interface ReportStudent {
 }
 
 export interface ReportAssessment {
-    name: string; date: string | null; score: number | null; max_score: number | null;
+    name: string; category: string; category_label: string; date: string | null; score: number | null; max_score: number | null;
     percentage: number | null; note: string | null;
 }
 
@@ -19,7 +19,7 @@ export interface ReportSubject {
     subject_id: number; subject: string | null; subject_code: string | null; subject_group: string | null;
     credits: number | null; passing_score: number; average: number | null; predicate: string | null; passed: boolean;
     note: string | null; description: string | null; letter: string | null; points: number | null;
-    assessments: ReportAssessment[];
+    weights: Record<string, number> | null; missing_categories: string[]; assessments: ReportAssessment[];
 }
 
 export interface Extracurricular { name: string; grade: string | null; note: string | null }

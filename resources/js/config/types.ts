@@ -6,6 +6,8 @@ export interface MenuLink {
     path: string;
     /** Menu disembunyikan bila pengguna tidak punya permission ini. */
     permission?: string;
+    /** Hanya tampil untuk perguruan tinggi. */
+    collegeOnly?: boolean;
 }
 
 export interface MenuHeading {

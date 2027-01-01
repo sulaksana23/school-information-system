@@ -14,16 +14,16 @@ class ImportStudentsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'file' => ['required', 'file', 'mimes:csv,txt', 'extensions:csv,txt', 'max:2048'],
+            'file' => ['required', 'file', 'mimes:csv,txt,xlsx', 'extensions:csv,txt,xlsx', 'max:2048'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'file.required' => 'Pilih berkas CSV yang akan diimpor.',
-            'file.mimes' => 'Berkas harus berformat CSV.',
-            'file.extensions' => 'Berkas harus berekstensi .csv atau .txt.',
+            'file.required' => 'Pilih berkas Excel atau CSV yang akan diimpor.',
+            'file.mimes' => 'Berkas harus berformat Excel (.xlsx) atau CSV.',
+            'file.extensions' => 'Berkas harus berekstensi .xlsx, .csv, atau .txt.',
             'file.max' => 'Ukuran berkas maksimal 2 MB.',
         ];
     }

@@ -2,6 +2,7 @@
 
 namespace App\Services\Grade;
 
+use App\Enums\AssessmentCategory;
 use App\Enums\SchoolRole;
 use App\Models\School;
 use App\Models\User;
@@ -48,6 +49,7 @@ class GradeServiceImplement extends Service
             'selected_year' => $yearId ?: null, 'selected_class' => $classId ?: null, 'selected_subject' => $subjectId ?: null,
             'assessment_name' => $assessment, 'assessment_date' => $assessmentDate,
             'semester' => $semester, 'semesters' => Semester::options(),
+            'category' => $stored['category'] ?? AssessmentCategory::guess($assessment)->value, 'categories' => AssessmentCategory::options(),
             'max_score' => $maxScore, 'students' => $roster, 'assessments' => $assessments,
             'grade_lock' => [
                 'days' => $this->lockAfterDays(),
@@ -80,6 +82,8 @@ class GradeServiceImplement extends Service
                 'students' => "Nilai untuk asesmen ini sudah dikunci ({$days} hari setelah tanggal asesmen). Hubungi administrator sekolah untuk koreksi.",
             ]);
         }
+
+        $data['category'] ??= $stored['category'] ?? AssessmentCategory::guess($data['assessment_name'])->value;
 
         foreach ($data['students'] as $row) {
             if (isset($row['score']) && $row['score'] !== '' && (float) $row['score'] > (float) $data['max_score']) {
@@ -114,7 +118,7 @@ class GradeServiceImplement extends Service
             : School::query()->whereKey($schoolId)->value('grade_lock_after_days');
     }
 
-    /** @param list<array{name: string, semester: int, date: ?string, max_score: float}> $assessments */
+    /** @param list<array{name: string, semester: int, category: string, date: ?string, max_score: float}> $assessments */
     private function storedAssessment(array $assessments, string $name, ?int $semester = null): ?array
     {
         return collect($assessments)->first(fn (array $row) => mb_strtolower($row['name']) === mb_strtolower($name)

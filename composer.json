@@ -6,11 +6,12 @@
     "keywords": ["school", "laravel", "inertia", "react"],
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "inertiajs/inertia-laravel": "^3.7",
         "itmm/easy-repository": "^2.0",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
+        "openspout/openspout": "^5.21",
         "tightenco/ziggy": "^2.6"
     },
     "require-dev": {

@@ -53,7 +53,7 @@ Aturan kerja:
 | Item | Nilai |
 |---|---|
 | Versi | PHP 8.4, Node 22, Laravel (lihat `composer.json`), Inertia v2, React + TS strict, TanStack Query v5 / Table v8 |
-| Domain (folder `api/` & menu) | `auth` (login, daftar, reset kata sandi); `tenancy` (sekolah aktif + pemilih sekolah); `school` (master data, penempatan, absensi, nilai, laporan); `member` (kelola anggota sekolah); `audit-log` (riwayat perubahan nilai/absensi) |
+| Domain (folder `api/` & menu) | `auth` (login, daftar, reset kata sandi); `tenancy` (sekolah aktif + pemilih sekolah); `school` (master data, penempatan, absensi, nilai, laporan); `member` (kelola anggota sekolah); `audit-log` (riwayat perubahan); `landing` (halaman depan + PPDB publik) |
 | Repository pattern | `itmm/easy-repository` (`make:repository X --service`) |
 | Sumber permission | Peran keanggotaan per sekolah (`SchoolRole` di `school_memberships`) + Gate `school.manage`, `school.academic`, `school.report`, `school.members` (khusus admin) milik sekolah aktif (TenantContext); hak akses juga dibagikan ke menu Inertia |
 | Multi-tenant | Tenant = `schools`; konteks sekolah aktif dari sesi dibentuk middleware `tenant.context` **hanya dari keanggotaan sah**; fail-closed (tanpa konteks = tanpa data + Gate gagal). Semua model data sekolah memakai trait `BelongsToTenant`. |
@@ -81,14 +81,16 @@ Verifikasi 2026-12-07 (lanjutan): `php artisan test` **152 passed (1021 assertio
 
 Perbaikan 2027-01-01, dijaga `tests/Feature/School/RecordIntegrityTest.php` dan `tests/Feature/Console/DemoSchoolCommandTest.php`: kunci nilai memeriksa tanggal asesmen tersimpan, asesmen lama dibuka dengan tanggal dan skala aslinya, status penempatan bisa diubah, rekap mencakup hari terakhir bulan, peringkat sama untuk rata-rata sama, tautan portal dilepas saat anggota dicabut, data yang dipakai jadwal tidak bisa dihapus, impor CSV tercatat di audit log, waktu tampil memakai zona sekolah, pesan validasi berbahasa Indonesia (`lang/id`), dan `school:demo` untuk data contoh.
 
-Rapor per semester dan jenjang, 2027-01-01, dijaga `tests/Feature/School/SemesterReportCardTest.php`: `grades.semester` (kunci unik per semester), tabel `report_cards` (isian wali kelas + `published_at`), `App\Support\Semester` (batas semester), `App\Support\GradeScale` (predikat dan huruf mutu), `SchoolLevel::PT`, KHS/transkrip, cetak per siswa/kelas, dan `school:demo --level=`. Istilah kampus diganti di frontend lewat `useSchoolTerms()` (`resources/js/lib/school-terms.ts`); teks baru cukup ditulis dengan istilah sekolah. Rapor terbit tetap membaca nilai terbaru, jadi koreksi nilai setelah terbit langsung terlihat di portal.
+Rapor per semester dan jenjang, 2027-01-01, dijaga `tests/Feature/School/SemesterReportCardTest.php`: `grades.semester` (kunci unik per semester), tabel `report_cards` (isian wali kelas + `published_at`), `App\Support\Semester` (batas semester), `App\Support\GradeScale` (predikat dan huruf mutu), `SchoolLevel::PT`, KHS/transkrip, cetak per siswa/kelas, dan `school:demo --level=`. Istilah kampus diganti di frontend lewat `useSchoolTerms()` (`resources/js/lib/school-terms.ts`); teks baru cukup ditulis dengan istilah sekolah. Rapor terbit dikunci: salinannya disimpan di `report_cards.published_document`, nilai yang berubah sesudahnya ditandai `outdated`, dan baru masuk portal setelah ditarik lalu diterbitkan lagi.
+
+Fitur administrasi, 2027-01-01: bobot nilai per mapel (`App\Support\FinalScore`, `AssessmentCategory`), logo sekolah di tabel `school_logos`, kenaikan kelas (`Promotion`; penempatan lama baru ditutup bila tahunnya sudah berakhir), KRS (`CourseSelection`; KRS disetujui menentukan daftar nilai), tagihan dan pembayaran (`Finance`; pembayaran dibatalkan, tidak dihapus), PPDB (`Admission`, publik di `/ppdb`), dan Excel lewat `App\Support\Spreadsheet`. Dijaga `tests/Feature/School/{AssessmentWeight,SchoolLogo,Promotion,CourseSelection,Finance,Admission}Test.php`. Menu khusus kampus memakai `collegeOnly` di `menu.config.tsx`. `deploy.sh` memuat ulang kode, mencadangkan, lalu migrasi.
 
 Belum ada (urut prioritas):
 1. **API auth** (Sanctum/token) untuk integrasi luar; web masih session guard. Verifikasi email, undangan anggota, kalender/jadwal, kunci nilai, portal siswa, rapor, rekap absensi, audit master data, dan `school:backup` sudah selesai.
 2. **Persetujuan koreksi nilai** (dua tingkat / kunci per semester) — dasar kunci nilai + audit log sudah ada; alur persetujuan masih keputusan sekolah.
-3. **KRS per mahasiswa** (kampus memakai paket mata kuliah per kelas) dan **bobot asesmen** (nilai akhir = rata-rata biasa); impor/ekspor **Excel** (CSV sudah ada); konsolidasi laporan lintas sekolah.
+3. **Pembayaran online** (pembayaran dicatat petugas), **unggah berkas dan email PPDB**, serta konsolidasi laporan lintas sekolah.
 4. **Cakupan terjemahan**: i18n sudah tersambung (5 bahasa, switcher di menu user), tetapi baru 6 kunci `COMMON.*` + 14 kunci `USER.MENU.*` yang diterjemahkan. Halaman aplikasi masih teks Indonesia langsung — perlu keputusan apakah seluruh UI dilokalisasi atau cukup Bahasa Indonesia.
-5. **Operasional produksi**: cron `schedule:run` untuk cadangan harian (perintah + jadwal sudah ada, tinggal dipasang di server), konfigurasi mailer (undangan & reset kata sandi bergantung padanya), dan monitoring. `deploy.sh` memaksa `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning`, `EXAMPLE_ENABLED=false` + `artisan optimize`, dan memberi peringatan bila `MAIL_MAILER` masih `log`.
+5. **Operasional produksi**: salinan cadangan ke luar server (jadwal harian jalan otomatis di container produksi), konfigurasi mailer (undangan & reset kata sandi bergantung padanya), dan monitoring. `deploy.sh` memaksa `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning`, `EXAMPLE_ENABLED=false` + `artisan optimize`, dan memberi peringatan bila `MAIL_MAILER` masih `log`.
 
 ### Perbaikan yang sudah diterapkan (2026-12-07)
 Bukan lagi temuan terbuka — sudah diperbaiki dan dijaga test:
@@ -105,7 +107,7 @@ Bukan lagi temuan terbuka — sudah diperbaiki dan dijaga test:
 
 ### Catatan desain yang tersisa (sengaja, bukan bug)
 - Statistik dasbor "absen hari ini" menghitung hari berjalan penuh; belum ada konsep jam pelajaran/sesi.
-- Laporan menghitung rata-rata per baris nilai (`score*100/max_score`), sehingga asesmen dengan bobot berbeda tidak dibobot — bobot asesmen belum jadi kebutuhan.
+- Nilai akhir dihitung `FinalScore`: berbobot bila mapel punya bobot, selain itu rata-rata biasa (`score*100/max_score`).
 - Adapter Inertia di server `inertiajs/inertia-laravel` v3.7, klien `@inertiajs/react` v2.3 (protokol v2).
 
 ## Paseo request workflow

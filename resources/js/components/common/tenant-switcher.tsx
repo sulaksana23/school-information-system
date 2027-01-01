@@ -8,6 +8,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import { useSchoolTerms } from "@/lib/school-terms";
 import type { PageProps } from "@/types/common/page-props";
 
 /** Label peran keanggotaan sekolah (cermin App\Enums\SchoolRole). */
@@ -23,6 +24,7 @@ const ROLE_LABELS: Record<string, string> = {
  * bila satu sekolah, cukup menampilkan nama + perannya.
  */
 export function TenantSwitcher() {
+    const t = useSchoolTerms();
     const tenant = usePage<PageProps>().props.tenant;
     const schools = tenant?.schools ?? [];
     const current = tenant?.current_school ?? null;
@@ -33,7 +35,7 @@ export function TenantSwitcher() {
         return (
             <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
                 <Building2 className="size-4" />
-                {current.name} · {ROLE_LABELS[current.role]}
+                {current.name} · {t(ROLE_LABELS[current.role] ?? "")}
             </span>
         );
     }

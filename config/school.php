@@ -52,4 +52,18 @@ return [
         [0, 'E', 0.0],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | KRS perguruan tinggi
+    |--------------------------------------------------------------------------
+    |
+    | `credit_limits` = batas SKS menurut IP semester sebelumnya [IP minimum,
+    | SKS maksimum], dari tertinggi. `first_semester_credits` berlaku bila belum
+    | ada IP. Sesuaikan dengan peraturan akademik kampus.
+    |
+    */
+
+    'first_semester_credits' => (int) env('SCHOOL_FIRST_SEMESTER_CREDITS', 24),
+    'credit_limits' => [[3.0, 24], [2.5, 21], [2.0, 18], [0, 15]],
+
 ];

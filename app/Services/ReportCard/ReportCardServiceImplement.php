@@ -2,6 +2,7 @@
 
 namespace App\Services\ReportCard;
 
+use App\Enums\AssessmentCategory;
 use App\Enums\AttitudeGrade;
 use App\Enums\ReportDecision;
 use App\Models\ReportCard;
@@ -9,9 +10,11 @@ use App\Models\StudentEnrollment;
 use App\Models\User;
 use App\Repositories\ReportCard\ReportCardRepository;
 use App\Services\Tenancy\TenantContext;
+use App\Support\FinalScore;
 use App\Support\GradeScale;
 use App\Support\SchoolClock;
 use App\Support\Semester;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Itmm\EasyRepository\Service;
 
@@ -57,6 +60,8 @@ class ReportCardServiceImplement extends Service
                     'has_note' => filled($record?->homeroom_note),
                     'decision_label' => $record?->decision?->label(),
                     'published_at' => SchoolClock::display($record?->published_at, 'Y-m-d'),
+                    'outdated' => $this->isOutdated($record, $averages[$row->id] ?? []),
+                    'enrollment_id' => $row->id,
                 ];
             })->all(),
         ];
@@ -87,8 +92,11 @@ class ReportCardServiceImplement extends Service
 
         $semester ??= $this->mainRepository->latestGradedSemester($yearId, null, $enrollment->id) ?? 1;
 
-        return [...$common, 'selected_semester' => $semester, 'enrollment_id' => $enrollment->id,
-            ...$this->document($enrollment, $semester)];
+        $document = $this->document($enrollment, $semester);
+        $averages = array_filter(array_column($document['subjects'], 'average', 'subject_id'), fn ($value) => $value !== null);
+
+        return [...$common, 'selected_semester' => $semester, 'enrollment_id' => $enrollment->id, ...$document,
+            'outdated' => $this->isOutdated($this->mainRepository->reportCard($enrollment->id, $semester), $averages)];
     }
 
     /** @return list<array<string, mixed>> */
@@ -98,7 +106,7 @@ class ReportCardServiceImplement extends Service
         abort_if($enrollment === null || $enrollment->student === null, 404);
         $this->authorizeEnrollment($user, $enrollment);
 
-        return [$this->document($enrollment, $semester)];
+        return [$this->issuedDocument($enrollment, $semester)];
     }
 
     /** @return list<array<string, mixed>> */
@@ -108,7 +116,7 @@ class ReportCardServiceImplement extends Service
         $averages = $this->mainRepository->classSubjectAverages($classId, $yearId, $semester);
 
         return $this->mainRepository->classEnrollments($classId, $yearId)
-            ->map(fn (StudentEnrollment $row) => $this->document($row, $semester, $averages))->all();
+            ->map(fn (StudentEnrollment $row) => $this->issuedDocument($row, $semester, $averages))->all();
     }
 
     /** Siswa/wali hanya dapat membuka rapor miliknya yang sudah diterbitkan. */
@@ -119,7 +127,7 @@ class ReportCardServiceImplement extends Service
         $record = $enrollment === null ? null : $this->mainRepository->reportCard($enrollment->id, $semester);
         abort_if($record?->published_at === null, 404);
 
-        return [$this->document($enrollment, $semester)];
+        return [$this->issuedDocument($enrollment, $semester)];
     }
 
     public function save(User $user, int $enrollmentId, int $semester, array $data): StudentEnrollment
@@ -127,6 +135,9 @@ class ReportCardServiceImplement extends Service
         $enrollment = $this->mainRepository->enrollmentById($enrollmentId);
         abort_if($enrollment === null, 404);
         $this->authorizeEnrollment($user, $enrollment);
+        if ($this->mainRepository->reportCard($enrollmentId, $semester)?->published_at !== null) {
+            throw ValidationException::withMessages(['record' => 'Rapor ini sudah terbit dan terkunci. Tarik dulu dari portal, ubah, lalu terbitkan lagi.']);
+        }
         if ($semester !== 2 && filled($data['decision'] ?? null)) {
             throw ValidationException::withMessages(['decision' => 'Keputusan akhir tahun hanya diisi pada rapor semester 2.']);
         }
@@ -140,20 +151,30 @@ class ReportCardServiceImplement extends Service
         return $enrollment;
     }
 
-    public function publish(User $user, int $classId, int $yearId, int $semester, bool $published): int
+    public function publish(User $user, int $classId, int $yearId, int $semester, bool $published, ?int $enrollmentId = null): int
     {
         $this->authorizeClass($user, $classId, $yearId);
-        $enrollmentIds = $this->mainRepository->classEnrollments($classId, $yearId)->pluck('id')->all();
+        $enrollments = $this->mainRepository->classEnrollments($classId, $yearId)->keyBy('id');
+        abort_if($enrollmentId !== null && ! $enrollments->has($enrollmentId), 404);
+        $enrollmentIds = $enrollmentId === null ? $enrollments->keys()->all() : [$enrollmentId];
+        $averages = null;
         if ($published) {
             // Rapor tanpa nilai tidak ikut diterbitkan.
-            $graded = array_keys($this->mainRepository->classSubjectAverages($classId, $yearId, $semester));
-            $enrollmentIds = array_values(array_intersect($enrollmentIds, $graded));
+            $averages = $this->mainRepository->classSubjectAverages($classId, $yearId, $semester);
+            $enrollmentIds = array_values(array_intersect($enrollmentIds, array_keys($averages)));
             if ($enrollmentIds === []) {
                 throw ValidationException::withMessages(['record' => 'Belum ada nilai pada semester ini, jadi rapor belum bisa diterbitkan.']);
             }
         }
 
-        return $this->mainRepository->setPublished($enrollmentIds, $semester, $published, $user->id);
+        return DB::transaction(function () use ($enrollments, $enrollmentIds, $semester, $published, $user, $averages) {
+            $changed = $this->mainRepository->setPublished($enrollmentIds, $semester, $published, $user->id);
+            foreach ($published ? $changed : [] as $id) {
+                $this->mainRepository->storePublishedDocument($id, $semester, $this->document($enrollments[$id], $semester, $averages));
+            }
+
+            return count($changed);
+        });
     }
 
     /** Transkrip kumulatif; mata kuliah yang diulang memakai nilai terbaik. */
@@ -175,6 +196,32 @@ class ReportCardServiceImplement extends Service
             'totals' => $this->gradePoints($courses),
             'issued_on' => SchoolClock::today(),
         ];
+    }
+
+    /** Rapor terbit dibaca dari salinannya; yang belum terbit dari data terkini. */
+    private function issuedDocument(StudentEnrollment $enrollment, int $semester, ?array $averages = null): array
+    {
+        $record = $this->mainRepository->reportCard($enrollment->id, $semester);
+        if ($record?->published_at === null || $record->published_document === null) {
+            return $this->document($enrollment, $semester, $averages);
+        }
+        $document = $record->published_document;
+        $document['school']['logo_url'] = $this->mainRepository->schoolProfile()['logo_url'];
+
+        return $document;
+    }
+
+    /** Nilai berubah setelah rapor terbit, jadi rapornya perlu diterbitkan ulang. */
+    private function isOutdated(?ReportCard $record, array $averages): bool
+    {
+        if ($record?->published_at === null || $record->published_document === null) {
+            return false;
+        }
+        $issued = array_filter(array_column($record->published_document['subjects'], 'average', 'subject_id'), fn ($value) => $value !== null);
+        ksort($issued);
+        ksort($averages);
+
+        return array_map(floatval(...), $issued) !== array_map(floatval(...), $averages);
     }
 
     /** @param array<int, array<int, float>>|null $averages nilai sekelas, bila sudah dihitung pemanggil */
@@ -223,8 +270,8 @@ class ReportCardServiceImplement extends Service
     }
 
     /**
-     * Kelompokkan nilai per mata pelajaran. Nilai akhir adalah rata-rata
-     * asesmen, masing-masing dinormalisasi terhadap nilai maksimumnya.
+     * Kelompokkan nilai per mata pelajaran. Nilai akhir mengikuti bobot jenis
+     * asesmen mapelnya (lihat FinalScore), setelah tiap nilai dinormalisasi.
      *
      * @param  list<array<string, mixed>>  $assessments
      * @return list<array<string, mixed>>
@@ -236,10 +283,12 @@ class ReportCardServiceImplement extends Service
             $grouped[$row['subject_id']] ??= [
                 'subject_id' => $row['subject_id'], 'subject' => $row['subject'], 'subject_code' => $row['subject_code'],
                 'subject_group' => $row['subject_group'], 'credits' => $row['credits'],
-                'passing_score' => GradeScale::passingScore($row['passing_score']), 'assessments' => [],
+                'passing_score' => GradeScale::passingScore($row['passing_score']), 'weights' => $row['weights'], 'assessments' => [],
             ];
             $grouped[$row['subject_id']]['assessments'][] = [
                 'name' => $row['assessment_name'],
+                'category' => $row['category'],
+                'category_label' => $row['category_label'],
                 'date' => $row['assessment_date'],
                 'score' => $row['score'],
                 'max_score' => $row['max_score'],
@@ -249,10 +298,14 @@ class ReportCardServiceImplement extends Service
         }
 
         foreach ($grouped as $id => $subject) {
-            $average = $this->mean(array_filter(array_column($subject['assessments'], 'percentage'), fn ($value) => $value !== null));
+            $groups = FinalScore::group($subject['assessments']);
+            $average = FinalScore::calculate($groups, $subject['weights']);
             $predicate = $average === null ? null : GradeScale::predicate($average, $subject['passing_score']);
             $note = $record?->subject_notes[$id] ?? null;
             $grouped[$id] += [
+                // Jenis asesmen berbobot yang belum dinilai; nilai akhirnya masih sementara.
+                'missing_categories' => array_values(array_map(fn (string $key) => AssessmentCategory::from($key)->label(),
+                    array_keys(array_diff_key(array_filter($subject['weights'] ?? []), $groups)))),
                 'average' => $average,
                 'predicate' => $predicate,
                 'passed' => $average !== null && $average >= $subject['passing_score'],

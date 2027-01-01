@@ -15,6 +15,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class School extends Model
 {
+    /** URL logo beserta versinya; null bila belum diunggah. */
+    public function logoUrl(): ?string
+    {
+        return $this->logo_updated_at === null ? null
+            : route('school-logo.show', ['id' => $this->id, 'v' => $this->logo_updated_at->timestamp], false);
+    }
+
     public function memberships(): HasMany
     {
         return $this->hasMany(SchoolMembership::class);
@@ -26,6 +33,7 @@ class School extends Model
             'level' => SchoolLevel::class,
             'status' => SchoolStatus::class,
             'grade_lock_after_days' => 'integer',
+            'logo_updated_at' => 'datetime',
         ];
     }
 }

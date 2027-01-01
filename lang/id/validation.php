@@ -57,7 +57,15 @@ return [
     'unique' => ':Attribute sudah dipakai.',
     'url' => ':Attribute harus berupa URL yang valid.',
 
+    'accepted' => ':Attribute harus disetujui.',
+    'prohibited' => ':Attribute tidak boleh diisi.',
+    'dimensions' => 'Ukuran gambar :attribute tidak sesuai.',
     'attributes' => [
+        'amount' => 'jumlah', 'paid_on' => 'tanggal bayar', 'due_on' => 'jatuh tempo', 'method' => 'cara bayar', 'reason' => 'alasan',
+        'months' => 'jumlah bulan', 'opens_on' => 'tanggal buka', 'closes_on' => 'tanggal tutup', 'quota' => 'kuota', 'guardian_name' => 'nama wali',
+        'previous_school' => 'asal sekolah', 'consent' => 'persetujuan', 'registration_number' => 'nomor pendaftaran', 'courses' => 'mata kuliah',
+        'note' => 'catatan', 'category' => 'jenis asesmen', 'weight_task' => 'bobot tugas', 'weight_practice' => 'bobot praktik',
+        'weight_midterm' => 'bobot UTS', 'weight_final' => 'bobot UAS', 'logo' => 'logo', 'website' => 'situs web',
         'academic_year_id' => 'tahun ajaran', 'address' => 'alamat', 'assessment_date' => 'tanggal asesmen',
         'assessment_name' => 'nama asesmen', 'attendance_date' => 'tanggal absensi', 'birth_date' => 'tanggal lahir',
         'city' => 'kota', 'credits' => 'SKS', 'decision' => 'keputusan', 'extracurriculars.*.name' => 'nama ekstrakurikuler',

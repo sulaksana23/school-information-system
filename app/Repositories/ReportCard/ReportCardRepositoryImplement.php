@@ -12,8 +12,10 @@ use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\StudentEnrollment;
+use App\Models\Subject;
 use App\Models\Teacher;
 use App\Services\Tenancy\TenantContext;
+use App\Support\FinalScore;
 use App\Support\SchoolClock;
 use App\Support\Semester;
 use Illuminate\Support\Collection;
@@ -116,7 +118,10 @@ class ReportCardRepositoryImplement extends Eloquent implements ReportCardReposi
                 'subject_group' => $row->subject?->subject_group,
                 'passing_score' => $row->subject?->passing_score,
                 'credits' => $row->subject?->credits,
+                'weights' => $row->subject?->assessmentWeights(),
                 'assessment_name' => $row->assessment_name,
+                'category' => $row->category->value,
+                'category_label' => $row->category->label(),
                 'assessment_date' => $row->assessment_date?->format('Y-m-d'),
                 'score' => $row->score === null ? null : (float) $row->score,
                 'max_score' => $row->max_score === null ? null : (float) $row->max_score,
@@ -154,13 +159,22 @@ class ReportCardRepositoryImplement extends Eloquent implements ReportCardReposi
             ->whereHas('enrollment', fn ($query) => $query->whereHas('student')->where('school_class_id', $classId)
                 ->where('academic_year_id', $yearId)->whereIn('status', ['active', 'completed']))
             ->where('semester', $semester)
-            ->selectRaw('student_enrollment_id, subject_id, avg((score * 100.0) / max_score) as average_score')
-            ->groupBy('student_enrollment_id', 'subject_id')->toBase()->get();
+            ->selectRaw('student_enrollment_id, subject_id, category, sum((score * 100.0) / max_score) as total, count(score) as scored')
+            ->groupBy('student_enrollment_id', 'subject_id', 'category')->toBase()->get();
+        $weights = $this->subjectWeights();
+
+        $groups = [];
+        foreach ($rows as $row) {
+            $groups[(int) $row->student_enrollment_id][(int) $row->subject_id][$row->category] = ['total' => (float) $row->total, 'count' => (int) $row->scored];
+        }
 
         $averages = [];
-        foreach ($rows as $row) {
-            if ($row->average_score !== null) {
-                $averages[(int) $row->student_enrollment_id][(int) $row->subject_id] = round((float) $row->average_score, 2);
+        foreach ($groups as $enrollmentId => $subjects) {
+            foreach ($subjects as $subjectId => $group) {
+                $score = FinalScore::calculate($group, $weights[$subjectId] ?? null);
+                if ($score !== null) {
+                    $averages[$enrollmentId][$subjectId] = $score;
+                }
             }
         }
 
@@ -169,18 +183,30 @@ class ReportCardRepositoryImplement extends Eloquent implements ReportCardReposi
 
     public function studyHistory(int $studentId): array
     {
+        $weights = $this->subjectWeights();
+
         return Grade::query()
             ->join('student_enrollments', 'student_enrollments.id', '=', 'grades.student_enrollment_id')
             ->join('academic_years', 'academic_years.id', '=', 'student_enrollments.academic_year_id')
             ->join('subjects', 'subjects.id', '=', 'grades.subject_id')
             ->where('student_enrollments.student_id', $studentId)
             ->groupBy('academic_years.id', 'academic_years.name', 'academic_years.starts_at', 'grades.semester',
-                'subjects.id', 'subjects.code', 'subjects.name', 'subjects.credits')
+                'subjects.id', 'subjects.code', 'subjects.name', 'subjects.credits', 'grades.category')
             ->orderBy('academic_years.starts_at')->orderBy('grades.semester')->orderBy('subjects.name')
             ->selectRaw('academic_years.name as year_name, academic_years.starts_at as year_starts_at, grades.semester,
                 subjects.id as subject_id, subjects.code as subject_code, subjects.name as subject, subjects.credits,
-                avg((grades.score * 100.0) / grades.max_score) as average_score')
+                grades.category, sum((grades.score * 100.0) / grades.max_score) as total, count(grades.score) as scored')
             ->toBase()->get()
+            ->groupBy(fn ($row) => $row->year_starts_at.'#'.$row->semester.'#'.$row->subject_id)
+            ->map(function (Collection $categories) use ($weights) {
+                $row = $categories->first();
+                $row->average_score = FinalScore::calculate($categories->mapWithKeys(fn ($item) => [
+                    $item->category => ['total' => (float) $item->total, 'count' => (int) $item->scored],
+                ])->all(), $weights[(int) $row->subject_id] ?? null);
+
+                return $row;
+            })
+            ->filter(fn ($row) => $row->average_score !== null)->values()
             ->map(fn ($row) => [
                 'year_name' => $row->year_name,
                 'period' => substr((string) $row->year_starts_at, 0, 10).'#'.$row->semester,
@@ -228,11 +254,11 @@ class ReportCardRepositoryImplement extends Eloquent implements ReportCardReposi
         });
     }
 
-    public function setPublished(array $enrollmentIds, int $semester, bool $published, int $userId): int
+    public function setPublished(array $enrollmentIds, int $semester, bool $published, int $userId): array
     {
         return DB::transaction(function () use ($enrollmentIds, $semester, $published, $userId) {
             $existing = $this->reportCards($enrollmentIds, $semester);
-            $changed = 0;
+            $changed = [];
             foreach ($enrollmentIds as $enrollmentId) {
                 $record = $existing->get($enrollmentId)
                     ?? new ReportCard(['student_enrollment_id' => $enrollmentId, 'semester' => $semester]);
@@ -241,14 +267,21 @@ class ReportCardRepositoryImplement extends Eloquent implements ReportCardReposi
                 }
                 $this->persist($record, [
                     'published_at' => $published ? now() : null,
+                    'published_document' => null,
                     'issued_on' => $record->issued_on ?? ($published ? SchoolClock::today() : null),
                     'updated_by' => $userId,
                 ], $userId);
-                $changed++;
+                $changed[] = $enrollmentId;
             }
 
             return $changed;
         });
+    }
+
+    public function storePublishedDocument(int $enrollmentId, int $semester, array $document): void
+    {
+        ReportCard::query()->where('student_enrollment_id', $enrollmentId)->where('semester', $semester)
+            ->sole()->update(['published_document' => $document]);
     }
 
     public function schoolProfile(): array
@@ -258,6 +291,7 @@ class ReportCardRepositoryImplement extends Eloquent implements ReportCardReposi
 
         return [
             'name' => $school?->name,
+            'logo_url' => $school?->logoUrl(),
             'npsn' => $school?->npsn,
             'level' => $school?->level?->value,
             'address' => $school?->address,
@@ -268,6 +302,12 @@ class ReportCardRepositoryImplement extends Eloquent implements ReportCardReposi
             'headmaster_name' => $school?->headmaster_name,
             'headmaster_number' => $school?->headmaster_number,
         ];
+    }
+
+    /** @return array<int, array<string, int>|null> */
+    private function subjectWeights(): array
+    {
+        return Subject::query()->get()->mapWithKeys(fn (Subject $row) => [$row->id => $row->assessmentWeights()])->all();
     }
 
     private function persist(ReportCard $record, array $data, int $userId): void

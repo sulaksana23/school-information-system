@@ -115,7 +115,7 @@ class StudentImportExportTest extends TestCase
         ]));
         $this->actingAs($this->memberOf($school));
 
-        $response = $this->get(route('school.students.export'))->assertOk();
+        $response = $this->get(route('school.students.export', ['format' => 'csv']))->assertOk();
         $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
 
         $body = $response->streamedContent();
@@ -130,7 +130,7 @@ class StudentImportExportTest extends TestCase
         $school = $this->newSchool();
         $this->actingAs($this->memberOf($school));
 
-        $body = $this->get(route('school.students.import-template'))->assertOk()->streamedContent();
+        $body = $this->get(route('school.students.import-template', ['format' => 'csv']))->assertOk()->streamedContent();
 
         $this->assertStringContainsString('student_number,nisn,name,gender,birth_date,phone,address,status', $body);
         $this->assertStringContainsString('S-0001', $body);
@@ -143,7 +143,38 @@ class StudentImportExportTest extends TestCase
 
         $this->post(route('school.students.import'), ['file' => $this->csv("student_number,name,gender,status\nS-700,Guru,male,active\n")])
             ->assertForbidden();
-        $this->get(route('school.students.export'))->assertForbidden();
-        $this->get(route('school.students.import-template'))->assertForbidden();
+        $this->get(route('school.students.export', ['format' => 'csv']))->assertForbidden();
+        $this->get(route('school.students.import-template', ['format' => 'csv']))->assertForbidden();
+    }
+
+    private function workbook(string $content): string
+    {
+        $path = tempnam(sys_get_temp_dir(), 'x').'.xlsx';
+        file_put_contents($path, $content);
+
+        return $path;
+    }
+
+    public function test_excel_export_can_be_imported_by_another_school(): void
+    {
+        $school = $this->newSchool();
+        $this->inSchool($school, fn () => Student::create([
+            'student_number' => '0007', 'nisn' => '0012345678', 'name' => '=1+1', 'gender' => 'male', 'birth_date' => '2010-01-31', 'status' => 'active',
+        ]));
+        $path = $this->workbook($this->actingAs($this->memberOf($school))->get(route('school.students.export'))->assertOk()->streamedContent());
+        $target = $this->newSchool();
+        $this->actingAs($this->memberOf($target))->post(route('school.students.import'), ['file' => new UploadedFile($path, 'siswa.xlsx', null, null, true)])
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('students', [
+            'school_id' => $target->id, 'student_number' => '0007', 'nisn' => '0012345678', 'name' => '=1+1', 'birth_date' => '2010-01-31 00:00:00',
+        ]);
+        unlink($path);
+    }
+
+    public function test_broken_excel_file_is_reported(): void
+    {
+        $this->actingAs($this->memberOf($this->newSchool()));
+        $this->post(route('school.students.import'), ['file' => UploadedFile::fake()->createWithContent('siswa.xlsx', 'bukan excel')])->assertSessionHasErrors('file');
+        $this->assertDatabaseCount('students', 0);
     }
 }

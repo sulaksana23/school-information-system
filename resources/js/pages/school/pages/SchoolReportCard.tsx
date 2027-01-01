@@ -1,6 +1,6 @@
 import { router, useForm } from "@inertiajs/react";
 import { route } from "ziggy-js";
-import { AlertTriangle, ArrowLeft, Download, Plus, Printer, Save, ScrollText, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Download, Lock, Plus, Printer, Save, ScrollText, Trash2, Undo2 } from "lucide-react";
 import { useEffect, type FormEvent } from "react";
 import { Panel, SchoolField, SchoolPage, type SelectOption } from "@/components/common/SchoolShared";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -15,7 +15,7 @@ import type { ReportDocument, ReportStudent } from "@/types/school/report-card";
 
 type Props = {
     years: SelectOption[]; semesters: SelectOption[]; attitude_options: SelectOption[]; decision_options: SelectOption[];
-    selected_year: number | null; selected_semester: number; enrollment_id: number | null; generated_at: string;
+    selected_year: number | null; selected_semester: number; enrollment_id: number | null; generated_at: string; outdated?: boolean;
 } & ({ enrolled: false; student: ReportStudent } | ({ enrolled: true } & ReportDocument));
 
 type ReportForm = {
@@ -87,6 +87,10 @@ export default function SchoolReportCard(props: Props) {
     const errors = form.errors as Record<string, string | undefined>;
     const listError = Object.entries(errors).find(([key]) => /^(extracurriculars|achievements|subject_notes)\b/.test(key))?.[1];
     const college = props.enrolled && props.is_college;
+    const locked = props.enrolled && props.record.published_at !== null;
+    const withdraw = () => props.enrolled && router.post(route("school.report-cards.publish"), {
+        ...period, school_class_id: props.class_id, enrollment_id: props.enrollment_id, published: false,
+    }, { preserveScroll: true });
 
     return (
         <SchoolPage
@@ -160,11 +164,23 @@ export default function SchoolReportCard(props: Props) {
                             </AlertDescription>
                         </Alert>
                     )}
+                    {locked && (
+                        <Alert variant={props.outdated ? "warning" : "info"}>
+                            <Lock />
+                            <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+                                <span>{t(props.outdated
+                                    ? "Nilai berubah setelah rapor ini terbit. Yang dilihat siswa masih rapor lama. Tarik lalu terbitkan lagi untuk memperbaruinya."
+                                    : "Rapor ini sudah terbit, jadi isinya terkunci. Tarik dulu dari portal untuk mengubahnya.")}</span>
+                                <Button type="button" variant="outline" size="sm" onClick={withdraw}><Undo2 aria-hidden="true" />Tarik rapor</Button>
+                            </AlertDescription>
+                        </Alert>
+                    )}
+                    <fieldset disabled={locked} className="min-w-0 space-y-4">
                     {listError && <Alert variant="destructive"><AlertTriangle /><AlertDescription>{listError}</AlertDescription></Alert>}
 
                     <Panel title="Nilai per mata pelajaran" description={college
-                        ? "Nilai akhir adalah rata-rata semua asesmen semester ini."
-                        : "Nilai akhir adalah rata-rata semua asesmen semester ini. Kosongkan capaian untuk memakai kalimat otomatis."}>
+                        ? "Nilai akhir mengikuti bobot mata kuliah, atau rata-rata semua asesmen bila bobotnya kosong."
+                        : "Nilai akhir mengikuti bobot mata pelajaran, atau rata-rata semua asesmen bila bobotnya kosong. Kosongkan capaian untuk memakai kalimat otomatis."}>
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -185,6 +201,7 @@ export default function SchoolReportCard(props: Props) {
                                         <TableCell className="font-medium">{subject.subject}</TableCell>
                                         <TableCell className="text-xs text-muted-foreground">
                                             {subject.assessments.map((item) => `${item.name}: ${item.score ?? "—"}/${item.max_score ?? "—"}`).join(", ")}
+                                            {subject.missing_categories.length > 0 && <span className="block text-warning-foreground">Belum ada nilai: {subject.missing_categories.join(", ")}</span>}
                                         </TableCell>
                                         <TableCell className="text-right tabular-nums">{college ? subject.credits ?? "—" : subject.passing_score}</TableCell>
                                         <TableCell className={`text-right font-medium tabular-nums ${!college && !subject.passed ? "text-destructive" : ""}`}>
@@ -278,6 +295,7 @@ export default function SchoolReportCard(props: Props) {
                             {form.isDirty && <span className="text-xs text-muted-foreground">Ada perubahan yang belum disimpan.</span>}
                         </div>
                     </Panel>
+                    </fieldset>
                 </form>
             )}
         </SchoolPage>

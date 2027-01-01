@@ -1,4 +1,4 @@
-import { CalendarCheck2, CalendarX2, ClipboardList, GraduationCap, Printer, UserRound } from "lucide-react";
+import { CalendarCheck2, CalendarX2, ClipboardList, GraduationCap, ListChecks, Printer, UserRound } from "lucide-react";
 import { route } from "ziggy-js";
 import { StatCard } from "@/components/common/stat-card";
 import { Panel, SchoolPage } from "@/components/common/SchoolShared";
@@ -6,7 +6,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { monthLabel, rupiah } from "@/lib/money";
 import { useSchoolTerms } from "@/lib/school-terms";
+import { INVOICE_BADGE, type PortalInvoice } from "@/types/school/finance";
 
 type Props = {
     linked: boolean;
@@ -16,13 +18,15 @@ type Props = {
         status_label: string; class_name: string | null; year_name: string | null;
     };
     attendance?: { total: number; present: number; sick: number; excused: number; absent: number };
-    grades?: { subject: string | null; assessments: number; average: number | null; latest: string | null }[];
+    grades?: { subject: string | null; semester: number; assessments: number; average: number | null; latest: string | null }[];
     report_cards?: { academic_year_id: number; semester: number; year_name: string | null; published_at: string | null }[];
+    invoices?: PortalInvoice[];
+    is_college?: boolean;
     schedule?: { id: number; day_label: string; starts_at: string; ends_at: string; subject: string | null; teacher: string | null; room: string | null }[];
 };
 
 /** Portal baca-saja untuk siswa/wali yang akunnya ditautkan ke data siswa. */
-export default function PortalIndex({ linked, today, student, attendance, grades = [], report_cards = [], schedule = [] }: Props) {
+export default function PortalIndex({ linked, today, student, attendance, grades = [], report_cards = [], invoices = [], is_college, schedule = [] }: Props) {
     const t = useSchoolTerms();
     if (!linked || !student || !attendance) {
         return (
@@ -48,6 +52,7 @@ export default function PortalIndex({ linked, today, student, attendance, grades
     return (
         <SchoolPage
             title="Portal Siswa"
+            actions={is_college && <a className={buttonVariants()} href={route("portal.course-selection")}><ListChecks aria-hidden="true" />Isi KRS</a>}
             description={`Ringkasan ${student.name}${student.class_name ? ` · ${student.class_name}` : ""}${student.year_name ? ` · ${student.year_name}` : ""}.`}
         >
                 <Panel>
@@ -79,21 +84,23 @@ export default function PortalIndex({ linked, today, student, attendance, grades
                         <TableHeader>
                             <TableRow>
                                 <TableHead>{t("Mata pelajaran")}</TableHead>
+                                <TableHead>Semester</TableHead>
                                 <TableHead>Jumlah asesmen</TableHead>
-                                <TableHead>Rata-rata</TableHead>
+                                <TableHead>Nilai akhir</TableHead>
                                 <TableHead>Asesmen terakhir</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {grades.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={4} className="py-10 text-center text-muted-foreground">
+                                    <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
                                         Belum ada nilai yang dipublikasikan.
                                     </TableCell>
                                 </TableRow>
                             ) : grades.map((row) => (
-                                <TableRow key={row.subject ?? "tanpa-mapel"}>
+                                <TableRow key={`${row.semester}-${row.subject}`}>
                                     <TableCell className="font-medium">{row.subject ?? "—"}</TableCell>
+                                    <TableCell className="tabular-nums">{row.semester}</TableCell>
                                     <TableCell className="tabular-nums">{row.assessments}</TableCell>
                                     <TableCell className="tabular-nums">
                                         {row.average === null ? "—" : `${Number(row.average).toFixed(2)}%`}
@@ -104,7 +111,7 @@ export default function PortalIndex({ linked, today, student, attendance, grades
                         </TableBody>
                     </Table>
                     <p className="mt-3 text-xs text-muted-foreground">
-                        Rata-rata menormalisasi setiap nilai terhadap nilai maksimum asesmennya.
+                        Nilai akhir mengikuti bobot tiap jenis asesmen bila sekolah mengaturnya.
                     </p>
                 </Panel>
 
@@ -120,6 +127,29 @@ export default function PortalIndex({ linked, today, student, attendance, grades
                                             <Printer aria-hidden="true" />
                                             Lihat dan cetak
                                         </a>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </Panel>
+
+                <Panel title="Tagihan" description={invoices.length === 0 ? "Belum ada tagihan." : `Sisa yang harus dibayar ${rupiah(invoices.reduce((total, row) => total + row.remaining, 0))}.`}>
+                    {invoices.length > 0 && (
+                        <ul className="space-y-2">
+                            {invoices.map((row) => (
+                                <li key={row.id} className="rounded-sm border border-border px-3 py-2 text-sm">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <span className="font-medium">{row.title}{row.period ? ` ${monthLabel(row.period)}` : ""}</span>
+                                        <Badge variant={INVOICE_BADGE[row.status]}>{row.status_label}</Badge>
+                                    </div>
+                                    <p className="mt-1 tabular-nums text-muted-foreground">{rupiah(row.amount)} · jatuh tempo {row.due_on}{row.paid > 0 && row.remaining > 0 ? ` · sisa ${rupiah(row.remaining)}` : ""}</p>
+                                    {row.payments.length > 0 && (
+                                        <div className="mt-2 flex flex-wrap gap-2">
+                                            {row.payments.map((item) => (
+                                                <a key={item.id} className={buttonVariants({ variant: "outline", size: "sm" })} href={route("portal.receipt", item.id)}><Printer aria-hidden="true" />{item.receipt_number} · {rupiah(item.amount)}</a>
+                                            ))}
+                                        </div>
+                                    )}
                                 </li>
                             ))}
                         </ul>

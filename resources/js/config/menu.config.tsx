@@ -1,4 +1,4 @@
-import { LayoutGrid, Component, Package, Settings, UsersRound, BookOpenCheck, CalendarCheck2, CalendarRange, ClipboardList, UserRoundCog, Database, UserPlus, Building2, ShieldCheck, History, CalendarDays, CalendarClock, GraduationCap, FileText } from "lucide-react";
+import { LayoutGrid, Component, Package, Settings, UsersRound, BookOpenCheck, CalendarCheck2, CalendarRange, ClipboardList, UserRoundCog, Database, UserPlus, Building2, ShieldCheck, History, CalendarDays, CalendarClock, GraduationCap, FileText, ArrowUpRight, Wallet, UserRoundPlus, ListChecks } from "lucide-react";
 import { type MenuConfig } from "./types";
 import { route } from "ziggy-js";
 
@@ -53,14 +53,19 @@ export const MENU_SIDEBAR: MenuConfig = [
     { title: "Mata Pelajaran", icon: BookOpenCheck, path: route("school.subjects.index", undefined, false), permission: "school.manage" },
     { title: "Tahun Ajaran", icon: CalendarCheck2, path: route("school.academic-years.index", undefined, false), permission: "school.manage" },
     { title: "Penempatan Siswa", icon: UserPlus, path: route("school.enrollments.index", undefined, false), permission: "school.manage" },
+    { title: "Kenaikan Kelas", icon: ArrowUpRight, path: route("school.promotions.index", undefined, false), permission: "school.manage" },
     { title: "Penugasan Guru", icon: ClipboardList, path: route("school.teacher-assignments.index", undefined, false), permission: "school.manage" },
     { title: "Kalender Akademik", icon: CalendarDays, path: route("school.academic-calendar.index", undefined, false), permission: "school.manage" },
     { title: "Jadwal Pelajaran", icon: CalendarClock, path: route("school.schedules.index", undefined, false), permission: "school.manage" },
+    { heading: "Administrasi" },
+    { title: "Pendaftaran Siswa Baru", icon: UserRoundPlus, path: route("school.admissions.index", undefined, false), permission: "school.manage" },
+    { title: "Tagihan & Pembayaran", icon: Wallet, path: route("school.invoices.index", undefined, false), permission: "school.manage" },
     { heading: "Akademik" },
     { title: "Absensi", icon: CalendarCheck2, path: route("school.attendance.index", undefined, false), permission: "school.academic" },
     { title: "Rekap Absensi", icon: CalendarRange, path: route("school.attendance.recap", undefined, false), permission: "school.academic" },
     { title: "Input Nilai", icon: ClipboardList, path: route("school.grades.index", undefined, false), permission: "school.academic" },
     { title: "Rapor", icon: FileText, path: route("school.report-cards.index", undefined, false), permission: "school.academic" },
+    { title: "KRS Mahasiswa", icon: ListChecks, path: route("school.course-selections.index", undefined, false), permission: "school.academic", collegeOnly: true },
     { title: "Laporan", icon: BookOpenCheck, path: route("school.reports.index", undefined, false), permission: "school.report" },
     { title: "Riwayat Perubahan", icon: History, path: route("school.audit-logs.index", undefined, false), permission: "school.manage" },
     { heading: "Portal" },
