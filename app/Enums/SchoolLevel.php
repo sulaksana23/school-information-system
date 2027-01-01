@@ -10,6 +10,7 @@ enum SchoolLevel: string
     case SMA = 'sma';
     case SMK = 'smk';
     case SLB = 'slb';
+    case PT = 'pt';
 
     public function label(): string
     {
@@ -20,6 +21,30 @@ enum SchoolLevel: string
             self::SMA => 'SMA / MA',
             self::SMK => 'SMK / MAK',
             self::SLB => 'SLB',
+            self::PT => 'Perguruan Tinggi',
+        };
+    }
+
+    public function isCollege(): bool
+    {
+        return $this === self::PT;
+    }
+
+    /**
+     * Tingkat kelas yang sah untuk jenjang ini. Perguruan tinggi memakai tahun kuliah.
+     *
+     * @return array{0: int, 1: int}
+     */
+    public function gradeRange(): array
+    {
+        return match ($this) {
+            self::TK => [1, 2],
+            self::SD => [1, 6],
+            self::SMP => [7, 9],
+            self::SMA => [10, 12],
+            self::SMK => [10, 13],
+            self::SLB => [1, 12],
+            self::PT => [1, 7],
         };
     }
 

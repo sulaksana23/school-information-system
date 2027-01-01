@@ -86,6 +86,7 @@ final class TenantContext
     {
         $current = $this->school() === null ? null : [
             'id' => $this->school()->id, 'name' => $this->school()->name, 'role' => $this->role()?->value,
+            'level' => $this->school()->level?->value,
         ];
 
         return [

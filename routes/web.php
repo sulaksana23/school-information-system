@@ -120,6 +120,15 @@ Route::middleware('auth')->group(function () {
             Route::post('/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
             Route::get('/grades', [GradeController::class, 'index'])->name('grades.index');
             Route::post('/grades', [GradeController::class, 'store'])->name('grades.store');
+
+            // Rapor/KHS: pengelola untuk semua kelas, guru hanya untuk kelas
+            // yang diwalikan (diperiksa ReportCardService).
+            Route::get('/report-cards', [ReportCardController::class, 'index'])->name('report-cards.index');
+            Route::post('/report-cards/publish', [ReportCardController::class, 'publish'])->name('report-cards.publish');
+            Route::get('/report-cards/classes/{classId}/print', [ReportCardController::class, 'printClass'])->whereNumber('classId')->name('report-cards.print-class');
+            Route::put('/report-cards/{enrollmentId}', [ReportCardController::class, 'update'])->whereNumber('enrollmentId')->name('report-cards.update');
+            Route::get('/students/{id}/report-card', [ReportCardController::class, 'show'])->whereNumber('id')->name('report-card.show');
+            Route::get('/students/{id}/report-card/print', [ReportCardController::class, 'printStudent'])->whereNumber('id')->name('report-card.print');
         });
 
         Route::middleware('can:school.manage')->get('/school/audit-logs', [AuditLogController::class, 'index'])->name('school.audit-logs.index');
@@ -140,6 +149,7 @@ Route::middleware('auth')->group(function () {
         // Portal siswa/wali: hanya menampilkan data siswa yang tertaut ke akun
         // yang sedang login (read-only).
         Route::get('/portal', [PortalController::class, 'index'])->name('portal.index');
+        Route::get('/portal/report-card', [ReportCardController::class, 'printPortal'])->name('portal.report-card');
 
         // Kelola anggota sekolah aktif — hanya admin.
         Route::middleware('can:school.members')->prefix('school/members')->name('school.members.')->group(function () {
@@ -154,7 +164,7 @@ Route::middleware('auth')->group(function () {
         });
 
         Route::middleware('can:school.report')->get('/school/reports', [ReportController::class, 'index'])->name('school.reports.index');
-        Route::middleware('can:school.report')->get('/school/students/{id}/report-card', [ReportCardController::class, 'show'])->whereNumber('id')->name('school.report-card.show');
+        Route::middleware('can:school.report')->get('/school/students/{id}/transcript', [ReportCardController::class, 'transcript'])->whereNumber('id')->name('school.transcript.show');
     });
 });
 

@@ -3,6 +3,7 @@
 namespace App\Services\MasterData;
 
 use App\Repositories\MasterData\MasterDataRepository;
+use App\Services\Tenancy\TenantContext;
 use App\Support\SchoolClock;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
@@ -27,10 +28,11 @@ class MasterDataServiceImplement extends Service
         ]],
         'classes' => ['title' => 'Data Kelas', 'description' => 'Kelola rombongan belajar dan wali kelas.', 'columns' => [
             ['key' => 'name', 'label' => 'Nama kelas'], ['key' => 'grade_level', 'label' => 'Tingkat'],
-            ['key' => 'section', 'label' => 'Rombel'], ['key' => 'homeroom_teacher_name', 'label' => 'Wali kelas'],
+            ['key' => 'section', 'label' => 'Rombel'], ['key' => 'study_program', 'label' => 'Jurusan'], ['key' => 'homeroom_teacher_name', 'label' => 'Wali kelas'],
         ]],
         'subjects' => ['title' => 'Mata Pelajaran', 'description' => 'Kelola kode dan nama mata pelajaran.', 'columns' => [
-            ['key' => 'code', 'label' => 'Kode'], ['key' => 'name', 'label' => 'Mata pelajaran'], ['key' => 'description', 'label' => 'Keterangan'],
+            ['key' => 'code', 'label' => 'Kode'], ['key' => 'name', 'label' => 'Mata pelajaran'], ['key' => 'subject_group', 'label' => 'Kelompok'],
+            ['key' => 'passing_score', 'label' => 'KKM'], ['key' => 'credits', 'label' => 'SKS'], ['key' => 'description', 'label' => 'Keterangan'],
         ]],
         'academic-years' => ['title' => 'Tahun Ajaran', 'description' => 'Atur periode dan satu tahun ajaran aktif.', 'columns' => [
             ['key' => 'name', 'label' => 'Tahun ajaran'], ['key' => 'starts_at', 'label' => 'Mulai'], ['key' => 'ends_at', 'label' => 'Selesai'],
@@ -70,6 +72,11 @@ class MasterDataServiceImplement extends Service
     {
         abort_unless(isset(self::CATALOGS[$section]), 404);
         $config = self::CATALOGS[$section];
+        if ($section === 'subjects') {
+            // Sekolah memakai KKM, kampus memakai SKS; yang tidak berlaku disembunyikan.
+            $hidden = TenantContext::active()->school()?->level?->isCollege() ? 'passing_score' : 'credits';
+            $config['columns'] = array_values(array_filter($config['columns'], fn (array $column) => $column['key'] !== $hidden));
+        }
         $fields = match ($section) {
             'students' => [
                 $this->field('student_number', 'NIS', 'text', true), $this->field('nisn', 'NISN', 'text'),
@@ -87,17 +94,23 @@ class MasterDataServiceImplement extends Service
                 $this->field('status', 'Status', 'select', true, $this->options(['active' => 'Aktif', 'inactive' => 'Tidak aktif'])),
             ],
             'classes' => [
-                $this->field('name', 'Nama kelas', 'text', true), $this->field('grade_level', 'Tingkat (1–12)', 'number', true),
+                $this->field('name', 'Nama kelas', 'text', true), $this->field('grade_level', $this->gradeLevelLabel(), 'number', true),
                 $this->field('section', 'Rombel', 'text', true),
+                $this->field('study_program', 'Jurusan / program studi (opsional)', 'text'),
                 $this->field('homeroom_teacher_id', 'Wali kelas (opsional)', 'select', false, $this->mainRepository->catalogOptions()['teachers']),
             ],
             'subjects' => [
                 $this->field('code', 'Kode mata pelajaran', 'text', true), $this->field('name', 'Nama mata pelajaran', 'text', true),
+                $this->field('subject_group', 'Kelompok (mis. Umum, Muatan Lokal)', 'text'),
+                TenantContext::active()->school()?->level?->isCollege()
+                    ? $this->field('credits', 'SKS', 'number')
+                    : $this->field('passing_score', 'KKM (kosong = '.(float) config('school.default_passing_score').')', 'number'),
                 $this->field('description', 'Keterangan', 'textarea'),
             ],
             'academic-years' => [
                 $this->field('name', 'Nama tahun ajaran', 'text', true), $this->field('starts_at', 'Tanggal mulai', 'date', true),
-                $this->field('ends_at', 'Tanggal selesai', 'date', true), $this->field('is_active', 'Jadikan tahun ajaran aktif', 'checkbox'),
+                $this->field('ends_at', 'Tanggal selesai', 'date', true),
+                $this->field('second_semester_starts_at', 'Awal semester 2 (kosong = 6 bulan setelah mulai)', 'date'), $this->field('is_active', 'Jadikan tahun ajaran aktif', 'checkbox'),
             ],
         };
 
@@ -362,6 +375,13 @@ class MasterDataServiceImplement extends Service
         if (! $this->mainRepository->deleteCatalog($section, $id)) {
             throw ValidationException::withMessages(['record' => 'Data tidak dapat dihapus karena masih digunakan oleh data akademik.']);
         }
+    }
+
+    private function gradeLevelLabel(): string
+    {
+        [$from, $to] = TenantContext::active()->school()?->level?->gradeRange() ?? [1, 12];
+
+        return "Tingkat ({$from}–{$to})";
     }
 
     private function options(array $map): array

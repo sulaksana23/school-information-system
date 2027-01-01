@@ -39,9 +39,11 @@ const IDENTITY_FIELDS: ProfileField[] = [
 
 const CONTACT_FIELDS: ProfileField[] = [
     { name: "headmaster_name", label: "Nama kepala sekolah", type: "text" },
+    { name: "headmaster_number", label: "NIP kepala sekolah", type: "text" },
     { name: "phone", label: "Nomor telepon", type: "text" },
     { name: "email", label: "Email sekolah", type: "email" },
     { name: "website", label: "Situs web", type: "text" },
+    { name: "city", label: "Kota (tempat tanda tangan rapor)", type: "text" },
     { name: "address", label: "Alamat", type: "textarea" },
 ];
 
@@ -72,6 +74,8 @@ function toFormData(profile: SchoolProfile): SchoolProfileFormData {
         email: profile.email ?? "",
         website: profile.website ?? "",
         headmaster_name: profile.headmaster_name ?? "",
+        headmaster_number: profile.headmaster_number ?? "",
+        city: profile.city ?? "",
         founded_year: profile.founded_year === null ? "" : String(profile.founded_year),
         description: profile.description ?? "",
         grade_lock_after_days: profile.grade_lock_after_days === null ? "" : String(profile.grade_lock_after_days),

@@ -23,6 +23,10 @@ const FIELD_LABELS: Record<string, string> = {
     gender: "Jenis kelamin", grade_level: "Tingkat", section: "Rombel", code: "Kode",
     homeroom_teacher_id: "Wali kelas", user_id: "Akun", is_active: "Aktif",
     starts_at: "Mulai", ends_at: "Selesai", deleted: "Dihapus",
+    study_program: "Jurusan", subject_group: "Kelompok", passing_score: "KKM", credits: "SKS",
+    second_semester_starts_at: "Awal semester 2", spiritual_attitude: "Sikap spiritual", social_attitude: "Sikap sosial",
+    homeroom_note: "Catatan wali kelas", extracurriculars: "Ekstrakurikuler", achievements: "Prestasi",
+    subject_notes: "Capaian", decision: "Keputusan", issued_on: "Tanggal rapor", published: "Terbit",
 };
 
 /** Nilai enum yang disimpan mentah di audit log, diterjemahkan untuk dibaca. */

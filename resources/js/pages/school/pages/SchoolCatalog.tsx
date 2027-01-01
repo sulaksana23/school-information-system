@@ -16,6 +16,7 @@ import {
     TableColumn,
 } from "@/components/common/SchoolShared";
 import StudentImportPanel from "@/pages/school/components/StudentImportPanel";
+import { useSchoolTerms } from "@/lib/school-terms";
 type FormValue = string | number | boolean | null;
 type CatalogRow = Record<string, FormValue> & { id: number };
 type Props = {
@@ -26,6 +27,7 @@ function blank(fields: FieldSpec[], source?: CatalogRow): Record<string, FormVal
     return Object.fromEntries(fields.map((field) => [field.name, source?.[field.name] ?? (field.type === "checkbox" ? false : "")]));
 }
 export default function SchoolCatalog(props: Props) {
+    const t = useSchoolTerms();
     const [editing, setEditing] = useState<CatalogRow | null>(null);
     const [deleting, setDeleting] = useState<CatalogRow | null>(null);
     const [search, setSearch] = useState(props.search);
@@ -100,7 +102,7 @@ export default function SchoolCatalog(props: Props) {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        {props.columns.map((column) => <TableHead key={column.key}>{column.label}</TableHead>)}
+                        {props.columns.map((column) => <TableHead key={column.key}>{t(column.label)}</TableHead>)}
                         <TableHead className="text-right">Aksi</TableHead>
                     </TableRow>
                 </TableHeader>

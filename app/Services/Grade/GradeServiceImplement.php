@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Repositories\Grade\GradeRepository;
 use App\Services\Tenancy\TenantContext;
 use App\Support\SchoolClock;
+use App\Support\Semester;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 use Itmm\EasyRepository\Service;
@@ -31,11 +32,14 @@ class GradeServiceImplement extends Service
             abort(403);
         }
         $assessment = trim((string) ($filters['assessment_name'] ?? 'Penilaian 1')) ?: 'Penilaian 1';
-        $roster = $classId && $yearId && $subjectId ? $this->mainRepository->gradeRoster($classId, $yearId, $subjectId, $assessment) : [];
         $assessments = $classId && $yearId && $subjectId ? $this->mainRepository->assessments($classId, $yearId, $subjectId) : [];
+        $semester = $yearId
+            ? $this->resolveSemester($filters, $assessments, $assessment, $yearId, $filters['assessment_date'] ?? SchoolClock::today())
+            : 1;
+        $roster = $classId && $yearId && $subjectId ? $this->mainRepository->gradeRoster($classId, $yearId, $subjectId, $semester, $assessment) : [];
         // Asesmen yang sudah ada membawa tanggal dan skalanya sendiri. Tanpa ini,
         // membuka lalu menyimpan ulang akan menimpanya dengan hari ini dan 100.
-        $stored = $this->storedAssessment($assessments, $assessment);
+        $stored = $this->storedAssessment($assessments, $assessment, $semester);
         $maxScore = $filters['max_score'] ?? $stored['max_score'] ?? 100;
         $assessmentDate = $filters['assessment_date'] ?? $stored['date'] ?? SchoolClock::today();
 
@@ -43,6 +47,7 @@ class GradeServiceImplement extends Service
             'years' => $years, 'classes' => $classes, 'subjects' => $subjects,
             'selected_year' => $yearId ?: null, 'selected_class' => $classId ?: null, 'selected_subject' => $subjectId ?: null,
             'assessment_name' => $assessment, 'assessment_date' => $assessmentDate,
+            'semester' => $semester, 'semesters' => Semester::options(),
             'max_score' => $maxScore, 'students' => $roster, 'assessments' => $assessments,
             'grade_lock' => [
                 'days' => $this->lockAfterDays(),
@@ -65,9 +70,9 @@ class GradeServiceImplement extends Service
         // Tanggal yang tersimpan ikut diperiksa; kalau tidak, kunci bisa
         // dilewati dengan mengirim tanggal asesmen yang lebih baru.
         $data['assessment_date'] ??= SchoolClock::today();
-        $stored = $this->storedAssessment(
-            $this->mainRepository->assessments($classId, $yearId, $subjectId), $data['assessment_name'],
-        );
+        $assessments = $this->mainRepository->assessments($classId, $yearId, $subjectId);
+        $data['semester'] = $this->resolveSemester($data, $assessments, $data['assessment_name'], $yearId, $data['assessment_date']);
+        $stored = $this->storedAssessment($assessments, $data['assessment_name'], $data['semester']);
         if (! $this->canOverrideLock()
             && ($this->isLocked($data['assessment_date']) || $this->isLocked($stored['date'] ?? null))) {
             $days = $this->lockAfterDays();
@@ -81,7 +86,7 @@ class GradeServiceImplement extends Service
                 throw ValidationException::withMessages(['students' => 'Nilai siswa tidak boleh melebihi nilai maksimum.']);
             }
         }
-        $expected = collect($this->mainRepository->gradeRoster($classId, $yearId, $subjectId, $data['assessment_name']))->pluck('enrollment_id')->map(fn ($id) => (int) $id)->sort()->values();
+        $expected = collect($this->mainRepository->gradeRoster($classId, $yearId, $subjectId, $data['semester'], $data['assessment_name']))->pluck('enrollment_id')->map(fn ($id) => (int) $id)->sort()->values();
         $provided = collect($data['students'])->pluck('enrollment_id')->map(fn ($id) => (int) $id)->sort()->values();
         if ($expected->all() !== $provided->all()) {
             throw ValidationException::withMessages(['students' => 'Daftar siswa berubah. Muat ulang halaman sebelum menyimpan nilai.']);
@@ -109,10 +114,19 @@ class GradeServiceImplement extends Service
             : School::query()->whereKey($schoolId)->value('grade_lock_after_days');
     }
 
-    /** @param list<array{name: string, date: ?string, max_score: float}> $assessments */
-    private function storedAssessment(array $assessments, string $name): ?array
+    /** @param list<array{name: string, semester: int, date: ?string, max_score: float}> $assessments */
+    private function storedAssessment(array $assessments, string $name, ?int $semester = null): ?array
     {
-        return collect($assessments)->first(fn (array $row) => mb_strtolower($row['name']) === mb_strtolower($name));
+        return collect($assessments)->first(fn (array $row) => mb_strtolower($row['name']) === mb_strtolower($name)
+            && ($semester === null || $row['semester'] === $semester));
+    }
+
+    /** Semester yang dipilih; tanpa pilihan, ikut asesmen bernama sama yang tersimpan, lalu tanggalnya. */
+    private function resolveSemester(array $input, array $assessments, string $name, int $yearId, string $date): int
+    {
+        return (int) ($input['semester']
+            ?? $this->storedAssessment($assessments, $name)['semester']
+            ?? $this->mainRepository->semesterForDate($yearId, $date));
     }
 
     private function isLocked(?string $assessmentDate): bool

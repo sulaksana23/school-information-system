@@ -28,6 +28,7 @@ import {
     AlertDialogTitle,
     AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
+import { useSchoolTerms } from "@/lib/school-terms";
 import { cn } from "@/lib/utils";
 import type { PageProps } from "@/types/common/page-props";
 
@@ -52,6 +53,7 @@ export function SchoolPage({ title, description, children, actions, pageErrors =
     /** Nama field yang error-nya ditampilkan di atas halaman. */
     pageErrors?: string[];
 }) {
+    const t = useSchoolTerms();
     const { errors } = usePage<PageProps & { errors?: Record<string, string> }>().props;
     // Error per baris siswa (mis. students.0.score) tidak punya tempat di tabel,
     // jadi ditampilkan di sini agar kegagalan simpan tidak terlihat seperti diam.
@@ -59,11 +61,11 @@ export function SchoolPage({ title, description, children, actions, pageErrors =
         ?? Object.entries(errors ?? {}).find(([key]) => key.startsWith("students.") || pageErrors.includes(key))?.[1];
     return (
         <>
-            <Head title={title} />
+            <Head title={t(title)} />
             <Container>
                 <Header
-                    title={title}
-                    description={description}
+                    title={t(title)}
+                    description={t(description)}
                     actions={
                         <div className="flex flex-wrap items-center gap-2">
                             <TenantSwitcher />
@@ -89,14 +91,15 @@ export function SchoolPage({ title, description, children, actions, pageErrors =
 export function Panel({ title, description, actions, children, className = "" }: {
     title?: string; description?: string; actions?: ReactNode; children: ReactNode; className?: string;
 }) {
+    const t = useSchoolTerms();
     return (
         <Card className={cn(className)}>
             {(title || actions) && (
                 <CardHeader className="border-b">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="space-y-1">
-                            {title && <CardTitle>{title}</CardTitle>}
-                            {description && <p className="text-sm text-muted-foreground">{description}</p>}
+                            {title && <CardTitle>{t(title)}</CardTitle>}
+                            {description && <p className="text-sm text-muted-foreground">{t(description)}</p>}
                         </div>
                         {actions && <div className="flex items-center gap-2">{actions}</div>}
                     </div>
@@ -112,11 +115,13 @@ export function SchoolField({ field, value, onChange, error }: {
     field: FieldSpec; value: string | number | boolean | null | undefined;
     onChange: (value: string | number | boolean) => void; error?: string;
 }) {
+    const t = useSchoolTerms();
+    const fieldLabel = t(field.label);
     const id = `field-${field.name}`;
     const errorNode = error && <p className="text-xs text-destructive">{error}</p>;
     const label = (
         <Label htmlFor={id}>
-            {field.label}
+            {fieldLabel}
             {field.required && <span className="text-destructive">*</span>}
         </Label>
     );
@@ -131,8 +136,8 @@ export function SchoolField({ field, value, onChange, error }: {
                     value={raw === "" ? EMPTY_VALUE : raw}
                     onValueChange={(next) => onChange(next === EMPTY_VALUE ? "" : next)}
                 >
-                    <SelectTrigger id={id} aria-label={field.label} aria-invalid={Boolean(error)}>
-                        <SelectValue placeholder={`Pilih ${field.label.toLowerCase()}`} />
+                    <SelectTrigger id={id} aria-label={fieldLabel} aria-invalid={Boolean(error)}>
+                        <SelectValue placeholder={`Pilih ${fieldLabel.toLowerCase()}`} />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value={EMPTY_VALUE}>{field.emptyLabel ?? "—"}</SelectItem>
@@ -149,7 +154,7 @@ export function SchoolField({ field, value, onChange, error }: {
     if (field.type === "checkbox") {
         return (
             <div className="grid content-start gap-1.5">
-                <span className="text-sm font-medium leading-none">{field.label}</span>
+                <span className="text-sm font-medium leading-none">{fieldLabel}</span>
                 <label className="flex h-9 items-center gap-2 text-sm text-muted-foreground">
                     <Checkbox
                         id={id}

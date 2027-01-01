@@ -33,6 +33,8 @@ class UpdateSchoolProfileRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:150'],
             'website' => ['nullable', 'url', 'max:150'],
             'headmaster_name' => ['nullable', 'string', 'max:150'],
+            'headmaster_number' => ['nullable', 'string', 'max:40'],
+            'city' => ['nullable', 'string', 'max:100'],
             'founded_year' => ['nullable', 'integer', 'min:1800', 'max:'.now()->year],
             'description' => ['nullable', 'string', 'max:2000'],
             'grade_lock_after_days' => ['nullable', 'integer', 'min:1', 'max:365'],

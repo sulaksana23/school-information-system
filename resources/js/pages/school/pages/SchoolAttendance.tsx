@@ -14,6 +14,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Panel, SchoolPage, SelectOption } from "@/components/common/SchoolShared";
+import { useSchoolTerms } from "@/lib/school-terms";
 type StudentRow = { enrollment_id: number; student_number: string; name: string; status: string; note: string };
 type AttendanceForm = { school_class_id: string; academic_year_id: string; attendance_date: string; students: StudentRow[] };
 type Props = {
@@ -22,6 +23,7 @@ type Props = {
 };
 const EMPTY_VALUE = "__empty";
 export default function SchoolAttendance(props: Props) {
+    const t = useSchoolTerms();
     const [filter, setFilter] = useState({ year: String(props.selected_year ?? ""), schoolClass: String(props.selected_class ?? ""), date: props.selected_date });
     const form = useForm<AttendanceForm>({
         school_class_id: String(props.selected_class ?? ""), academic_year_id: String(props.selected_year ?? ""),
@@ -90,8 +92,8 @@ export default function SchoolAttendance(props: Props) {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>NIS</TableHead>
-                                <TableHead>Nama siswa</TableHead>
+                                <TableHead>{t("NIS")}</TableHead>
+                                <TableHead>{t("Nama siswa")}</TableHead>
                                 <TableHead>Status kehadiran</TableHead>
                                 <TableHead>Catatan</TableHead>
                             </TableRow>

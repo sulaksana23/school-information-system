@@ -38,16 +38,20 @@ class CatalogRequest extends FormRequest
                 'status' => ['required', Rule::in(['active', 'inactive'])],
             ],
             'classes' => [
-                'name' => ['required', 'string', 'max:80'], 'grade_level' => ['required', 'integer', 'between:1,12'],
-                'section' => ['required', 'string', 'max:20'], 'homeroom_teacher_id' => ['nullable', 'integer', Rule::exists('teachers', 'id')->where('school_id', $schoolId)->whereNull('deleted_at')],
+                'name' => ['required', 'string', 'max:80'], 'grade_level' => ['required', 'integer', 'between:'.implode(',', TenantContext::active()->school()?->level?->gradeRange() ?? [1, 12])],
+                'section' => ['required', 'string', 'max:20'], 'study_program' => ['nullable', 'string', 'max:120'],
+                'homeroom_teacher_id' => ['nullable', 'integer', Rule::exists('teachers', 'id')->where('school_id', $schoolId)->whereNull('deleted_at')],
             ],
             'subjects' => [
                 'code' => ['required', 'string', 'max:30', Rule::unique('subjects')->ignore($id)->where('school_id', $schoolId)],
                 'name' => ['required', 'string', 'max:255'], 'description' => ['nullable', 'string', 'max:2000'],
+                'subject_group' => ['nullable', 'string', 'max:80'],
+                'passing_score' => ['nullable', 'numeric', 'between:1,99'], 'credits' => ['nullable', 'integer', 'between:1,24'],
             ],
             'academic-years' => [
                 'name' => ['required', 'string', 'max:20', Rule::unique('academic_years')->ignore($id)->where('school_id', $schoolId)],
                 'starts_at' => ['required', 'date'], 'ends_at' => ['required', 'date', 'after:starts_at'],
+                'second_semester_starts_at' => ['nullable', 'date', 'after:starts_at', 'before:ends_at'],
                 'is_active' => ['required', 'boolean'],
             ],
             default => [],

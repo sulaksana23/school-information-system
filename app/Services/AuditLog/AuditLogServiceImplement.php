@@ -10,6 +10,7 @@ class AuditLogServiceImplement extends Service
     public const TYPES = [
         'grade' => 'Nilai',
         'attendance' => 'Absensi',
+        'report-card' => 'Rapor',
         'students' => 'Siswa',
         'teachers' => 'Guru',
         'classes' => 'Kelas',

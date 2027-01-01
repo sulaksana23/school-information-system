@@ -12,6 +12,7 @@ import {
     type FieldSpec,
     type SelectOption,
 } from "@/components/common/SchoolShared";
+import { useSchoolTerms } from "@/lib/school-terms";
 
 type ScheduleRow = {
     id: number; academic_year_id: number; year_name: string | null;
@@ -32,6 +33,7 @@ type FormData = {
 export default function SchoolSchedules({
     years, classes, subjects, teachers, days, selected_year, selected_class, schedules,
 }: Props) {
+    const t = useSchoolTerms();
     const [editing, setEditing] = useState<ScheduleRow | null>(null);
     const [deleting, setDeleting] = useState<ScheduleRow | null>(null);
 
@@ -155,8 +157,8 @@ export default function SchoolSchedules({
                                 <TableRow>
                                     <TableHead>Jam</TableHead>
                                     <TableHead>Kelas</TableHead>
-                                    <TableHead>Mata pelajaran</TableHead>
-                                    <TableHead>Guru</TableHead>
+                                    <TableHead>{t("Mata pelajaran")}</TableHead>
+                                    <TableHead>{t("Guru")}</TableHead>
                                     <TableHead>Ruang</TableHead>
                                     <TableHead className="text-right">Aksi</TableHead>
                                 </TableRow>

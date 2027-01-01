@@ -15,10 +15,12 @@ interface GradeRepository extends Repository
 
     public function teacherCanAccess(User $user, int $classId, int $yearId, ?int $subjectId = null): bool;
 
-    public function gradeRoster(int $classId, int $yearId, int $subjectId, string $assessmentName): array;
+    public function gradeRoster(int $classId, int $yearId, int $subjectId, int $semester, string $assessmentName): array;
 
-    /** @return list<array{name: string, date: ?string, max_score: float}> */
+    /** @return list<array{name: string, semester: int, date: ?string, max_score: float}> */
     public function assessments(int $classId, int $yearId, int $subjectId): array;
+
+    public function semesterForDate(int $yearId, string $date): int;
 
     public function classYearSubjectShareTenant(int $classId, int $yearId, int $subjectId): bool;
 

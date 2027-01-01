@@ -14,6 +14,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useSchoolTerms } from "@/lib/school-terms";
 type ReportRow = {
     student_id: number; student_number: string; student_name: string; class_name: string;
     attendance_count: number; present_count: number; absent_count: number; average_score: string | number | null;
@@ -36,6 +37,7 @@ const csvSafe = (value: unknown) => {
 };
 
 export default function SchoolReports(props: Props) {
+    const t = useSchoolTerms();
     const [year, setYear] = useState(String(props.selected_year ?? ""));
     const [schoolClass, setSchoolClass] = useState(String(props.selected_class ?? ""));
     const applyFilter = () => router.get(route("school.reports.index"), {
@@ -98,8 +100,8 @@ export default function SchoolReports(props: Props) {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        {columns.map((column) => <TableHead key={column.key}>{column.label}</TableHead>)}
-                        <TableHead className="text-right">Rapor</TableHead>
+                        {columns.map((column) => <TableHead key={column.key}>{t(column.label)}</TableHead>)}
+                        <TableHead className="text-right">{t("Rapor")}</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>

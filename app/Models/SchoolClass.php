@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'grade_level', 'section', 'homeroom_teacher_id'])]
+#[Fillable(['name', 'grade_level', 'section', 'homeroom_teacher_id', 'study_program'])]
 class SchoolClass extends Model
 {
     use BelongsToTenant;

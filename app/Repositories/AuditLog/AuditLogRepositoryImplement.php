@@ -6,6 +6,7 @@ use App\Models\AcademicYear;
 use App\Models\Attendance;
 use App\Models\AuditLog;
 use App\Models\Grade;
+use App\Models\ReportCard;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\Subject;
@@ -31,6 +32,8 @@ class AuditLogRepositoryImplement extends Eloquent implements AuditLogRepository
             ->whereIn('id', $ids('grade'))->get()->keyBy('id');
         $attendances = Attendance::query()->with('enrollment.student:id,name')
             ->whereIn('id', $ids('attendance'))->get()->keyBy('id');
+        $reportCards = ReportCard::query()->with('enrollment.student:id,name')
+            ->whereIn('id', $ids('report-card'))->get()->keyBy('id');
         // Master data bisa sudah di-soft delete; label tetap ditampilkan.
         $students = Student::withTrashed()->whereIn('id', $ids('students'))->get(['id', 'student_number', 'name'])->keyBy('id');
         $teachers = Teacher::withTrashed()->whereIn('id', $ids('teachers'))->get(['id', 'employee_number', 'name'])->keyBy('id');
@@ -38,12 +41,14 @@ class AuditLogRepositoryImplement extends Eloquent implements AuditLogRepository
         $subjects = Subject::query()->whereIn('id', $ids('subjects'))->get(['id', 'code', 'name'])->keyBy('id');
         $years = AcademicYear::query()->whereIn('id', $ids('academic-years'))->get(['id', 'name'])->keyBy('id');
 
-        $page->setCollection($logs->map(function (AuditLog $log) use ($grades, $attendances, $students, $teachers, $classes, $subjects, $years) {
+        $page->setCollection($logs->map(function (AuditLog $log) use ($grades, $attendances, $reportCards, $students, $teachers, $classes, $subjects, $years) {
             $subject = match ($log->auditable_type) {
                 'grade' => ($row = $grades->get($log->auditable_id))
                     ? "{$row->enrollment?->student?->name} · {$row->subject?->name} · {$row->assessment_name}" : null,
                 'attendance' => ($row = $attendances->get($log->auditable_id))
                     ? "{$row->enrollment?->student?->name} · {$row->attendance_date?->format('Y-m-d')}" : null,
+                'report-card' => ($row = $reportCards->get($log->auditable_id))
+                    ? "{$row->enrollment?->student?->name} · Semester {$row->semester}" : null,
                 'students' => ($row = $students->get($log->auditable_id))
                     ? "{$row->student_number} · {$row->name}" : null,
                 'teachers' => ($row = $teachers->get($log->auditable_id))

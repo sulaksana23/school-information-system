@@ -3,8 +3,11 @@
 namespace Tests\Feature\Console;
 
 use App\Console\Commands\DemoSchoolCommand;
+use App\Models\AcademicYear;
 use App\Models\School;
+use App\Models\SchoolClass;
 use App\Models\User;
+use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
 class DemoSchoolCommandTest extends TestCase
@@ -20,6 +23,24 @@ class DemoSchoolCommandTest extends TestCase
             $this->post(route('logout'));
         }
         $this->assertDatabaseCount('students', 36);
+    }
+
+    public function test_every_level_gets_printable_report_cards(): void
+    {
+        $this->withoutVite();
+        foreach (['sd', 'sma', 'pt'] as $level) {
+            $this->artisan('school:demo', ['--password' => 'demo-pass-123', '--level' => $level])->assertSuccessful();
+            $class = SchoolClass::withoutGlobalScopes()->latest('id')->first();
+            $year = AcademicYear::withoutGlobalScopes()->latest('id')->first();
+            $this->actingAs(User::query()->where('email', 'admin@demo.test')->sole())
+                ->get(route('school.report-cards.print-class', ['classId' => $class->id, 'academic_year_id' => $year->id, 'semester' => 1]))
+                ->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('documents', 12)->has('documents.0.subjects', 6)->where('documents.0.is_college', $level === 'pt'));
+            User::query()->delete();
+            $this->app['auth']->forgetGuards();
+            session()->flush();
+        }
+        $this->artisan('school:demo', ['--level' => 'tidak-ada'])->assertFailed();
     }
 
     public function test_it_refuses_to_run_twice(): void
